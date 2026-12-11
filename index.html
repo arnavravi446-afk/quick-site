@@ -225,6 +225,27 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 .flash.go .tag2 span{animation:sl .4s var(--out) forwards}
 .flash.go .tag2 span:first-child{animation-delay:1s}.flash.go .tag2 span:last-child{animation-delay:1.12s}
 .flash .cd{position:relative;z-index:1}
+/* repeating storm: every few seconds the band flashes, a lightning crack strikes, the bolt re-fires */
+.flash::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 70% 20%,#fffbe0,rgba(255,255,255,.35) 45%,transparent 75%);opacity:0;pointer-events:none;z-index:2;mix-blend-mode:overlay}
+.flash.zap::after{animation:fl .7s}
+@keyframes fl{0%{opacity:0}6%{opacity:.9}14%{opacity:.08}24%{opacity:.7}40%{opacity:.15}100%{opacity:0}}
+.zapline{position:absolute;right:4%;top:-4px;width:44%;height:76px;pointer-events:none;z-index:0;opacity:0;overflow:visible}
+.zapline path{fill:none;stroke:#fffbd1;stroke-width:2.4;stroke-linejoin:bevel;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 4px #F5D90A) drop-shadow(0 0 12px rgba(245,217,10,.8));stroke-dasharray:400;stroke-dashoffset:400}
+.zapline path+path{stroke-width:1.4}
+.flash.zap .zapline{animation:zl .9s}
+.flash.zap .zapline path{animation:draw .2s steps(5) forwards}
+.flash.zap .zapline path+path{animation-delay:.08s}
+@keyframes zl{0%{opacity:1}10%{opacity:.25}18%{opacity:1}55%{opacity:.9}100%{opacity:0}}
+@keyframes draw{to{stroke-dashoffset:0}}
+.flash.zap .streaks i{animation:streak2 .55s var(--out)}
+.flash.zap .streaks i:nth-child(2){animation-delay:.06s}.flash.zap .streaks i:nth-child(3){animation-delay:.12s}
+@keyframes streak2{0%{transform:translateX(0);opacity:0}30%{opacity:1}100%{transform:translateX(260%);opacity:0}}
+.flash.zap .bolt{animation:strike .01s forwards,flick2 .7s}
+@keyframes flick2{0%{opacity:1;filter:drop-shadow(0 0 16px #F5D90A) brightness(1.7)}15%{opacity:.15}30%{opacity:1}45%{opacity:.35}60%{opacity:1;filter:drop-shadow(0 0 10px #F5D90A) brightness(1.3)}100%{opacity:1}}
+.ttl2 .w1{transition:text-shadow .2s}
+.flash.zap .w1{text-shadow:0 0 22px rgba(245,217,10,.9),0 0 2px #fff}
+.flash.zap .ttl2{animation:jolt .32s}
+@keyframes jolt{20%{transform:translateX(-2px) skewX(-3deg)}45%{transform:translateX(2px)}70%{transform:none}}
 .flash .grid{position:relative;z-index:1}
 .fhead{display:flex;justify-content:space-between;align-items:flex-start;padding:0 16px 16px;position:relative}
 .cd{display:flex;gap:2px;align-items:center;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:12px;height:36px;padding:0 12px;font-size:12px;font-weight:500;font-variant-numeric:tabular-nums}
@@ -480,6 +501,7 @@ body.lock{overflow:hidden}
 
 <section class="flash pre" id="flashsec">
   <div class="streaks"><i></i><i></i><i></i></div>
+  <svg class="zapline" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M78 0L64 30 74 36 52 68 62 72 44 100"/><path d="M64 52L80 60 74 78"/></svg>
   <div class="fhead"><h2 class="ttl2 D"><span class="w1">FLASH</span><span class="row2"><svg class="bolt" viewBox="0 0 22 38"><path d="M14 0L2 21h7l-3 17L20 14h-8l5-14z"/></svg><span class="plate"><span class="w2">SALE</span></span></span></h2>
     <div><div class="cd">Ends in <b id="h"><span>0</span></b>h <b id="m"><span>18</span></b>m <b id="s"><span>49</span></b>s</div><div class="tag2"><span>NEW DEALS</span><span>EVERY DAY</span></div></div></div>
   <div class="grid" id="flashgrid"></div>
@@ -595,10 +617,14 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return
 document.querySelectorAll('.grid').forEach(g=>io.observe(g));
 
 /* flash sale entrance */
-const fs=$('flashsec');let fsT;
+const fs=$('flashsec');let fsT,zI,zT;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function zap(){if(document.hidden)return;fs.classList.remove('zap');void fs.offsetWidth;fs.classList.add('zap');clearTimeout(zT);zT=setTimeout(()=>fs.classList.remove('zap'),1000)}
+function startZap(){if(calm||zI)return;zT=setTimeout(zap,1700);zI=setInterval(()=>{zap();if(Math.random()<.4)setTimeout(zap,380)},3600)}
+function stopZap(){clearInterval(zI);zI=null;fs.classList.remove('zap')}
 new IntersectionObserver(es=>es.forEach(e=>{clearTimeout(fsT);
- if(e.isIntersecting){fsT=setTimeout(()=>{fs.classList.remove('pre');fs.classList.add('go')},450)}
- else if(e.boundingClientRect.top>0){fs.classList.add('pre');fs.classList.remove('go')}}),{threshold:.35}).observe(fs);
+ if(e.isIntersecting){fsT=setTimeout(()=>{fs.classList.remove('pre');fs.classList.add('go');startZap()},450)}
+ else{stopZap();if(e.boundingClientRect.top>0){fs.classList.add('pre');fs.classList.remove('go')}}}),{threshold:.35}).observe(fs);
 
 /* essentials */
 const ess=[["Rice","Basmati Rice"],["Flour","Flour"],["Sugar","Sugar"],["Oil","Sunflower Oil"],["Tea","Tea"],["Coffee","Coffee"],["Honey","Honey"],["Lentils","Lentils"],["Ghee","Ghee"],["Coconut Milk","Coconut Milk"],["Spices","Chilli"],["Nuts","Almonds"]];
