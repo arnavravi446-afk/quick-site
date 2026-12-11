@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#211B17">
+<title>Weekly Flyer · Budget Saver | Quick Supermarket Sharjah</title>
+<meta name="description" content="This week's Quick Supermarket offers as a flipbook. Tap any product to order it for 20-minute delivery in Sharjah.">
+<link rel="icon" href="/img/logo.jpg">
+<meta property="og:title" content="Quick Weekly Flyer · Budget Saver"><meta property="og:image" content="/flyer/img/kingfish-small.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --lemon:#FFD43B; --red:#E3161B; --red-d:#9E0F14; --ink:#1A1512; --mute:#7A6F66;
+  --paper:#FBF6EC; --paper-2:#F3ECDD; --rule:#E4D9C5; --table:#211B17;
+  --display:'Outfit',system-ui,sans-serif; --text:'Figtree',system-ui,sans-serif;
+  --out:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:var(--text);color:var(--ink);overflow:hidden;background:var(--table);
+  background-image:radial-gradient(110% 75% at 50% 48%,#3B2F28 0%,#2A221D 55%,#1A1512 100%)}
+button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
+a{color:inherit;text-decoration:none}
+
+.shell{height:100dvh;display:flex;flex-direction:column;color:#F6EFE3}
+.shell>*{flex:none;min-width:0}
+
+/* top bar */
+.bar{display:flex;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 14px 6px}
+.home{display:flex;align-items:center;gap:7px;background:#fff;color:var(--ink);border-radius:999px;padding:4px 12px 4px 4px;font-weight:800;font-size:13px}
+.home img{width:28px;height:28px;border-radius:50%;object-fit:contain;background:#fff}
+.bar h1{flex:1;font-family:var(--display);font-weight:700;font-size:15px;line-height:1.1}
+.bar h1 small{display:block;font-family:var(--text);font-weight:500;font-size:11px;opacity:.65}
+.ends{background:var(--lemon);color:#1B1400;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ended{display:none;background:#000;color:#fff;text-align:center;font-size:12px;font-weight:600;padding:7px 12px}
+.is-ended .ended{display:block}.is-ended .ends{display:none}
+
+/* the book */
+.shell>.stage{flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px 12px 10px}
+#book{width:100%;height:100%;max-width:1120px}
+#book .stf__block{filter:drop-shadow(0 22px 28px rgba(0,0,0,.5)) drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+.page{background:var(--paper);color:var(--ink);overflow:hidden}
+.pg{position:absolute;inset:0;display:flex;flex-direction:column;container-type:size}
+/* spine shadow + paper edge, on the side that meets the binding */
+.page:not(.cover):not(.back)::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:5}
+.page.--left::after{background:linear-gradient(to left,rgba(60,40,20,.20),rgba(60,40,20,.06) 3.5%,transparent 9%),linear-gradient(to right,rgba(0,0,0,.05),transparent 1.4%)}
+.page.--right::after{background:linear-gradient(to right,rgba(60,40,20,.20),rgba(60,40,20,.06) 3.5%,transparent 9%),linear-gradient(to left,rgba(0,0,0,.05),transparent 1.4%)}
+
+/* running head + folio, like a printed book */
+.rh{display:flex;justify-content:space-between;align-items:baseline;margin:0 5.5cqw;padding:3.6cqw 0 1.8cqw;border-bottom:1px solid var(--rule);font-size:2.5cqw;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.rh b{color:var(--red);letter-spacing:.14em}
+.folio{display:flex;justify-content:space-between;align-items:center;margin:0 5.5cqw;padding:1.6cqw 0 2.8cqw;border-top:1px solid var(--rule);font-size:2.4cqw;color:var(--mute);font-weight:600}
+.folio b{font-family:var(--display);font-size:3.4cqw;color:var(--ink);font-weight:800}
+
+/* page body: section bands + rows of cards, always filling the page */
+.flow{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:2.4cqw;row-gap:2.2cqw;padding:2.6cqw 5cqw 2.4cqw}
+.band{grid-column:1/-1;display:flex;align-items:center;gap:2.4cqw;background:var(--sb);color:var(--si);border-radius:2cqw;padding:1.7cqw 3cqw 1.7cqw 1.7cqw}
+.band i{font-style:normal;background:var(--si);color:var(--sb);font-family:var(--display);font-weight:800;font-size:2.6cqw;border-radius:1.2cqw;padding:.9cqw 1.6cqw;line-height:1}
+.band b{font-family:var(--display);font-weight:800;font-size:4.4cqw;line-height:1;letter-spacing:-.01em}
+.band small{margin-left:auto;font-size:2.5cqw;font-weight:600;opacity:.85;text-align:right}
+
+.card{position:relative;display:flex;flex-direction:column;min-height:0;cursor:pointer;border-radius:2.4cqw}
+.ci{position:relative;flex:1;min-height:0;background:#fff;border-radius:2.4cqw;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 0 0 1px rgba(90,70,40,.08);transition:transform .35s var(--out),box-shadow .35s var(--out)}
+.ci img{width:100%;height:100%;object-fit:contain;padding:5%;mix-blend-mode:multiply}
+@media (hover:hover){.card:hover .ci{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(90,70,40,.1),0 8px 16px -10px rgba(60,40,20,.5)}}
+.cn{font-weight:700;font-size:2.75cqw;line-height:1.18;margin-top:1.3cqw;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cp{display:flex;align-items:center;justify-content:space-between;gap:1cqw;margin-top:1cqw}
+.cq{font-size:2.3cqw;color:var(--mute);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{display:inline-flex;align-items:baseline;gap:.4cqw;background:var(--red);color:var(--lemon);border-radius:1.2cqw;padding:.5cqw 1.5cqw .6cqw;transform:rotate(-2deg);font-family:var(--display);line-height:1;flex:none}
+.tag small{font-size:1.9cqw;color:#fff;font-weight:800}
+.tag b{font-size:4.1cqw;font-weight:900;letter-spacing:-.02em}
+.tag sup{font-size:2.3cqw;font-weight:800;vertical-align:.35em}
+.tag.ask{background:var(--paper-2);color:var(--ink);transform:none;font-family:var(--text)}
+.tag.ask b{font-size:2.4cqw;font-weight:800;letter-spacing:0}
+.was{font-size:2.3cqw;color:var(--mute);font-weight:600;text-decoration:line-through}
+.badge{position:absolute;left:-.8cqw;top:1.2cqw;z-index:2;background:var(--lemon);color:#1B1400;font-weight:800;font-size:2.1cqw;padding:.6cqw 1.5cqw;border-radius:.9cqw;transform:rotate(-4deg)}
+.off{position:absolute;right:1.2cqw;top:1.2cqw;z-index:2;width:8.4cqw;height:8.4cqw;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;text-align:center;font-family:var(--display);font-weight:900;font-size:2.5cqw;line-height:.95}
+
+/* feature card: takes the space a row would otherwise leave empty */
+.card.w2{grid-column:span 2}
+.card.w3{grid-column:1/-1;flex-direction:row;gap:3cqw}
+.card.w3 .ci{flex:0 0 52%}
+.card.w3 .tx{flex:1;display:flex;flex-direction:column;justify-content:center}
+.card.w3 .cn{font-family:var(--display);font-size:4.4cqw;line-height:1.08;-webkit-line-clamp:3}
+.card.w3 .cp{flex-direction:column;align-items:flex-start;gap:1.6cqw;margin-top:1.8cqw}
+.card.w3 .cq{font-size:3cqw}.card.w3 .tag b{font-size:6.4cqw}.card.w3 .tag sup{font-size:3.4cqw}.card.w3 .tag small{font-size:2.4cqw}
+
+
+/* front cover: yellow board, like the printed Budget Saver */
+.cover .pg{background:var(--lemon);color:var(--ink);padding:7cqw 7cqw 6cqw;
+  background-image:repeating-linear-gradient(-45deg,rgba(255,255,255,0) 0 14px,rgba(255,255,255,.14) 14px 28px)}
+.cover .pg::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3.4cqw;background:linear-gradient(to right,rgba(0,0,0,.22),rgba(0,0,0,.04) 60%,transparent)}
+.cv-top{display:flex;align-items:center;justify-content:space-between}
+.cv-logo{background:#fff;border-radius:3cqw;padding:1.4cqw 3cqw 1.4cqw 1.4cqw;display:flex;align-items:center;gap:2cqw;font-family:var(--display);font-weight:800;font-size:4.2cqw;color:var(--ink)}
+.cv-logo img{width:8.6cqw;height:8.6cqw;border-radius:2cqw;object-fit:contain}
+.cv-week{font-size:2.8cqw;font-weight:800;text-transform:uppercase;letter-spacing:.16em}
+.cv-title{font-family:var(--display);font-weight:900;font-size:17.5cqw;line-height:.84;letter-spacing:-.04em;margin-top:7cqw;text-transform:uppercase}
+.cv-title span{display:block;color:var(--red)}
+.cv-dates{display:flex;align-items:center;gap:2.2cqw;margin-top:4.6cqw}
+.cv-dates i{font-style:normal;background:var(--ink);color:#fff;font-family:var(--display);font-weight:800;font-size:5.4cqw;border-radius:1.6cqw;padding:1.1cqw 2.4cqw}
+.cv-dates em{font-style:normal;font-weight:900;font-size:3.6cqw;letter-spacing:.1em;text-transform:uppercase;margin-left:1cqw}
+.cv-count{margin-top:2.6cqw;font-size:3.2cqw;font-weight:700;font-variant-numeric:tabular-nums}
+.cv-count b{color:var(--red)}
+.cv-shots{flex:1;min-height:0;position:relative;margin-top:3cqw}
+.cv-shots span{position:absolute;background:#fff;border-radius:3cqw;overflow:hidden;box-shadow:0 12px 22px -12px rgba(80,50,0,.6)}
+.cv-shots img{width:100%;height:100%;object-fit:contain;padding:6%;mix-blend-mode:multiply}
+.cv-shots .a{left:0;bottom:6%;width:40%;height:62%;transform:rotate(-4deg)}
+.cv-shots .b{left:30%;bottom:18%;width:40%;height:56%;transform:rotate(3deg);z-index:2}
+.cv-shots .c{right:0;bottom:3%;width:40%;height:62%;transform:rotate(-2deg)}
+.cv-shots .tg{z-index:3;left:38%;bottom:8%;background:var(--red);color:var(--lemon);border-radius:1.4cqw;padding:.8cqw 2.4cqw;font-family:var(--display);font-weight:900;font-size:5.4cqw;transform:rotate(-3deg);box-shadow:none;overflow:visible}
+.cv-hint{display:flex;align-items:center;justify-content:space-between;font-size:3cqw;font-weight:800;margin-top:3cqw}
+.cv-hint b{background:var(--ink);color:var(--lemon);border-radius:999px;padding:1.4cqw 3.2cqw}
+
+/* contents (only added when the page count needs one more page) */
+.toc .list{flex:1;display:flex;flex-direction:column;justify-content:center;padding:3cqw 5.5cqw}
+.toc h2{font-family:var(--display);font-weight:800;font-size:8cqw;letter-spacing:-.02em;line-height:1;margin-bottom:3cqw}
+.toc li{list-style:none;display:flex;align-items:baseline;gap:2cqw;padding:2.2cqw 0;cursor:pointer}
+.toc li b{font-weight:700;font-size:3.8cqw}
+.toc li span{flex:1;border-bottom:2px dotted #CDBFA6;transform:translateY(-.8cqw)}
+.toc li em{font-style:normal;font-family:var(--display);font-weight:800;font-size:3.8cqw;color:var(--red)}
+.toc li i{width:2.8cqw;height:2.8cqw;border-radius:50%;background:var(--sb);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);flex:none;align-self:center}
+
+/* back cover: deep red board */
+.back .pg{background:var(--red-d);color:#fff;padding:7cqw 6cqw 6cqw}
+.back .pg::before{content:"";position:absolute;right:0;top:0;bottom:0;width:3.4cqw;background:linear-gradient(to left,rgba(0,0,0,.28),rgba(0,0,0,.05) 60%,transparent)}
+.back h2{font-family:var(--display);font-weight:900;font-size:9.4cqw;line-height:.92;letter-spacing:-.025em;text-transform:uppercase}
+.back h2 span{color:var(--lemon)}
+.back .lead{font-size:3.2cqw;opacity:.85;margin-top:2.4cqw;font-weight:500}
+.br{flex:1;display:flex;flex-direction:column;justify-content:center;gap:2.4cqw;margin-top:4cqw}
+.br div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:3cqw;padding:3cqw 3.2cqw;display:flex;align-items:center;gap:2.6cqw}
+.br h3{font-family:var(--display);font-weight:700;font-size:3.8cqw;line-height:1.1}
+.br h3 small{display:block;font-family:var(--text);font-weight:500;font-size:2.7cqw;opacity:.75;margin-top:.6cqw}
+.br span{margin-left:auto;display:flex;gap:1.6cqw;flex:none}
+.br a,.go{display:inline-flex;align-items:center;gap:1.2cqw;border-radius:999px;font-weight:800;font-size:2.8cqw;padding:1.8cqw 3cqw;cursor:pointer}
+.br .wa{background:#25D366;color:#06301A}.br .tel{background:rgba(255,255,255,.16)}
+.br svg{width:3.4cqw;height:3.4cqw}
+.go{background:var(--lemon);color:#1B1400;justify-content:center;font-size:3.6cqw;padding:3cqw;margin-top:3cqw;font-family:var(--display)}
+
+/* bottom controls */
+.ctl{padding:2px 12px max(10px,env(safe-area-inset-bottom))}
+.nav{display:flex;align-items:center;justify-content:center;gap:12px}
+.nav button{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center;transition:background .2s,opacity .2s}
+.nav button:disabled{opacity:.3;cursor:default}
+@media (hover:hover){.nav button:not(:disabled):hover{background:rgba(255,255,255,.2)}}
+.nav svg{width:18px;height:18px}
+.where{min-width:150px;text-align:center;line-height:1.15}
+.where b{display:block;font-family:var(--display);font-weight:700;font-size:14px}
+.where small{font-size:11px;opacity:.65;font-variant-numeric:tabular-nums}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:9px 2px 2px;scroll-behavior:smooth}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;display:flex;align-items:center;gap:6px;border-radius:999px;padding:6px 11px 6px 7px;font-size:12px;font-weight:700;background:rgba(255,255,255,.07);color:rgba(246,239,227,.85);transition:background .25s,color .25s}
+.chips button i{width:10px;height:10px;border-radius:50%;background:var(--sb)}
+.chips button.on{background:#F6EFE3;color:var(--ink)}
+@media (min-width:900px){.chips{justify-content:center}}
+@media (prefers-reduced-motion:reduce){.ci{transition:none}}
+</style>
+</head>
+<body>
+<div class="shell" id="shell">
+  <header class="bar">
+    <a class="home" href="/" aria-label="Back to Quick shop"><img src="/img/logo.jpg" alt="">Shop</a>
+    <h1>Weekly flyer<small id="sub"></small></h1>
+    <span class="ends" id="ends"></span>
+  </header>
+  <div class="ended" role="status">This offer has ended. A new flyer is coming soon.</div>
+  <main class="stage"><div id="book"></div></main>
+  <footer class="ctl">
+    <div class="nav">
+      <button id="prev" aria-label="Previous page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="where" aria-live="polite"><b id="wsec">Cover</b><small id="wpg"></small></div>
+      <button id="next" aria-label="Next page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <nav class="chips" id="chips" aria-label="Jump to section"></nav>
+  </footer>
+</div>
+
+<script src="/flyer/flyer-data.js"></script>
+<script src="/flyer/page-flip.browser.js"></script>
+<script>
+(function(){
+const F=window.FLYER,$=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const end=new Date(F.validTo).getTime();
+const range=`${F.month} ${F.days[0]}–${F.days[F.days.length-1]}`;
+/* size pages to the space we have: one tall page on phones, a spread on wide screens */
+const st=document.querySelector('.stage'),W=st.clientWidth-24,H=st.clientHeight-18,land=W>=720;
+const ph=Math.round(Math.min(H,(land?W/2:W)/(land?.66:.5))),pw=Math.round(Math.min(land?W/2:W,ph*.75));
+const ROWS=ph/pw>=1.6?4:3;   // tall phone pages hold 4 card rows, squarer spread pages 3, so photos stay big
+const waIco='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.3 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.1.1.6-.1 1.2z"/></svg>';
+const telIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>';
+
+function tag(p){if(p==null)return '<span class="tag ask"><b>Price in store</b></span>';
+  const [a,b]=p.toFixed(2).split('.');return `<span class="tag"><small>AED</small><b>${a}<sup>.${b}</sup></b></span>`}
+let ci=0;
+function card(it,wide){
+  const off=it.o&&it.p?Math.round((1-it.p/it.o)*100):0;
+  return `<div class="card${wide?' '+wide:''}" role="link" tabindex="0" data-go="${esc(it.id)}" style="--i:${ci++%12}" aria-label="${esc(it.n)}, ${it.p==null?'price in store':'AED '+it.p.toFixed(2)}">
+    ${it.tag?`<em class="badge">${esc(it.tag)}</em>`:''}${off?`<span class="off">${off}%<br>OFF</span>`:''}
+    <span class="ci"><img src="${it.img}" alt="" loading="lazy" decoding="async"></span>
+    <span class="tx"><span class="cn">${esc(it.n)}</span>
+    <span class="cp">${tag(it.p)}<span class="cq">${it.o?`<span class="was">${it.o.toFixed(2)}</span>`:esc(it.q)}</span></span></span></div>`}
+
+/* each section becomes rows of 3; a feature card fills what would be a gap */
+const secRows=F.sections.map(s=>{
+  const list=F.items.filter(it=>it.sec===s.id),rem=list.length%3,rows=[];let i=0;
+  if(rem===1){rows.push([[list[0],'w3']]);i=1}
+  else if(rem===2){rows.push([[list[0],'w2'],[list[1],'']]);i=2}
+  for(;i<list.length;i+=3)rows.push(list.slice(i,i+3).map(it=>[it,'']));
+  return {s,rows,count:list.length};
+}).filter(x=>x.rows.length);
+
+/* pour the sections into pages of ROWS card rows; no section starts with a lone row at a page foot */
+const pages=[];let cur=null;
+const newPage=()=>{cur={blocks:[],rows:0,secs:[]};pages.push(cur)};newPage();
+secRows.forEach(({s,rows,count})=>{
+  let i=0;
+  while(i<rows.length){
+    const room=ROWS-cur.rows,left=rows.length-i;
+    if(room<=0||(i===0&&room<Math.min(2,left)))newPage();
+    const take=Math.min(ROWS-cur.rows,left);
+    cur.blocks.push({band:s,cont:i>0,count});
+    rows.slice(i,i+take).forEach(r=>cur.blocks.push({row:r}));
+    if(!cur.secs.includes(s))cur.secs.push(s);
+    cur.rows+=take;i+=take;
+  }
+});
+const pad=pages.length%2;              /* cover + inside pages + back must be even */
+const total=pages.length+2+pad;
+const first=pad?3:2;                   /* page number of the first product page */
+const secStart={};pages.forEach((p,k)=>{p.no=first+k;p.secs.forEach(s=>{if(!(s.id in secStart))secStart[s.id]=p.no})});
+
+function inner(p){
+  const tmpl=p.blocks.map(b=>b.band?'auto':'minmax(0,1fr)').join(' ');
+  const body=p.blocks.map(b=>b.band
+    ?`<div class="band" style="--sb:${b.band.bg};--si:${b.band.ink}"><i>${b.cont?'cont.':b.count}</i><b>${esc(b.band.t)}</b><small>${esc(b.band.s)}</small></div>`
+    :b.row.map(([it,w])=>card(it,w)).join('')).join('');
+  return `<div class="page"><div class="pg">
+    <div class="rh"><span><b>Quick</b> · Weekly flyer</span><span>${esc(F.title)} · ${range}</span></div>
+    <div class="flow" style="grid-template-rows:${tmpl}">${body}</div>
+    <div class="folio"><span>Valid ${range} · while stocks last</span><b>${p.no}</b><span>Tap a product to order</span></div></div></div>`}
+
+const pick=id=>F.items.find(i=>i.id===id);
+const hero=[pick('oiltree'),pick('kingfish-small'),pick('shazia-basmati')];
+const cover=`<div class="page cover" data-density="hard"><div class="pg">
+  <div class="cv-top"><span class="cv-logo"><img src="/img/logo.jpg" alt="">Quick</span><span class="cv-week">Weekly flyer</span></div>
+  <h2 class="cv-title">Budget<span>Saver</span></h2>
+  <div class="cv-dates">${F.days.map(d=>`<i>${d}</i>`).join('')}<em>${F.month}</em></div>
+  <p class="cv-count" id="cvc"></p>
+  <div class="cv-shots"><span class="a"><img src="${hero[0].img}" alt=""></span><span class="b"><img src="${hero[1].img}" alt=""></span><span class="c"><img src="${hero[2].img}" alt=""></span><span class="tg">${hero[1].p.toFixed(2)}</span></div>
+  <div class="cv-hint"><span>${F.items.length} offers · ${pages.length} pages</span><b>Swipe to open →</b></div></div></div>`;
+
+const toc=pad?`<div class="page toc"><div class="pg">
+  <div class="rh"><span><b>Quick</b> · Weekly flyer</span><span>Contents</span></div>
+  <div class="list"><h2>Inside this week</h2><ul>${secRows.map(({s})=>`<li data-page="${secStart[s.id]}" role="button" tabindex="0" style="--sb:${s.bg}"><i></i><b>${esc(s.t)}</b><span></span><em>${secStart[s.id]}</em></li>`).join('')}</ul></div>
+  <div class="folio"><span>Prices in AED</span><b>2</b><span>Free home delivery</span></div></div></div>`:'';
+
+const back=`<div class="page back" data-density="hard"><div class="pg">
+  <h2>Free home<br><span>delivery</span></h2><p class="lead">Message your nearest branch, or order in the app.</p>
+  <div class="br">${F.branches.map(b=>`<div><h3>${esc(b.n)}<small>${esc(b.a)}</small></h3><span><a class="wa" data-href="https://wa.me/${b.wa}?text=${encodeURIComponent('Hi Quick, I saw the weekly flyer and want to order.')}" role="link" tabindex="0">${waIco}Chat</a><a class="tel" data-href="tel:${b.tel}" role="link" tabindex="0">${telIco}Call</a></span></div>`).join('')}</div>
+  <a class="go" data-href="/" role="link" tabindex="0">Order in the Quick app →</a></div></div>`;
+
+const book=$('book');
+book.innerHTML=cover+toc+pages.map(inner).join('')+back;
+const pageSecs=[null,...(pad?[null]:[]),...pages.map(p=>p.secs),null];   // 0-based index -> sections on it
+
+const fromHash=()=>{const m=location.hash.match(/page=(\d+)/);return m?Math.min(Math.max(+m[1],1),total)-1:0};
+const pf=new St.PageFlip(book,{width:pw,height:ph,size:'stretch',minWidth:240,maxWidth:pw,minHeight:Math.round(ph*.6),maxHeight:ph,
+  showCover:true,usePortrait:true,mobileScrollSupport:false,disableFlipByClick:true,flippingTime:750,maxShadowOpacity:.5,startPage:fromHash()});
+pf.loadFromHTML(book.querySelectorAll('.page'));
+const els=[...book.querySelectorAll('.page')];
+
+function sync(i){
+  const portrait=pf.getOrientation()==='portrait';
+  const shown=portrait||i===0||i===total-1?[i]:[i,i+1];
+  els.forEach((e,k)=>e.classList.toggle('live',shown.includes(k)));
+  /* load this spread and the next two ahead, so a turn never shows empty boxes */
+  els.slice(Math.max(0,i-1),i+5).forEach(p=>p.querySelectorAll('img[loading="lazy"]').forEach(im=>im.loading='eager'));
+  const secs=[...new Set(shown.flatMap(k=>pageSecs[k]||[]))];
+  $('wsec').textContent=i===0?'Cover':shown.includes(total-1)?'Branches & delivery':secs.length?secs.map(s=>s.t).slice(0,2).join(' · '):'Contents';
+  $('wpg').textContent=`Page ${shown.map(k=>k+1).join('–')} of ${total}`;
+  $('prev').disabled=i===0;$('next').disabled=shown[shown.length-1]>=total-1;
+  const ids=secs.map(s=>s.id);
+  [...$('chips').children].forEach(c=>c.classList.toggle('on',ids.includes(c.dataset.sec)));
+  const on=$('chips').querySelector('.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});
+  history.replaceState(null,'','#page='+(i+1));
+}
+pf.on('flip',e=>sync(e.data));
+pf.on('changeOrientation',()=>sync(pf.getCurrentPageIndex()));
+setTimeout(()=>sync(pf.getCurrentPageIndex()),0);
+
+$('prev').onclick=()=>pf.flipPrev();$('next').onclick=()=>pf.flipNext();
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')pf.flipNext();if(e.key==='ArrowLeft')pf.flipPrev()});
+$('chips').innerHTML=secRows.map(({s})=>`<button data-sec="${s.id}" data-p="${secStart[s.id]}" style="--sb:${s.bg}"><i></i>${esc(s.t)}</button>`).join('');
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pf.flip(+b.dataset.p-1)});
+
+/* taps: the library swallows clicks on touch, so a short, still press counts as a tap */
+function act(el){
+  if(!el)return;
+  if(el.dataset.go){location.href='/?p='+encodeURIComponent(el.dataset.go)+'&from=flyer';return}
+  if(el.dataset.page){pf.flip(+el.dataset.page-1);return}
+  const h=el.dataset.href;if(!h)return;
+  if(h.startsWith('https://'))window.open(h,'_blank','noopener');else location.href=h;
+}
+const target=(x,y)=>{const el=document.elementFromPoint(x,y);return el&&el.closest('[data-go],[data-page],[data-href]')};
+let down=null,lastTouch=0;
+function start(x,y){down={x,y,t:Date.now()}}
+function stop(x,y){if(!down)return;const d=Math.hypot(x-down.x,y-down.y),dt=Date.now()-down.t;down=null;
+  if(d<8&&dt<600&&pf.getState()==='read')act(target(x,y))}
+book.addEventListener('touchstart',e=>{lastTouch=Date.now();const t=e.changedTouches[0];start(t.clientX,t.clientY)},{capture:true,passive:true});
+book.addEventListener('touchend',e=>{lastTouch=Date.now();const t=e.changedTouches[0];stop(t.clientX,t.clientY)},{capture:true,passive:true});
+book.addEventListener('mousedown',e=>{if(Date.now()-lastTouch>800&&e.button===0)start(e.clientX,e.clientY)},true);
+addEventListener('mouseup',e=>{if(Date.now()-lastTouch>800)stop(e.clientX,e.clientY)},true);
+book.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const el=e.target.closest('[data-go],[data-page],[data-href]');if(el){e.preventDefault();act(el)}}});
+
+/* countdown + ended state (Gulf time from the data file) */
+$('sub').textContent=`${F.title} · ${range}`;
+function tick(){const l=end-Date.now();
+  if(l<=0){document.body.classList.add('is-ended');const c=$('cvc');if(c)c.textContent='This offer has ended.';return}
+  const d=Math.floor(l/864e5),h=Math.floor(l/36e5)%24,m=Math.floor(l/6e4)%60;
+  const txt=(d?d+'d ':'')+h+'h '+String(m).padStart(2,'0')+'m';
+  $('ends').textContent='Ends in '+txt;const c=$('cvc');if(c)c.innerHTML='Offer ends in <b>'+txt+'</b>';
+  setTimeout(tick,30000)}
+tick();
+})();
+</script>
+</body>
+</html>

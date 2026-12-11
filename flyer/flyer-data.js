@@ -1,0 +1,157 @@
+/* Quick weekly flyer. The flipbook (/flyer) and the app (/?p=<id>) both read this file.
+   New flyer: replace flyer/src photos, adjust tools/crops.json, run tools/crop.py, then edit this list.
+   p:null = price not readable on the printed flyer -> shown as "Price in store". */
+window.FLYER = {
+  title: 'Budget Saver',
+  validFrom: '2026-12-11T00:00:00+04:00',
+  validTo: '2026-12-13T23:59:59+04:00',
+  days: ['11', '12', '13'], month: 'Dec',
+  whatsapp: '971529625566',
+  sections: [
+    { id: 'saver',     t: 'Budget Saver',              s: 'This weekend’s biggest cuts', bg: '#FFF1BF', ink: '#7A5A00' },
+    { id: 'highlight', t: 'Highlights',                s: 'Up to 70% off the shelf price',   bg: '#FFDDE8', ink: '#9F1F4E' },
+    { id: 'fruitveg',  t: 'Fruits & Vegetables',       s: 'Priced per kg unless marked',     bg: '#D9F3E1', ink: '#14692F' },
+    { id: 'fishmeat',  t: 'Fish, Meat & Eggs',         s: 'Fresh daily, cleaned free',       bg: '#D9EEFC', ink: '#0B5C8C' },
+    { id: 'chilled',   t: 'Dairy, Chilled & Frozen',   s: 'From the cold aisle',             bg: '#E3EEFF', ink: '#1E46A8' },
+    { id: 'staples',   t: 'Rice, Oils & Staples',      s: 'Stock the kitchen',               bg: '#FFE1CC', ink: '#9A3D0A' },
+    { id: 'pantry',    t: 'Cans, Pickles & Pasta',     s: 'Quick meals, long shelf life',    bg: '#FCE8C8', ink: '#87520A' },
+    { id: 'snacks',    t: 'Snacks, Biscuits & Drinks', s: 'For tea time and lunch boxes',    bg: '#E7E0FF', ink: '#4B32A8' },
+    { id: 'home',      t: 'Home & Personal Care',      s: 'Clean house, fresh you',          bg: '#DDF1F3', ink: '#0F6670' }
+  ],
+  branches: [
+    { n: 'Quick Main Branch', a: 'Tiger Building, Al Nahda, Sharjah', wa: '971553146838', tel: '065368473' },
+    { n: 'Quick Branch 1',    a: 'Al Buhaira Building',               wa: '971509929383', tel: '065305800' },
+    { n: 'Quick Branch 3',    a: 'Al Safa Building',                  wa: '971529625566', tel: '065549959' },
+    { n: 'Quick Branch 4',    a: 'Al Nahda Tower',                    wa: '971507950359', tel: '065251444' }
+  ],
+  items: [
+    /* Budget Saver (cover deals) */
+    { id: 'kingfish-small', sec: 'saver', n: 'King Fish Whole Small', q: 'per kg', p: 16.99, tag: 'Max 2 kg' },
+    { id: 'shazia-basmati', sec: 'saver', n: 'Shazia Super Basmati Rice', q: '5 kg', p: 28.99 },
+    { id: 'oiltree', sec: 'saver', n: 'Oil Tree Cooking & Frying Oil', q: '1.5 L', p: 10.99 },
+    { id: 'jenan-atta', sec: 'saver', n: 'Jenan Chakki Fresh Atta', q: '5 kg', p: 12.99, tag: 'Max 1 pc' },
+    { id: 'mutton', sec: 'saver', n: 'Mutton Fresh', q: '500 g', p: 18.99 },
+    { id: 'marmum-milk', sec: 'saver', n: 'Marmum Full Cream Fresh Milk', q: '1 pc', p: 10.99 },
+    { id: 'nescafe', sec: 'saver', n: 'Nescafé 3in1 Premix Coffee', q: '25 × 18 g', p: 15.99, tag: 'Sunday only' },
+    { id: 'cashew', sec: 'saver', n: 'Cashew Nut Plain W320', q: '500 g', p: 19.99 },
+    { id: 'jenan-oats', sec: 'saver', n: 'Jenan Jumbo Oats Jar', q: '1 kg', p: 8.99 },
+    { id: 'goodday', sec: 'saver', n: 'Britannia Good Day Assorted', q: '8 × 72 g', p: 9.99 },
+    { id: 'waiwai', sec: 'saver', n: 'Wai Wai Noodles Chicken', q: '10 × 75 g', p: 14.99 },
+    { id: 'onion', sec: 'saver', n: 'Onion Turkey', q: 'per kg', p: 3.99 },
+    { id: 'eggplant-star', sec: 'saver', n: 'Egg Plant Star', q: 'per kg', p: 2.99, tag: 'Sunday only' },
+    { id: 'blueberry', sec: 'saver', n: 'Blueberry', q: '1 pkt', p: 5.99, tag: 'Saturday only' },
+    { id: 'albayan-water', sec: 'saver', n: 'Oasis / Al Bayan Mineral Water', q: '6 × 1.5 L', p: 4.99 },
+    { id: 'soda-water', sec: 'saver', n: 'Kingsley Soda Water Can', q: '6 × 300 ml', p: 4.99 },
+    { id: 'lacnor-milk', sec: 'saver', n: 'Lacnor Flavoured Milk Assorted', q: '8 × 180 ml', p: 7.99 },
+    { id: 'tissue', sec: 'saver', n: 'Soft & Cool Facial Tissue', q: '5 × 130 × 2 ply', p: 7.99 },
+    { id: 'minimax', sec: 'saver', n: 'MiniMax Ice Cream Assorted', q: '3 × 125 ml', p: null },
+
+    /* Highlights (old price shown on the flyer) */
+    { id: 'mission-wraps', sec: 'highlight', n: 'Mission Original Wraps', q: '376 g', p: 3.95, o: 8.95 },
+    { id: 'takis', sec: 'highlight', n: 'Takis Xtreme Lime Tortilla Chips', q: '92.3 g', p: 2.95, o: 9.95 },
+    { id: 'deemah', sec: 'highlight', n: 'Deemah Soft Plain Digestive', q: '340 g', p: 3.95, o: 9.95 },
+    { id: 'gullon-wafer', sec: 'highlight', n: 'Gullón Zero Sugar Wafer', q: '60 g', p: 2.75, o: 6.95 },
+    { id: 'mothers-sauce', sec: 'highlight', n: 'Mother’s Recipe Sauce Assorted', q: '200 g', p: 2.95, o: 4.95 },
+    { id: 'vgum', sec: 'highlight', n: 'V-Gum Sugar Free Black Lemon Mint', q: '17 g', p: 1.50, o: 4.00 },
+
+    /* Fruits & Vegetables */
+    { id: 'sweet-melon', sec: 'fruitveg', n: 'Sweet Melon', q: 'per kg', p: 2.99, tag: '11–12 Dec only' },
+    { id: 'apple-iran', sec: 'fruitveg', n: 'Apple Iran', q: 'per kg', p: 3.99 },
+    { id: 'strawberry', sec: 'fruitveg', n: 'Strawberry', q: '1 pkt', p: 4.99 },
+    { id: 'banana', sec: 'fruitveg', n: 'Indian Banana Big', q: 'per kg', p: 11.99 },
+    { id: 'apple-gala', sec: 'fruitveg', n: 'Apple Royal Gala Africa', q: 'per kg', p: 6.99 },
+    { id: 'kiwi', sec: 'fruitveg', n: 'Kiwi', q: 'per kg', p: 6.50 },
+    { id: 'kaka-fruit', sec: 'fruitveg', n: 'Kaka Fruit', q: '1 pkt', p: 6.99 },
+    { id: 'pears', sec: 'fruitveg', n: 'Pears Berman', q: 'per kg', p: 9.99 },
+    { id: 'potato', sec: 'fruitveg', n: 'Potato', q: 'per kg', p: 3.50 },
+    { id: 'cucumber', sec: 'fruitveg', n: 'Cucumber', q: 'per kg', p: 3.50 },
+    { id: 'carrot', sec: 'fruitveg', n: 'Carrot', q: 'per kg', p: 5.50 },
+    { id: 'capsicum', sec: 'fruitveg', n: 'Capsicum Mix', q: '1 pkt', p: 5.50 },
+    { id: 'broccoli', sec: 'fruitveg', n: 'Broccoli', q: 'per kg', p: 7.99 },
+    { id: 'corn', sec: 'fruitveg', n: 'Fresh Corn', q: 'per kg', p: 6.50 },
+    { id: 'pumpkin', sec: 'fruitveg', n: 'Pumpkin Red', q: 'per kg', p: 1.75 },
+    { id: 'beetroot', sec: 'fruitveg', n: 'Beetroot', q: 'per kg', p: 2.99 },
+    { id: 'white-radish', sec: 'fruitveg', n: 'White Radish', q: 'per kg', p: 3.75 },
+    { id: 'kadhu', sec: 'fruitveg', n: 'Kadhu', q: 'per kg', p: 3.75 },
+    { id: 'eggplant-gujrati', sec: 'fruitveg', n: 'Egg Plant Gujrati', q: 'per kg', p: 3.99 },
+    { id: 'cabbage', sec: 'fruitveg', n: 'Cabbage', q: 'per kg', p: null, tag: 'Sunday only' },
+
+    /* Fish, Meat & Eggs */
+    { id: 'tuna', sec: 'fishmeat', n: 'Tuna Fish Black', q: 'per kg', p: 6.50 },
+    { id: 'mackerel', sec: 'fishmeat', n: 'Ayila Mackerel Fish Medium', q: 'per kg', p: 9.99 },
+    { id: 'milk-fish', sec: 'fishmeat', n: 'Milk Fish Fresh', q: 'per kg', p: 17.99 },
+    { id: 'shrimps', sec: 'fishmeat', n: 'Shrimps Fresh', q: 'per kg', p: 20.99 },
+    { id: 'sea-bream', sec: 'fishmeat', n: 'Sea Bream Fish', q: 'per kg', p: 27.99 },
+    { id: 'beef', sec: 'fishmeat', n: 'Beef Pak with Bone', q: 'per kg', p: null, tag: 'Best buy' },
+    { id: 'chicken', sec: 'fishmeat', n: 'Fresh Chicken', q: 'per kg', p: null, tag: 'Best buy' },
+    { id: 'frozen-chicken', sec: 'fishmeat', n: 'Al Tahooneh Frozen Chicken', q: '1100 g', p: 13.99 },
+    { id: 'eggs', sec: 'fishmeat', n: 'Halal / Royal Eggs', q: '30 pcs tray', p: 15.99 },
+
+    /* Dairy, Chilled & Frozen */
+    { id: 'yoghurt', sec: 'chilled', n: 'Marmum Natural Yoghurt', q: '1 kg', p: 5.75 },
+    { id: 'idly-batter', sec: 'chilled', n: 'Sai Shree Idly & Dosa Batter', q: '1 kg', p: 3.50 },
+    { id: 'idiyappam', sec: 'chilled', n: 'Sai Shree Idiyappam', q: '10 pcs', p: 3.99 },
+    { id: 'paneer', sec: 'chilled', n: 'Mother Dairy Malai Paneer', q: '200 g', p: 6.50 },
+    { id: 'sadia-franks', sec: 'chilled', n: 'Sadia Chicken Franks Regular', q: '340 g', p: 3.75 },
+    { id: 'chicken-burger', sec: 'chilled', n: 'Golden Fresh Chicken Burger', q: '224 g', p: 3.50 },
+    { id: 'nuggets', sec: 'chilled', n: 'Sadia Chicken Nuggets', q: '750 g', p: 14.99 },
+    { id: 'islami-fries', sec: 'chilled', n: 'Al Islami Green French Fries', q: '1000 g', p: 9.99 },
+    { id: 'islami-mixveg', sec: 'chilled', n: 'Al Islami Mixed Vegetables', q: '400 g', p: 3.99 },
+    { id: 'kulfi', sec: 'chilled', n: 'Kwality Malai Pista Kulfi Stick', q: '4 × 65 ml', p: 7.99 },
+    { id: 'evap-milk', sec: 'chilled', n: 'Dr Kitchen Evaporated Milk', q: '410 g', p: 2.75 },
+
+    /* Rice, Oils & Staples */
+    { id: 'sona-masoori', sec: 'staples', n: 'Unikai Sona Masoori Rice', q: '9 kg', p: 42.99 },
+    { id: 'mumtaz-jeerakasala', sec: 'staples', n: 'Mumtaz Jeerakasala Rice', q: '2 kg', p: 23.99 },
+    { id: 'kasturi-rice', sec: 'staples', n: 'Kasturi Palakkadan Matta Rice', q: '5 kg', p: null },
+    { id: 'king-cooking-oil', sec: 'staples', n: 'King Cooking Oil', q: '4 L', p: 29.99 },
+    { id: 'bharat-peanut-oil', sec: 'staples', n: 'Bharat Groundnut Oil', q: '1 L', p: 19.99 },
+    { id: 'mughal-mustard', sec: 'staples', n: 'Mughal Mustard Oil', q: '1000 ml', p: 12.99 },
+    { id: 'jenan-canola', sec: 'staples', n: 'Jenan Canola Oil', q: '1 L', p: null },
+    { id: 'aachi-ghee', sec: 'staples', n: 'Aachi Ghee', q: '500 ml', p: 19.99 },
+    { id: 'moong-dal', sec: 'staples', n: 'Moong Dal', q: 'per kg', p: 7.99 },
+    { id: 'chickpeas-white', sec: 'staples', n: 'Chick Peas White', q: 'per kg', p: 8.99 },
+    { id: 'soyavari', sec: 'staples', n: 'Soyavari', q: 'per kg', p: 8.50 },
+    { id: 'chilli-powder', sec: 'staples', n: 'Chilli Powder', q: 'per kg', p: 13.99 },
+    { id: 'raisins', sec: 'staples', n: 'Golden Raisins', q: '500 g', p: 10.99 },
+    { id: 'pran-sugar', sec: 'staples', n: 'Pran White Sugar', q: '1 kg', p: 3.50 },
+    { id: 'viva-salt', sec: 'staples', n: 'Viva Salt', q: '1 kg', p: 1.99 },
+
+    /* Cans, Pickles & Pasta */
+    { id: 'jenan-pasta', sec: 'pantry', n: 'Jenan Pasta Assorted', q: '3 × 400 g', p: 7.50 },
+    { id: 'canton-noodle', sec: 'pantry', n: 'Canton Chicken / Veg Noodles', q: '4 × 70 g', p: 4.99 },
+    { id: 'quinoa-flakes', sec: 'pantry', n: 'Farmik Quinoa Choco Flakes', q: '250 g', p: 4.99 },
+    { id: 'aachi-pickle', sec: 'pantry', n: 'Aachi Mixed Veg Pickle', q: '2 × 300 g', p: 5.99 },
+    { id: 'chings-gg-paste', sec: 'pantry', n: 'Ching’s Ginger Garlic Paste', q: '300 g', p: 5.50 },
+    { id: 'moona-peas', sec: 'pantry', n: 'Moona Green Peas', q: '400 g', p: 2.99 },
+    { id: 'fava-beans', sec: 'pantry', n: 'Americana Plain Fava Beans', q: '400 g', p: 2.50 },
+    { id: 'americana-chickpeas', sec: 'pantry', n: 'Americana Chick Peas', q: '400 g', p: 2.50 },
+    { id: 'kidney-beans', sec: 'pantry', n: 'Classy Red Kidney Beans', q: '400 g', p: 1.99 },
+
+    /* Snacks, Biscuits & Drinks */
+    { id: 'gulab-jamun', sec: 'snacks', n: 'Bikaji Gulab Jamun / Rasgulla', q: '1 kg', p: 15.99 },
+    { id: 'muffills', sec: 'snacks', n: 'Britannia Chocolate Muffills', q: '12 × 60 g', p: 12.99 },
+    { id: 'twin-biscuit', sec: 'snacks', n: 'Moona Twin Biscuit', q: '400 g', p: 8.50 },
+    { id: 'drycake', sec: 'snacks', n: 'Al Jadeed Dry Cake', q: '300 g', p: 5.99 },
+    { id: 'classy-cookies', sec: 'snacks', n: 'Classy Cookies Assorted', q: '150 g', p: 3.99 },
+    { id: 'mero-rana', sec: 'snacks', n: 'Mero Rana Chocolate', q: '24 × 16 g', p: null },
+    { id: 'kingsley-litchi', sec: 'snacks', n: 'Kingsley Litchi Juice', q: '2.5 L', p: 5.50 },
+    { id: 'surge-energy', sec: 'snacks', n: 'Surge Energy Drink Assorted', q: '250 ml', p: 3.50 },
+    { id: 'frooto-mango', sec: 'snacks', n: 'Pran Frooto Mango Juice', q: '250 ml', p: 2.99 },
+    { id: 'fruitland-lemonade', sec: 'snacks', n: 'Fruitland Lemonade', q: '280 ml', p: 2.99 },
+    { id: 'kingsley-drink', sec: 'snacks', n: 'Kingsley Drink Assorted', q: '500 ml', p: 1.00 },
+
+    /* Home & Personal Care */
+    { id: 'makuku-pants', sec: 'home', n: 'Makuku Comfort Fit Pants Jumbo', q: 'L44 / XL / XXL', p: 26.99 },
+    { id: 'dove-soap', sec: 'home', n: 'Dove Beauty Bar Assorted', q: '4 × 125 g', p: 19.99 },
+    { id: 'evolduerm-shampoo', sec: 'home', n: 'Evoluderm Shampoo Assorted', q: '400 ml', p: 16.99 },
+    { id: 'palmolive-gel', sec: 'home', n: 'Palmolive Shower Gel Assorted', q: '500 ml', p: 12.99 },
+    { id: 'v2-detergent', sec: 'home', n: 'V2 Detergent Powder Pouch', q: '3 kg', p: 12.99 },
+    { id: 'sif-detergent', sec: 'home', n: 'Sif Liquid Detergent', q: '2 L', p: 9.99 },
+    { id: 'sensodyne', sec: 'home', n: 'Sensodyne Pronamel Toothpaste', q: '70 g', p: 7.50 },
+    { id: 'prider-wipes', sec: 'home', n: 'Prider Baby Wipes Flip Top', q: '80 wipes', p: 4.99 },
+    { id: 'wiz-cream', sec: 'home', n: 'Wiz Scouring Cream', q: '500 ml', p: 4.50 },
+    { id: 'power-handwash', sec: 'home', n: 'Power Hand Wash Assorted', q: '500 ml', p: 2.50 }
+  ]
+};
+FLYER.items.forEach(function (it) { it.img = '/flyer/img/' + it.id + '.webp'; });

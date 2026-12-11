@@ -269,6 +269,7 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 .bn h3{font-size:21px;font-weight:800;line-height:.95;max-width:58%;letter-spacing:-.4px;position:relative;z-index:1}
 .bn p{font-size:10.5px;margin-top:6px;font-weight:600;position:relative;z-index:1;opacity:.85}
 .bn .go{display:inline-block;margin-top:10px;font-size:10px;font-weight:800;padding:5px 11px;border-radius:20px;position:relative;z-index:1}
+a.bn{display:block;text-decoration:none}
 .bn img{position:absolute;right:8px;bottom:6px;height:84%;width:42%;object-fit:contain}
 .dots{display:flex;justify-content:center;gap:4px;padding-top:8px}
 .dots i{width:5px;height:5px;border-radius:5px;background:#C9D3CB;transition:width .35s var(--out),background-color .35s}
@@ -390,6 +391,10 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 .sheet .prow b{font-family:var(--display);font-size:22px;font-weight:800}
 .sheet .prow s{font-size:12px;color:var(--mute);margin-left:6px}
 .sheet .prow .save{display:block;font-size:11px;font-weight:700;color:var(--g)}
+.sheet .askp{height:44px;padding:0 16px;border-radius:12px;background:#25D366;color:#06301A;font-size:14px;font-weight:800;display:none;align-items:center;text-decoration:none}
+.sheet.noprice .askp{display:inline-flex}.sheet.noprice #sadd{display:none}
+.toflyer{position:fixed;left:12px;top:12px;z-index:200;display:none;align-items:center;gap:6px;background:#1A1512;color:#FFD43B;font:800 13px var(--text);padding:9px 14px 9px 10px;border-radius:999px;box-shadow:0 6px 16px -6px rgba(0,0,0,.5)}
+.toflyer.show{display:inline-flex}
 .sheet .bigadd{position:relative;height:44px;width:120px;border-radius:12px;border:0;background:var(--g);color:#fff;font-size:15px;font-weight:800;overflow:hidden}
 .sheet .bigadd .st{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 6px;background:var(--g-d);clip-path:inset(0 50% 0 50%);transition:clip-path .28s var(--out)}
 .sheet .bigadd.on .st{clip-path:inset(0)}
@@ -598,10 +603,11 @@ body.lock{overflow:hidden}
   <div class="sbody" id="sbody"></div>
 </div>
 <div class="scrim" id="scrim"></div>
+<a class="toflyer" id="toflyer" href="/flyer/"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M15 5l-7 7 7 7"/></svg>Back to flyer</a>
 <div class="sheet" id="sheet"><div class="grab"></div><button class="x" id="sx"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="big"><img id="simg" alt=""></div>
   <div class="info"><span class="mins" id="smins"></span><h3 id="sname"></h3><div class="q" id="sq"></div>
-    <div class="prow"><div><b id="sprice"></b><s id="sold"></s><span class="save" id="ssave"></span></div><button class="bigadd" id="sadd">ADD<span class="st"><i data-a="-">−</i><span class="num"><span>1</span></span><i data-a="+">+</i></span></button></div>
+    <div class="prow"><div><b id="sprice"></b><s id="sold"></s><span class="save" id="ssave"></span></div><a class="askp" id="sask" target="_blank" rel="noopener">Ask price</a><button class="bigadd" id="sadd">ADD<span class="st"><i data-a="-">−</i><span class="num"><span>1</span></span><i data-a="+">+</i></span></button></div>
     <div class="opts" id="sopts"></div>
     <div class="perks"><span>20 min<br>delivery</span><span>Cash on<br>delivery</span><span>Easy<br>returns</span></div></div>
   <div class="also">You might also like</div><div class="grid one" id="also"></div>
@@ -618,6 +624,7 @@ body.lock{overflow:hidden}
 </div>
 
 
+<script src="/flyer/flyer-data.js"></script>
 <script>
 const M=n=>`https://www.themealdb.com/images/ingredients/${encodeURIComponent(n)}.png`;
 const $=id=>document.getElementById(id);
@@ -706,7 +713,9 @@ $('ess').innerHTML=ess.map(e=>`<div class="ec">${e[0]}<img src="${M(e[1])}" alt=
 
 /* banners */
 const bans=[["Butter Week","4 – 10 Dec · extra 20% off","Butter","#FFE9A8","#5C4000"],["Weekend Fish Market","Fri – Sun · fresh from the port","Tuna","#CDEBFA","#0B4F78"],["Winter Fruit Fest","Up to 35% off fruit","Mango","#FFD8C2","#7A2806"]];
-$('banners').innerHTML=bans.map(b=>`<div class="bn" style="background:${b[3]};color:${b[4]}"><h3 class="D">${b[0]}</h3><p>${b[1]}</p><span class="go" style="background:${b[4]};color:${b[3]}">SHOP NOW</span><img src="${M(b[2])}" alt=""></div>`).join('');
+const flyerOn=window.FLYER&&Date.now()<new Date(FLYER.validTo).getTime();
+if(flyerOn)bans.unshift(['This week\'s flyer',`${FLYER.title} · ${FLYER.month} ${FLYER.days[0]}–${FLYER.days[FLYER.days.length-1]}`,'/flyer/img/oiltree.webp','#FFD43B','#1A1512','/flyer/']);
+$('banners').innerHTML=bans.map(b=>`<${b[5]?'a href="'+b[5]+'"':'div'} class="bn" style="background:${b[3]};color:${b[4]}"><h3 class="D">${b[0]}</h3><p>${b[1]}</p><span class="go" style="background:${b[4]};color:${b[3]}">${b[5]?'OPEN FLYER':'SHOP NOW'}</span><img src="${b[2].startsWith('/')?b[2]:M(b[2])}" alt=""></${b[5]?'a':'div'}>`).join('');
 $('dots').innerHTML=bans.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('');
 const bEl=$('banners');let bi=0,btouch=0;
 bEl.addEventListener('scroll',()=>{bi=Math.round(bEl.scrollLeft/(bEl.firstChild.offsetWidth+10));[...$('dots').children].forEach((d,j)=>d.classList.toggle('on',bi===j))},{passive:true});
@@ -749,10 +758,11 @@ setInterval(()=>{left=left>0?left-1:3600;roll('h',Math.floor(left/3600));roll('m
 /* product sheet: tap a card to open, drag down or tap outside to close */
 const sheet=$('sheet'),scrim=$('scrim');let sk=null;
 function syncSheet(){const b=$('sadd'),n=cart[sk]||0;b.classList.toggle('on',n>0);b.querySelector('.num span').textContent=n||1}
-function openSheet(k){sk=k;const p=prod[k];$('simg').src=p.img;$('simg').className=p.photo?'photo':'';$('sname').textContent=p.n;$('sq').textContent=p.q;
- $('smins').innerHTML=clock+'20 MINS';$('sprice').textContent='AED '+p.pr.toFixed(2);$('sold').textContent=p.o?'AED '+p.o.toFixed(2):'';
+function openSheet(k){sk=k;const p=prod[k];$('simg').src=p.img;$('simg').className=p.photo?'photo':'';$('sname').textContent=p.n;$('sq').textContent=p.q+(p.tag?' · '+p.tag:'');
+ $('smins').innerHTML=clock+'20 MINS';const np=p.pr==null;sheet.classList.toggle('noprice',np);$('sprice').textContent=np?'Price in store':'AED '+p.pr.toFixed(2);
+ if(np)$('sask').href=`https://wa.me/${WA}?text=${encodeURIComponent('Hi Quick, what is the price of '+p.n+' ('+p.q+') from this week\'s flyer?')}`;$('sold').textContent=p.o?'AED '+p.o.toFixed(2):'';
  $('ssave').textContent=p.o?'You save AED '+(p.o-p.pr).toFixed(2):'';syncSheet();renderOpts();
- const others=Object.keys(prod).filter(x=>x!==k&&!prod[x].photo).sort(()=>Math.random()-.5).slice(0,5);
+ const others=Object.keys(prod).filter(x=>x!==k&&!prod[x].photo&&prod[x].pr!=null).sort(()=>Math.random()-.5).slice(0,5);
  $('also').innerHTML=others.map((x,i)=>{const q=prod[x];return card({n:q.n,q:q.q,p:q.pr,o:q.o,i:q.img},{i}).replace(/data-k="p\d+"/,'data-k="'+x+'" data-alias="1"')}).join('');
  pi-=others.length;Object.keys(prod).slice(-others.length).forEach(z=>{if(!document.querySelector('.add[data-k="'+z+'"]:not([data-alias])'))delete prod[z]});
  $('also').querySelectorAll('.add').forEach(b=>{const n=cart[b.dataset.k];if(n){b.classList.add('on');b.querySelector('.num span').textContent=n}});
@@ -780,8 +790,8 @@ function syncCards(k){document.querySelectorAll('.add[data-k="'+k+'"]').forEach(
 function renderCart(full){const keys=order.filter(k=>cart[k]);let t=0,c=0;keys.forEach(k=>{t+=cart[k]*prod[k].pr;c+=cart[k]});
  if(!keys.length){$('cbody').innerHTML=`<div class="ch"><h3>Your cart</h3></div><div class="cempty">Your cart is empty.<br>Add something fresh!</div>`;return}
  const fee=t>=FREE?0:FEE,tot=t+fee,saved=keys.reduce((a,k)=>a+(prod[k].o?(prod[k].o-prod[k].pr)*cart[k]:0),0);
- const msg=['Hello Quick! New order:',''].concat(keys.map(k=>{const p=prod[k];return `• ${p.n} (${p.q}${p.cut?', '+p.cut:''}) x${cart[k]} = AED ${(p.pr*cart[k]).toFixed(2)}`}),['',`Items: AED ${t.toFixed(2)}`,`Delivery: ${fee?'AED '+fee.toFixed(2):'FREE'}`,`Total: AED ${tot.toFixed(2)}`,'Payment: Cash on delivery','Address: Al Safa Building, Sharjah']).join('\n');
- const lines=keys.map(k=>{const p=prod[k];return `<div class="cline" data-row="${k}"><div class="th"><img class="${p.photo?'photo':''}" src="${p.img}" alt=""></div><div class="tx"><b>${p.n}</b><span>${p.q}${p.cut?' · '+p.cut:''}</span><em>AED ${(p.pr*cart[k]).toFixed(2)}</em></div><button class="add on" data-k="${k}">ADD<span class="st"><i data-a="-">−</i><span class="num"><span>${cart[k]}</span></span><i data-a="+">+</i></span></button></div>`}).join('');
+ const msg=['Hello Quick! New order:',''].concat(keys.map(k=>{const p=prod[k];return `• ${p.n} (${p.q}${p.cut?', '+p.cut:''}${p.tag?', flyer: '+p.tag:''}) x${cart[k]} = AED ${(p.pr*cart[k]).toFixed(2)}`}),['',`Items: AED ${t.toFixed(2)}`,`Delivery: ${fee?'AED '+fee.toFixed(2):'FREE'}`,`Total: AED ${tot.toFixed(2)}`,'Payment: Cash on delivery','Address: Al Safa Building, Sharjah']).join('\n');
+ const lines=keys.map(k=>{const p=prod[k];return `<div class="cline" data-row="${k}"><div class="th"><img class="${p.photo?'photo':''}" src="${p.img}" alt=""></div><div class="tx"><b>${p.n}</b><span>${p.q}${p.cut?' · '+p.cut:''}${p.tag?' · '+p.tag:''}</span><em>AED ${(p.pr*cart[k]).toFixed(2)}</em></div><button class="add on" data-k="${k}">ADD<span class="st"><i data-a="-">−</i><span class="num"><span>${cart[k]}</span></span><i data-a="+">+</i></span></button></div>`}).join('');
  const bill=`<div class="cbox"><h5>Bill details</h5><div class="brow"><span>Items total</span><span>${saved>0?`<s>AED ${(t+saved).toFixed(2)}</s>`:''}AED ${t.toFixed(2)}</span></div><div class="brow"><span>Delivery fee</span><span class="${fee?'':'free'}">${fee?'AED '+fee.toFixed(2):'FREE'}</span></div>${saved>0?`<div class="brow"><span>You save</span><span class="free">AED ${saved.toFixed(2)}</span></div>`:''}<div class="brow tot"><span>To pay</span><span>AED ${tot.toFixed(2)}</span></div></div>`;
  const del=`<div class="cbox"><div class="drow2"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="#14873A"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span><div><b>Arrives in 20 minutes</b><span>Al Safa Building, Sharjah</span></div></div><div class="drow2"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#14873A" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg></span><div><b>Cash on delivery</b><span>Pay the rider in cash or card</span></div></div></div>`;
  const btn=`<a class="waorder" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${encodeURIComponent(msg)}"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M21 12a9 9 0 0 1-13.4 7.8L3 21l1.3-4.4A9 9 0 1 1 21 12z"/></svg><span>Order on WhatsApp<small>${c} item${c>1?'s':''}</small></span></span><span>AED ${tot.toFixed(2)} ›</span></a>`;
@@ -800,7 +810,7 @@ function place(i,anim){const b=nbtn[i],L=b.offsetLeft,W=b.offsetWidth;
  const a=nbtn[ni],aL=a.offsetLeft,aW=a.offsetWidth,lo=Math.min(aL,L),hi=Math.max(aL+aW,L+W);
  blob.animate([{left:aL+'px',width:aW+'px',transform:'scaleY(1)'},{left:lo+'px',width:hi-lo+'px',transform:'scaleY(.82)',offset:.45},{left:L+'px',width:W+'px',transform:'scaleY(1.04)',offset:.8},{left:L+'px',width:W+'px',transform:'scaleY(1)'}],{duration:520,easing:'cubic-bezier(.3,.7,.2,1)'});
  blob.style.left=L+'px';blob.style.width=W+'px'}
-nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=nbtn.indexOf(b);if(i===ni)return;place(i,true);nbtn.forEach((x,j)=>x.classList.toggle('on',i===j));ni=i});
+nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.textContent.trim()==='Deals'&&window.FLYER){location.href='/flyer/';return}const i=nbtn.indexOf(b);if(i===ni)return;place(i,true);nbtn.forEach((x,j)=>x.classList.toggle('on',i===j));ni=i});
 addEventListener('load',()=>place(0));place(0);addEventListener('resize',()=>{place(ni);moveLines()});
 
 /* cart: ADD wipes open into a stepper, numbers roll, pill slides up with thumbnails */
@@ -819,6 +829,27 @@ document.addEventListener('click',e=>{const btn=e.target.closest('.add');if(!btn
  if(a==='+'){cart[k]++;setRoll(num,cart[k],true);upd(true)}
  else if(a==='-'){cart[k]--;if(!cart[k]){delete cart[k];btn.classList.remove('on')}else setRoll(num,cart[k],false);upd(false)}
  document.querySelectorAll('.add[data-k="'+k+'"]').forEach(o=>{if(o!==btn){o.classList.toggle('on',!!cart[k]);o.querySelector('.num span').textContent=cart[k]||1}});if(sk===k)syncSheet()});
+/* saved cart: survives the trip between the flyer and the app (keys stay the same from visit to visit) */
+const CART_KEY='quick.cart.v1';
+const stable=k=>k.startsWith('f:')?k:'n:'+prod[k].n;
+function saveCart(){try{localStorage.setItem(CART_KEY,JSON.stringify(order.filter(k=>cart[k]).map(k=>{const p=prod[k];
+  return {k:stable(k),c:cart[k],p:{n:p.n,pr:p.pr,base:p.base,img:p.img,q:p.q,o:p.o,tag:p.tag,photo:p.photo,w:p.w,cut:p.cut}}})))}catch(e){}}
+const _upd=upd;upd=function(up){_upd(up);saveCart()};
+const flyerLive=window.FLYER&&Date.now()<new Date(FLYER.validTo).getTime();
+function flyerProd(it){const k='f:'+it.id;if(!prod[k])prod[k]={n:it.n,pr:it.p,base:it.p,img:it.img,q:it.q,o:it.o||undefined,tag:it.tag||'',photo:0,w:1,cut:''};return k}
+(function restoreCart(){let saved=[];try{saved=JSON.parse(localStorage.getItem(CART_KEY)||'[]')}catch(e){}
+  saved.forEach(s=>{if(!s||!s.p||!(s.c>0))return;let k;
+    if(s.k.startsWith('f:')){const it=flyerLive&&FLYER.items.find(i=>'f:'+i.id===s.k);if(!it||it.p==null)return;k=flyerProd(it)}   /* flyer deals end with the flyer */
+    else{k=Object.keys(prod).find(x=>!x.startsWith('f:')&&prod[x].n===s.p.n)||s.k;prod[k]=Object.assign(prod[k]||{},s.p)}
+    cart[k]=s.c;order.push(k)});
+  if(order.length){order.forEach(syncCards);upd(true)}})();
+
+/* opened from the flyer: /?p=<id>&from=flyer opens that product's sheet */
+(function deepLink(){const q=new URLSearchParams(location.search),id=q.get('p');
+  if(q.get('from')==='flyer')$('toflyer').classList.add('show');
+  if(id&&flyerLive){const it=FLYER.items.find(i=>i.id===id);if(it)openSheet(flyerProd(it))}
+  if(id)history.replaceState(null,'',location.pathname+(q.get('from')==='flyer'?'?from=flyer':''))})();
+$('toflyer').addEventListener('click',e=>{if(document.referrer.includes('/flyer')){e.preventDefault();history.back()}});
 </script>
 </body>
 </html>
