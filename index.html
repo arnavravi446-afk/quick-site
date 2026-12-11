@@ -849,7 +849,11 @@ function flyerProd(it){const k='f:'+it.id;if(!prod[k])prod[k]={n:it.n,pr:it.p,ba
   if(q.get('from')==='flyer')$('toflyer').classList.add('show');
   if(id&&flyerLive){const it=FLYER.items.find(i=>i.id===id);if(it)openSheet(flyerProd(it))}
   if(id)history.replaceState(null,'',location.pathname+(q.get('from')==='flyer'?'?from=flyer':''))})();
-$('toflyer').addEventListener('click',e=>{if(document.referrer.includes('/flyer')){e.preventDefault();history.back()}});
+$('toflyer').addEventListener('click',e=>{
+  /* opened from the flyer in its own tab: close this tab to land back on the flyer page they left */
+  let o=null;try{o=window.opener&&!window.opener.closed&&window.opener.location.pathname.startsWith('/flyer')?window.opener:null}catch(_){}
+  if(o){e.preventDefault();o.focus();window.close();setTimeout(()=>{location.href='/flyer/'},400);return}
+  if(document.referrer.includes('/flyer')&&history.length>1){e.preventDefault();history.back()}});
 </script>
 </body>
 </html>
