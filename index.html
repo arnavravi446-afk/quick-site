@@ -395,6 +395,42 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 .sheet .also{font-family:var(--display);font-size:16px;font-weight:800;padding:18px 16px 10px}
 .sheet .grid{grid-template-rows:auto}
 body.lock{overflow:hidden}
+
+/* ===== Quick market palette: green brand + fruit-stall colours ===== */
+:root{--butter:#FFF1BF;--peach:#FFE1CC;--blush:#FFDDE8;--skyl:#D9EEFC;--lilac:#E7E0FF;--mintl:#D9F3E1;--tang:#FF7A1A;--berry:#D9366F;--grape:#6A4BD8}
+.top{background-image:radial-gradient(circle at 92% -10%,rgba(245,217,10,.32),transparent 42%),radial-gradient(circle at -10% 120%,rgba(47,164,231,.22),transparent 45%)}
+/* category tabs: product sits inside a coloured tile, cropped like a shelf photo */
+.cat .ci{background:var(--cb);box-shadow:none;overflow:hidden;border-radius:16px;align-items:flex-end}
+.cat .ci img{width:118%;height:118%;max-width:none;object-fit:contain;margin-bottom:-22%;filter:none;transform:none}
+.cat .ci.all{background:var(--butter);align-items:center}
+.cat .ci.all img{width:17px;height:17px;margin:0}
+.cat:not(.on) .ci{opacity:.94}
+.cat.on .ci{background:var(--cb);box-shadow:0 0 0 2.5px #fff,0 10px 18px -8px rgba(0,0,0,.45);transform:translateY(-2px)}
+.cat.on .ci.all{background:var(--butter)}
+.cat.on .ci img{transform:scale(1.08)}
+.cat.on .ci.all img{transform:none}
+/* shortcut tiles: each a different stall colour */
+.shorts .tile:nth-child(6n+2){background:var(--skyl)}.shorts .tile:nth-child(6n+3){background:var(--peach)}.shorts .tile:nth-child(6n+4){background:var(--mintl)}
+.shorts .tile:nth-child(6n+5){background:var(--lilac)}.shorts .tile:nth-child(6n){background:var(--blush)}.shorts .tile:nth-child(6n+1):not(.hot){background:var(--butter)}
+/* product images sit on soft colour, not plain white */
+.grid .p:nth-child(5n+1) .im{background:var(--butter)}.grid .p:nth-child(5n+2) .im{background:var(--skyl)}.grid .p:nth-child(5n+3) .im{background:var(--peach)}
+.grid .p:nth-child(5n+4) .im{background:var(--lilac)}.grid .p:nth-child(5n) .im{background:var(--mintl)}
+.grid .p .im{margin:5px 5px 0;border-radius:11px}
+.grid .p .im:has(img.photo){background:#fff;margin:0;border-radius:0}
+/* section colour bands */
+.sec.crazy{margin-top:24px;padding-top:18px;background:linear-gradient(180deg,#FFE6D4,var(--bg) 85%)}
+.sec.crazy .sh h2{color:#A3360B}.sec.crazy .sh a{color:#C2410C}
+.sec.ready{margin-top:24px;padding-top:18px;background:linear-gradient(180deg,#FFE0EA,var(--bg) 85%)}
+.sec.ready .sh h2{color:#9D1748}.sec.ready .sh a{color:var(--berry)}
+/* flash sale: sunset orange to Quick red */
+.flash{background:linear-gradient(135deg,#FF8A1F 0%,#F2481B 40%,#E3161B 65%,#A90E12 100%)}
+.flash.pre{background:var(--bg)}
+.ttl2 .w2{color:#A90E12}
+.flash .cd{background:#9E0D10;border-color:rgba(255,230,120,.35)}
+.flash .cd{transition:opacity .4s .3s,transform .5s var(--out) .3s}.flash.pre .cd{opacity:0;transform:translateY(6px);transition:none}
+/* essentials: grape band */
+.ess{background:linear-gradient(135deg,#7B5CE6,#5634C4)}
+.ess .ec:nth-child(4n+1){background:#FFF6D6}.ess .ec:nth-child(4n+2){background:#E9F5FF}.ess .ec:nth-child(4n+3){background:#FFEDE3}.ess .ec:nth-child(4n){background:#EEF9F1}
 /* store footer */
 .foot{margin:28px 16px 0;padding:18px 16px;border-radius:16px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .foot img{width:46px;height:46px;border-radius:12px;object-fit:contain;background:#fff;border:1px solid var(--line)}
@@ -498,7 +534,7 @@ body.lock{overflow:hidden}
 
 <section class="fresh"><div class="sh"><h2 class="D">Freshness Everyday<small>Priced per kg · cleaned free</small></h2><a>See all</a></div><div class="grid" id="fish"></div></section>
 
-<section class="sec"><div class="sh"><h2 class="D">Crazy Deals</h2><a>See all</a></div><div class="grid" id="crazy"></div></section>
+<section class="sec crazy"><div class="sh"><h2 class="D">Crazy Deals</h2><a>See all</a></div><div class="grid" id="crazy"></div></section>
 
 <section class="flash pre" id="flashsec">
   <div class="streaks"><i></i><i></i><i></i></div>
@@ -522,7 +558,7 @@ body.lock{overflow:hidden}
 
 <div class="kitchen"><div class="txt"><b class="D">Quick <span>Kitchen</span></b><p>Hot grills and curries, packed and delivered in minutes.</p><span class="go">Order hot food</span></div><img src="https://www.themealdb.com/images/ingredients/Chicken.png" alt=""></div>
 
-<section class="sec"><div class="sh"><h2 class="D">Ready to Eat</h2><a>See all</a></div><div class="grid one" id="ready"></div></section>
+<section class="sec ready"><div class="sh"><h2 class="D">Ready to Eat</h2><a>See all</a></div><div class="grid one" id="ready"></div></section>
 <footer class="foot"><img src="img/logo.jpg" alt="Quick Supermarket logo" loading="lazy"><div class="fi"><b>Quick Supermarket</b><span>Branch 3 · Al Safa Building, Sharjah · Open daily</span></div><div class="fl"><a href="tel:+97165549959">Call 06 554 9959</a><a class="wa" href="https://wa.me/971529625566" target="_blank" rel="noopener">WhatsApp</a></div></footer>
 <p class="copy">© <span id="yr"></span> Quick Supermarket | Hypermarket, UAE</p>
 
@@ -565,8 +601,8 @@ $('segpill').style.transform='translateX(100%)';
 
 /* categories: tap = header recolours + underline slides (Blinkit/Instamart) */
 const cats=[["All","#14873A","M4 7h16l-1 13H5zM8 7a4 4 0 0 1 8 0"],["Fresh Fish","#0E6FA8","M3 12c4-6 11-6 15 0-4 6-11 6-15 0zM18 12l3-3v6z"],["Fruits & Veg","#C2410C","M12 8c-4 0-7 3-7 7s3 6 7 6 7-2 7-6-3-7-7-7zM12 8c0-3 2-5 4-5"],["Dairy","#1D4ED8","M8 3h8v4l2 3v11H6V10l2-3z"],["Meat","#B91C1C","M15 4a5 5 0 0 1 4 8l-7 7a3 3 0 0 1-5-3l2-2a5 5 0 0 1 6-10z"],["Bakery","#A16207","M4 14c0-5 4-8 8-8s8 3 8 8v4H4z"],["Rice & Oils","#6D28D9","M7 3h10v4H7zM6 7h12l-1 14H7z"]];
-const catImg=[null,"Salmon","Mango","Milk","Lamb","Bread","Basmati Rice"];
-$('cats').innerHTML=cats.map((c,i)=>`<button class="cat ${i?'':'on'}" data-i="${i}">${i?`<span class="ci"><img src="${M(catImg[i])}" alt=""></span>`:`<span class="ci all">${['Salmon','Mango','Milk','Bread'].map(n=>`<img src="${M(n)}" alt="">`).join('')}</span>`}${c[0]}</button>`).join('')+'<span class="uline" id="cl"></span>';
+const catImg=[null,"Salmon","Mango","Milk","Lamb","Bread","Basmati Rice"],catBg=["#FFF1BF","#D9EEFC","#FFE1CC","#E3EEFF","#FFDDE2","#FCE8C8","#E7E0FF"];
+$('cats').innerHTML=cats.map((c,i)=>`<button class="cat ${i?'':'on'}" data-i="${i}">${i?`<span class="ci" style="--cb:${catBg[i]}"><img src="${M(catImg[i])}" alt=""></span>`:`<span class="ci all">${['Salmon','Mango','Milk','Bread'].map(n=>`<img src="${M(n)}" alt="">`).join('')}</span>`}${c[0]}</button>`).join('')+'<span class="uline" id="cl"></span>';
 $('ttabs').innerHTML=cats.map((c,i)=>`<span class="${i?'':'on'}" data-i="${i}">${c[0]}</span>`).join('')+'<span class="uline" id="tl"></span>';
 let curCat=0;
 function moveLines(){const a=$('cats').children[curCat],b=$('ttabs').children[curCat];
