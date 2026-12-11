@@ -431,6 +431,30 @@ body.lock{overflow:hidden}
 /* essentials: grape band */
 .ess{background:linear-gradient(135deg,#7B5CE6,#5634C4)}
 .ess .ec:nth-child(4n+1){background:#FFF6D6}.ess .ec:nth-child(4n+2){background:#E9F5FF}.ess .ec:nth-child(4n+3){background:#FFEDE3}.ess .ec:nth-child(4n){background:#EEF9F1}
+/* category row v3: tiles share the full width, products fill their tile */
+.cats .hs{gap:8px;padding:0 16px}
+.cat{flex:1 0 70px;min-width:70px;padding:4px 0 14px;gap:6px}
+.cat .ci{width:100%;max-width:96px;height:auto;aspect-ratio:1;border-radius:18px}
+.cat .ci img{width:100%;height:100%;object-fit:cover;margin:0;transform:scale(1.15) translateY(6%)}
+.cat .ci.all{display:block;position:relative;padding:0}
+.cat .ci.all img{position:absolute;width:62%;height:62%;object-fit:contain;transform:none;margin:0}
+.cat .ci.all img:nth-child(1){left:-6%;top:-4%}.cat .ci.all img:nth-child(2){right:-8%;top:-2%}
+.cat .ci.all img:nth-child(3){left:2%;bottom:-8%}.cat .ci.all img:nth-child(4){right:-4%;bottom:-6%}
+.cat.on .ci img{transform:scale(1.22) translateY(6%)}
+.cat.on .ci.all img{transform:scale(1.06)}
+@media (min-width:600px){
+ .cats .hs{padding:4px 24px 16px;gap:10px}
+ .cats .uline{display:none}
+ .cat{flex:1 1 0;min-width:120px;flex-direction:row;align-items:center;justify-content:space-between;gap:4px;height:70px;padding:0 0 0 14px;border-radius:18px;background:var(--cb);color:#173322;font-size:13px;font-weight:700;overflow:hidden;text-align:left;transition:transform .35s var(--out),box-shadow .35s}
+ .cat .ci,.cat.on .ci{order:2;width:70px;max-width:none;height:70px;aspect-ratio:auto;border-radius:0;background:transparent;box-shadow:none;transform:none;flex:none}
+ .cat .ci img{transform:scale(1.2) translate(8%,10%)}
+ .cat.on .ci img{transform:scale(1.28) translate(8%,10%)}
+ .cat.on{color:#0B2615;box-shadow:0 0 0 3px #fff,0 12px 22px -10px rgba(0,0,0,.45);transform:translateY(-2px)}
+ .cat:not(.on){opacity:.92}.cat:hover{transform:translateY(-2px)}
+ .cat{white-space:nowrap;min-width:138px}
+}
+@media (min-width:600px) and (max-width:999px){.cat .ci,.cat.on .ci{width:58px}}
+@media (min-width:1000px){.cats .hs{padding:4px 40px 18px;gap:14px}.cat{height:78px;font-size:14px}.cat .ci,.cat.on .ci{width:80px;height:78px}}
 /* store footer */
 .foot{margin:28px 16px 0;padding:18px 16px;border-radius:16px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .foot img{width:46px;height:46px;border-radius:12px;object-fit:contain;background:#fff;border:1px solid var(--line)}
@@ -445,7 +469,6 @@ body.lock{overflow:hidden}
 /* ===== tablet / desktop: fill the whole width ===== */
 @media (min-width:600px){
  .top,.sticky,.hero,.hs,.sh,.grid,.banners,.fhead,.ess .rows{padding-left:24px;padding-right:24px}
- .cats .hs{padding:0 14px}
  .feature,.kitchen,.foot{margin-left:24px;margin-right:24px}
  .eta h1{font-size:34px}
  .seg{max-width:520px}
@@ -492,7 +515,7 @@ body.lock{overflow:hidden}
  .hero .ttl b{font-size:110px}
  .reels{grid-template-columns:repeat(4,1fr);width:min(60%,760px)}
  .tile{width:148px;height:150px}
- .cat{min-width:96px;font-size:12.5px}.cat .ci{width:64px;height:64px;border-radius:20px}.cat .ci img{width:48px;height:48px}.cat .ci.all img{width:20px;height:20px}
+
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
 </style>
@@ -602,7 +625,7 @@ $('segpill').style.transform='translateX(100%)';
 /* categories: tap = header recolours + underline slides (Blinkit/Instamart) */
 const cats=[["All","#14873A","M4 7h16l-1 13H5zM8 7a4 4 0 0 1 8 0"],["Fresh Fish","#0E6FA8","M3 12c4-6 11-6 15 0-4 6-11 6-15 0zM18 12l3-3v6z"],["Fruits & Veg","#C2410C","M12 8c-4 0-7 3-7 7s3 6 7 6 7-2 7-6-3-7-7-7zM12 8c0-3 2-5 4-5"],["Dairy","#1D4ED8","M8 3h8v4l2 3v11H6V10l2-3z"],["Meat","#B91C1C","M15 4a5 5 0 0 1 4 8l-7 7a3 3 0 0 1-5-3l2-2a5 5 0 0 1 6-10z"],["Bakery","#A16207","M4 14c0-5 4-8 8-8s8 3 8 8v4H4z"],["Rice & Oils","#6D28D9","M7 3h10v4H7zM6 7h12l-1 14H7z"]];
 const catImg=[null,"Salmon","Mango","Milk","Lamb","Bread","Basmati Rice"],catBg=["#FFF1BF","#D9EEFC","#FFE1CC","#E3EEFF","#FFDDE2","#FCE8C8","#E7E0FF"];
-$('cats').innerHTML=cats.map((c,i)=>`<button class="cat ${i?'':'on'}" data-i="${i}">${i?`<span class="ci" style="--cb:${catBg[i]}"><img src="${M(catImg[i])}" alt=""></span>`:`<span class="ci all">${['Salmon','Mango','Milk','Bread'].map(n=>`<img src="${M(n)}" alt="">`).join('')}</span>`}${c[0]}</button>`).join('')+'<span class="uline" id="cl"></span>';
+$('cats').innerHTML=cats.map((c,i)=>`<button class="cat ${i?'':'on'}" data-i="${i}" style="--cb:${catBg[i]}">${i?`<span class="ci" style="--cb:${catBg[i]}"><img src="${M(catImg[i])}" alt=""></span>`:`<span class="ci all">${['Salmon','Mango','Milk','Bread'].map(n=>`<img src="${M(n)}" alt="">`).join('')}</span>`}${c[0]}</button>`).join('')+'<span class="uline" id="cl"></span>';
 $('ttabs').innerHTML=cats.map((c,i)=>`<span class="${i?'':'on'}" data-i="${i}">${c[0]}</span>`).join('')+'<span class="uline" id="tl"></span>';
 let curCat=0;
 function moveLines(){const a=$('cats').children[curCat],b=$('ttabs').children[curCat];
