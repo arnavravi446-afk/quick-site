@@ -224,12 +224,13 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 .tag2 span:last-child{color:var(--lemon)}
 .flash.go .tag2 span{animation:sl .4s var(--out) forwards}
 .flash.go .tag2 span:first-child{animation-delay:1s}.flash.go .tag2 span:last-child{animation-delay:1.12s}
-.flash .cd{position:relative;z-index:1}
+.flash .cd{position:relative;z-index:3;background:#0B5225;border-color:rgba(245,217,10,.28);box-shadow:0 6px 14px -8px rgba(0,0,0,.6)}
+.flash .tag2{z-index:3}
 /* repeating storm: every few seconds the band flashes, a lightning crack strikes, the bolt re-fires */
 .flash::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 70% 20%,#fffbe0,rgba(255,255,255,.35) 45%,transparent 75%);opacity:0;pointer-events:none;z-index:2;mix-blend-mode:overlay}
 .flash.zap::after{animation:fl .7s}
 @keyframes fl{0%{opacity:0}6%{opacity:.9}14%{opacity:.08}24%{opacity:.7}40%{opacity:.15}100%{opacity:0}}
-.zapline{position:absolute;right:4%;top:-4px;width:44%;height:76px;pointer-events:none;z-index:0;opacity:0;overflow:visible}
+.zapline{position:absolute;right:18%;top:-4px;width:40%;height:86px;pointer-events:none;z-index:0;opacity:0;overflow:visible}
 .zapline path{fill:none;stroke:#fffbd1;stroke-width:2.4;stroke-linejoin:bevel;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 4px #F5D90A) drop-shadow(0 0 12px rgba(245,217,10,.8));stroke-dasharray:400;stroke-dashoffset:400}
 .zapline path+path{stroke-width:1.4}
 .flash.zap .zapline{animation:zl .9s}
