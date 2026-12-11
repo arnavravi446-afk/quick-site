@@ -631,8 +631,7 @@ let curCat=0;
 function moveLines(){const a=$('cats').children[curCat],b=$('ttabs').children[curCat];
  $('cl').style.left=a.offsetLeft+a.offsetWidth/2-10+'px';$('cl').style.width='20px';
  $('tl').style.left=b.offsetLeft+'px';$('tl').style.width=b.offsetWidth+'px'}
-function pickCat(i){curCat=i;document.documentElement.style.setProperty('--hdr',cats[i][1]);
- document.querySelector('meta[name=theme-color]').content=cats[i][1];
+function pickCat(i){curCat=i;
  [...$('cats').querySelectorAll('.cat')].forEach((x,j)=>x.classList.toggle('on',i===j));
  [...$('ttabs').querySelectorAll('span[data-i]')].forEach((x,j)=>x.classList.toggle('on',i===j));moveLines()}
 $('cats').addEventListener('click',e=>{const b=e.target.closest('.cat');if(b)pickCat(+b.dataset.i)});
