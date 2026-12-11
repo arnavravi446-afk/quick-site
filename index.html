@@ -431,36 +431,17 @@ body.lock{overflow:hidden}
 /* essentials: grape band */
 .ess{background:linear-gradient(135deg,#7B5CE6,#5634C4)}
 .ess .ec:nth-child(4n+1){background:#FFF6D6}.ess .ec:nth-child(4n+2){background:#E9F5FF}.ess .ec:nth-child(4n+3){background:#FFEDE3}.ess .ec:nth-child(4n){background:#EEF9F1}
-/* category row v4 (phones): Instamart-style 40px colour circles with the product, yellow underline */
-.cats .hs{gap:0;padding:2px 2px 0}
-.cat{flex:none;width:68px;min-width:0;padding:0 2px 10px;gap:5px;font-size:10.5px;font-weight:600;white-space:nowrap;color:#fff}
-.cat .ci,.cat.on .ci{width:40px;height:40px;border-radius:50%;background:var(--cb);box-shadow:none;transform:none;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;padding:0;aspect-ratio:auto;max-width:none}
-.cat .ci img,.cat.on .ci img{width:34px;height:34px;object-fit:contain;margin:0;transform:none;filter:none;position:static}
-.cat .ci.all,.cat.on .ci.all{display:flex;padding:3px;align-content:center;gap:0}
-.cat .ci.all img,.cat.on .ci.all img{width:17px;height:17px;position:static}
-.cat:not(.on){opacity:.85}
-.cat.on{font-weight:800;opacity:1}
-.cat.on .ci{box-shadow:0 0 0 2px #fff}
-.cat.on .ci img{transform:scale(1.08)}
-.cats .uline{bottom:0;height:3px;border-radius:3px 3px 0 0;box-shadow:none}
-@media (min-width:600px){
- .cats .hs{padding:4px 24px 16px;gap:10px}
- .cats .uline{display:none}
- .cat{flex:1 1 0;min-width:120px;flex-direction:row;align-items:center;justify-content:space-between;gap:4px;height:70px;padding:0 0 0 14px;border-radius:18px;background:var(--cb);color:#173322;font-size:13px;font-weight:700;overflow:hidden;text-align:left;transition:transform .35s var(--out),box-shadow .35s}
- .cat .ci,.cat.on .ci{order:2;width:70px;max-width:none;height:70px;aspect-ratio:auto;border-radius:0;background:transparent;box-shadow:none;transform:none;flex:none}
- .cat .ci img{transform:scale(1.2) translate(8%,10%)}
- .cat.on .ci img{transform:scale(1.28) translate(8%,10%)}
- .cat.on{color:#0B2615;box-shadow:0 0 0 3px #fff,0 12px 22px -10px rgba(0,0,0,.45);transform:translateY(-2px)}
- .cat:not(.on){opacity:.92}.cat:hover{transform:translateY(-2px)}
- .cat{white-space:nowrap;min-width:138px;width:auto}
- .cat .ci,.cat.on .ci{display:block;overflow:hidden}
- .cat .ci img,.cat.on .ci img{width:100%;height:100%;object-fit:cover}
- .cat .ci.all,.cat.on .ci.all{display:block;position:relative;padding:0}
- .cat .ci.all img,.cat.on .ci.all img{position:absolute;width:62%;height:62%;object-fit:contain;transform:none}
- .cat .ci.all img:nth-child(1){left:-6%;top:-4%}.cat .ci.all img:nth-child(2){right:-8%;top:-2%}.cat .ci.all img:nth-child(3){left:2%;bottom:-8%}.cat .ci.all img:nth-child(4){right:-4%;bottom:-6%}
-}
-@media (min-width:600px) and (max-width:999px){.cat .ci,.cat.on .ci{width:58px}}
-@media (min-width:1000px){.cats .hs{padding:4px 40px 18px;gap:14px}.cat{height:78px;font-size:14px}.cat .ci,.cat.on .ci{width:80px;height:78px}}
+/* category row v5: Lulu-style line icons; the selected one sits in a soft glass box. Items share the width evenly */
+.cats{padding:0}
+.cats .hs{display:flex;gap:4px;padding:0 16px 10px}
+.cats .uline{display:none}
+.cat{flex:1 0 64px;min-width:64px;height:58px;padding:7px 4px 6px;gap:5px;border-radius:14px;justify-content:center;font-size:11px;font-weight:600;white-space:nowrap;color:rgba(255,255,255,.86);background:transparent;box-shadow:none;opacity:1;transform:none;transition:background-color .3s,box-shadow .3s,color .3s}
+.cat svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none;transition:transform .35s var(--out)}
+.cat.on{color:#fff;font-weight:700;background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),0 4px 12px -6px rgba(0,0,0,.35)}
+.cat.on svg{transform:scale(1.06)}
+.cat:active svg{transform:scale(.9)}
+@media (min-width:600px){.cats .hs{padding:0 24px 14px;gap:8px}.cat{height:62px;font-size:12px}.cat svg{width:25px;height:25px}}
+@media (min-width:1000px){.cats .hs{padding:0 40px 16px;gap:10px}.cat{height:66px;font-size:13px}}
 /* store footer */
 .foot{margin:28px 16px 0;padding:18px 16px;border-radius:16px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .foot img{width:46px;height:46px;border-radius:12px;object-fit:contain;background:#fff;border:1px solid var(--line)}
@@ -631,7 +612,7 @@ $('segpill').style.transform='translateX(100%)';
 /* categories: tap = header recolours + underline slides (Blinkit/Instamart) */
 const cats=[["All","#14873A","M4 7h16l-1 13H5zM8 7a4 4 0 0 1 8 0"],["Fresh Fish","#0E6FA8","M3 12c4-6 11-6 15 0-4 6-11 6-15 0zM18 12l3-3v6z"],["Fruits & Veg","#C2410C","M12 8c-4 0-7 3-7 7s3 6 7 6 7-2 7-6-3-7-7-7zM12 8c0-3 2-5 4-5"],["Dairy","#1D4ED8","M8 3h8v4l2 3v11H6V10l2-3z"],["Meat","#B91C1C","M15 4a5 5 0 0 1 4 8l-7 7a3 3 0 0 1-5-3l2-2a5 5 0 0 1 6-10z"],["Bakery","#A16207","M4 14c0-5 4-8 8-8s8 3 8 8v4H4z"],["Rice & Oils","#6D28D9","M7 3h10v4H7zM6 7h12l-1 14H7z"]];
 const catImg=[null,"Salmon","Mango","Milk","Lamb","Bread","Basmati Rice"],catBg=["#FFF1BF","#D9EEFC","#FFE1CC","#E3EEFF","#FFDDE2","#FCE8C8","#E7E0FF"];
-$('cats').innerHTML=cats.map((c,i)=>`<button class="cat ${i?'':'on'}" data-i="${i}" style="--cb:${catBg[i]}">${i?`<span class="ci" style="--cb:${catBg[i]}"><img src="${M(catImg[i])}" alt=""></span>`:`<span class="ci all">${['Salmon','Mango','Milk','Bread'].map(n=>`<img src="${M(n)}" alt="">`).join('')}</span>`}${c[0]}</button>`).join('')+'<span class="uline" id="cl"></span>';
+$('cats').innerHTML=cats.map((c,i)=>`<button class="cat ${i?'':'on'}" data-i="${i}" style="--cb:${catBg[i]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${c[2]}"/></svg>${c[0]}</button>`).join('')+'<span class="uline" id="cl"></span>';
 $('ttabs').innerHTML=cats.map((c,i)=>`<span class="${i?'':'on'}" data-i="${i}">${c[0]}</span>`).join('')+'<span class="uline" id="tl"></span>';
 let curCat=0;
 function moveLines(){const a=$('cats').children[curCat],b=$('ttabs').children[curCat];
