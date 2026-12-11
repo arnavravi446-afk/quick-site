@@ -38,7 +38,7 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 .seg button{flex:1;position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:8px 2px;font-size:12px;font-weight:600;color:#fff;transition:color .3s}
 .seg button.on{color:var(--hdr)}
 .seg svg{width:14px;height:14px}
-.eta{padding:14px 2px 10px;display:flex;justify-content:space-between;align-items:flex-end}
+.eta{padding:14px 2px 10px;display:flex;justify-content:space-between;align-items:center}
 .eta small{font-size:11px;font-weight:600;opacity:.85;letter-spacing:.2px}
 .eta h1{font-size:27px;font-weight:800;line-height:1;letter-spacing:-.5px;margin-top:2px}
 .eta h1 span{color:var(--lemon)}
@@ -118,23 +118,26 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 .cats .uline{background:var(--lemon);height:4px;border-radius:4px;bottom:6px;box-shadow:0 0 8px rgba(245,217,10,.7)}
 
 /* ===== hero: title + rolling offer reels (Lulu-style slot box) ===== */
-.hero{padding:12px 16px 16px;display:flex;align-items:center;gap:12px;color:#fff}
-.hero .ttl{flex:1}
-.hero .ttl b{display:block;font-size:46px;font-weight:900;line-height:.86;letter-spacing:-1.5px;color:var(--lemon)}
+.hero{padding:12px 16px 16px;display:flex;align-items:stretch;gap:12px;color:#fff}
+.hero .ttl{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.hero .ttl b{display:block;font-size:56px;font-weight:900;line-height:.86;letter-spacing:-1.5px;color:var(--lemon)}
 .hero .ttl i{font-style:normal;display:inline-block;margin-top:8px;font-size:15px;font-weight:800;background:#fff;color:var(--red);padding:3px 9px;border-radius:6px}
-.hero .ttl p{font-size:11.5px;margin-top:8px;opacity:.9;max-width:150px}
-.reels{width:168px;background:#fff;border-radius:16px;padding:6px;display:grid;grid-template-columns:1fr 1fr;gap:5px;box-shadow:0 0 0 3px var(--lemon)}
+.hero .ttl p{font-size:11.5px;margin-top:8px;opacity:.9;max-width:165px}
+.hcta{text-decoration:none;display:inline-flex;align-items:center;gap:6px;margin-top:12px;background:var(--lemon);color:var(--g-dd);font:800 12px var(--display);padding:7px 12px;border-radius:999px;box-shadow:0 6px 14px -8px rgba(0,0,0,.5);cursor:pointer;transition:transform .2s var(--out)}
+.hcta:active{transform:scale(.95)}
+.hcta svg{transition:transform .3s var(--out)}.hcta:hover svg{transform:translateX(3px)}
+.reels{width:168px;background:#fff;border-radius:16px;padding:6px;display:grid;grid-template-columns:1fr 1fr;gap:5px;box-shadow:0 0 0 1.5px rgba(245,217,10,.95),0 14px 28px -16px rgba(0,0,0,.55)}
 .reel{height:76px;border-radius:10px;background:#F4F6F2;overflow:hidden;position:relative}
 .strip{transition:transform .9s cubic-bezier(.6,-.15,.2,1.1)}
 .strip.blur{filter:blur(1.2px)}
 .cell{height:76px;position:relative;display:flex;align-items:center;justify-content:center}
 .cell img{width:62%;height:62%;object-fit:contain}
 .cell em{position:absolute;left:4px;bottom:4px;font-style:normal;font-size:9.5px;font-weight:800;background:var(--red);color:#fff;padding:1px 5px;border-radius:4px}
-.cell s{position:absolute;left:4px;top:4px;font-size:8.5px;color:var(--mute)}
+.cell s{position:absolute;left:4px;top:4px;font-size:9px;font-weight:700;color:#4d5852;text-decoration-thickness:1.5px;text-decoration-color:var(--red)}
 
 /* shortcut tiles: auto-scroll strip (video) */
 .shorts{padding:0 0 16px}
-.shorts .hs{gap:8px}
+.shorts .hs{gap:8px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
 .tile{flex:none;width:80px;height:96px;border-radius:12px;padding:7px;position:relative;overflow:hidden;background:#fff}
 .tile b{font-size:10.5px;font-weight:700;line-height:1.15;display:block;position:relative;z-index:1}
 .tile img{position:absolute;right:4px;bottom:4px;width:60px;height:54px;object-fit:contain}
@@ -192,10 +195,10 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 .fresh .sh small{display:block;font-family:var(--text);font-size:11px;font-weight:500;color:#3B7BA3;margin-top:2px;letter-spacing:0}
 
 /* flash sale: band floods green, FLASH streaks in, a lemon bolt strikes and cuts open the SALE plate (Quick's twist) */
-.flash{margin-top:24px;padding:18px 0 16px;color:#fff;position:relative;overflow:hidden;background:var(--g-dd);transition:background-color .5s var(--ease)}
+.flash{margin-top:24px;padding:18px 0 16px;color:#fff;position:relative;overflow:hidden;background:var(--g-dd);transition:background-color .3s var(--ease)}
 .flash.pre{background:var(--bg)}
 .flash::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 30%,rgba(245,217,10,.55),rgba(245,217,10,0) 60%);opacity:0;pointer-events:none;z-index:3}
-.flash.go::before{animation:glow2 .7s .62s}
+.flash.go::before{animation:glow2 .6s .36s}
 @keyframes glow2{0%{opacity:0}15%{opacity:1}35%{opacity:.15}50%{opacity:.6}100%{opacity:0}}
 .flash .streaks{position:absolute;left:0;top:16px;width:100%;height:70px;pointer-events:none;z-index:0}
 .flash .streaks i{position:absolute;left:-40%;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.9));opacity:0}
@@ -209,23 +212,23 @@ button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
 .ttl2 .row2{display:flex;align-items:center;margin-top:3px}
 .ttl2 .bolt{width:22px;height:38px;margin-right:-4px;position:relative;z-index:2;clip-path:inset(0 0 100% 0);filter:drop-shadow(0 0 6px rgba(245,217,10,.8))}
 .ttl2 .bolt path{fill:var(--lemon)}
-.flash.go .bolt{animation:strike .16s steps(4) .5s forwards,flick .5s .66s}
+.flash.go .bolt{animation:strike .14s steps(4) .28s forwards,flick .45s .42s}
 @keyframes strike{to{clip-path:inset(0 0 0 0)}}
 @keyframes flick{20%{opacity:.3}40%{opacity:1}60%{opacity:.5}100%{opacity:1}}
 .ttl2 .plate{display:inline-block;position:relative;padding:3px 14px 4px 12px}
 .ttl2 .plate::before{content:"";position:absolute;inset:0;background:var(--lemon);border-radius:4px;transform:skewX(-14deg) scaleX(0);transform-origin:left}
 .ttl2 .w2{position:relative;display:block;font-size:32px;color:var(--g-dd);letter-spacing:-.5px;opacity:0;transform:translateX(-16px)}
-.flash.go .w1{animation:fin .5s var(--out) .08s forwards}
+.flash.go .w1{animation:fin .4s var(--out) .02s forwards}
 @keyframes fin{60%{filter:blur(1px)}100%{transform:none;filter:none;opacity:1}}
-.flash.go .plate::before{animation:wipe .35s var(--out) .66s forwards}
+.flash.go .plate::before{animation:wipe .3s var(--out) .4s forwards}
 @keyframes wipe{to{transform:skewX(-14deg) scaleX(1)}}
-.flash.go .w2{animation:sl .4s var(--out) .78s forwards}
+.flash.go .w2{animation:sl .35s var(--out) .48s forwards}
 @keyframes sl{to{opacity:1;transform:none}}
 .tag2{position:relative;z-index:1;font-family:var(--display);font-style:italic;font-weight:800;font-size:13px;line-height:1.1;margin-top:10px;text-align:right}
 .tag2 span{display:block;opacity:0;transform:translateY(6px)}
 .tag2 span:last-child{color:var(--lemon)}
 .flash.go .tag2 span{animation:sl .4s var(--out) forwards}
-.flash.go .tag2 span:first-child{animation-delay:1s}.flash.go .tag2 span:last-child{animation-delay:1.12s}
+.flash.go .tag2 span:first-child{animation-delay:.6s}.flash.go .tag2 span:last-child{animation-delay:.7s}
 .flash .cd{position:relative;z-index:3;background:#0B5225;border-color:rgba(245,217,10,.28);box-shadow:0 6px 14px -8px rgba(0,0,0,.6)}
 .flash .tag2{z-index:3}
 /* repeating storm: every few seconds the band flashes, a lightning crack strikes, the bolt re-fires */
@@ -429,7 +432,7 @@ body.lock{overflow:hidden}
 .flash.pre{background:var(--bg)}
 .ttl2 .w2{color:#A90E12}
 .flash .cd{background:#9E0D10;border-color:rgba(255,230,120,.35)}
-.flash .cd{transition:opacity .4s .3s,transform .5s var(--out) .3s}.flash.pre .cd{opacity:0;transform:translateY(6px);transition:none}
+.flash .cd{transition:opacity .3s .15s,transform .4s var(--out) .15s}.flash.pre .cd{opacity:0;transform:translateY(6px);transition:none}
 /* essentials: grape band */
 .ess{background:linear-gradient(135deg,#7B5CE6,#5634C4)}
 .ess .ec:nth-child(4n+1){background:#FFF6D6}.ess .ec:nth-child(4n+2){background:#E9F5FF}.ess .ec:nth-child(4n+3){background:#FFEDE3}.ess .ec:nth-child(4n){background:#EEF9F1}
@@ -455,6 +458,7 @@ body.lock{overflow:hidden}
 .cats .hs{padding:1px 10px 8px;gap:2px}
 .cat{flex:1 0 66px}
 .hero{padding-left:10px;padding-right:10px}
+.shorts .hs{padding:0 10px}
 }
 /* store footer */
 .foot{margin:28px 16px 0;padding:18px 16px;border-radius:16px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
@@ -550,7 +554,7 @@ body.lock{overflow:hidden}
 <div class="hdr" id="hdrbody">
   <nav class="cats"><div class="hs" id="cats"></div></nav>
   <section class="hero">
-    <div class="ttl D"><b>12.12</b><i>FRESH DEALS</i><p>Up to 60% off pantry, dairy and the daily catch</p></div>
+    <div class="ttl D"><b>12.12</b><i>FRESH DEALS</i><p>Up to 60% off pantry, dairy and the daily catch</p><a class="hcta" href="#flashsec">Shop deals <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
     <div class="reels" id="reels"></div>
   </section>
   <div class="shorts"><div class="hs" id="shorts"></div></div>
@@ -645,6 +649,8 @@ function pickCat(i){curCat=i;
  [...$('ttabs').querySelectorAll('span[data-i]')].forEach((x,j)=>x.classList.toggle('on',i===j));moveLines()}
 $('cats').addEventListener('click',e=>{const b=e.target.closest('.cat');if(b)pickCat(+b.dataset.i)});
 $('ttabs').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)pickCat(+b.dataset.i)});
+function placeNow(){const cl=$('cl');cl.style.transition='none';moveLines();void cl.offsetWidth;cl.style.transition=''}
+placeNow();if(document.fonts)document.fonts.ready.then(placeNow);if(window.ResizeObserver)new ResizeObserver(placeNow).observe($('cats').firstElementChild);
 addEventListener('load',moveLines);document.fonts&&document.fonts.ready.then(moveLines);
 
 /* deal of the hour: counts down to the top of the hour */
@@ -688,11 +694,11 @@ document.querySelectorAll('.grid').forEach(g=>io.observe(g));
 const fs=$('flashsec');let fsT,zI,zT;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function zap(){if(document.hidden)return;fs.classList.remove('zap');void fs.offsetWidth;fs.classList.add('zap');clearTimeout(zT);zT=setTimeout(()=>fs.classList.remove('zap'),1000)}
-function startZap(){if(calm||zI)return;zT=setTimeout(zap,1700);zI=setInterval(()=>{zap();if(Math.random()<.4)setTimeout(zap,380)},3600)}
+function startZap(){if(calm||zI)return;zT=setTimeout(zap,800);zI=setInterval(()=>{zap();if(Math.random()<.4)setTimeout(zap,380)},2800)}
 function stopZap(){clearInterval(zI);zI=null;fs.classList.remove('zap')}
 new IntersectionObserver(es=>es.forEach(e=>{clearTimeout(fsT);
- if(e.isIntersecting){fsT=setTimeout(()=>{fs.classList.remove('pre');fs.classList.add('go');startZap()},450)}
- else{stopZap();if(e.boundingClientRect.top>0){fs.classList.add('pre');fs.classList.remove('go')}}}),{threshold:.35}).observe(fs);
+ if(e.isIntersecting){fsT=setTimeout(()=>{fs.classList.remove('pre');fs.classList.add('go');startZap()},100)}
+ else{stopZap();if(e.boundingClientRect.top>0){fs.classList.add('pre');fs.classList.remove('go')}}}),{threshold:.15}).observe(fs);
 
 /* essentials */
 const ess=[["Rice","Basmati Rice"],["Flour","Flour"],["Sugar","Sugar"],["Oil","Sunflower Oil"],["Tea","Tea"],["Coffee","Coffee"],["Honey","Honey"],["Lentils","Lentils"],["Ghee","Ghee"],["Coconut Milk","Coconut Milk"],["Spices","Chilli"],["Nuts","Almonds"]];
