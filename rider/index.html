@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14873A">
+<title>Quick Rider · Branch 3</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../img/logo.jpg"><link rel="apple-touch-icon" href="../img/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* same tokens as the customer site (index.html) */
+:root{
+  --g:#14873A; --g-d:#0C6A2C; --g-dd:#063B18; --g-l:#E5F4E8; --mint:#BFE6C9;
+  --lemon:#F5D90A; --lemon-l:#FFF6C2; --red:#E3161B; --sky:#2FA4E7;
+  --ink:#111B14; --mute:#69736C; --line:#E6EBE7; --bg:#F5F7F3; --map:#E7EEE5; --park:#CFE6CF;
+  --display:'Outfit',system-ui,sans-serif; --text:'Figtree',system-ui,sans-serif;
+  --out:cubic-bezier(.16,1,.3,1);
+  --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:#DDE3DE;height:100%}
+body{font-family:var(--text);color:var(--ink);display:flex;justify-content:center;-webkit-font-smoothing:antialiased}
+button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
+a{color:inherit;text-decoration:none}
+.D{font-family:var(--display)}
+svg{display:block}
+.app{width:100%;max-width:480px;min-height:100%;background:var(--bg);position:relative;overflow:hidden}
+.view{min-height:100vh;padding-bottom:calc(110px + var(--sb))}
+.hide{display:none!important}
+
+/* header */
+.hdr{background:var(--g);color:#fff;padding:calc(14px + var(--st)) 16px 16px;transition:background .4s}
+.hdr.off{background:#3B4540}
+.who{display:flex;align-items:center;gap:12px}
+.av{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;font:800 16px var(--display)}
+.who b{display:block;font:700 16px var(--display)}
+.who small{font-size:12px;opacity:.88}
+.iconbtn{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center;margin-left:auto;position:relative}
+.iconbtn svg{width:20px;height:20px}
+.dot-badge{position:absolute;top:10px;right:11px;width:9px;height:9px;border-radius:50%;background:var(--lemon);border:2px solid var(--g)}
+.toggle{margin-top:16px;width:100%;display:flex;align-items:center;gap:12px;background:rgba(0,0,0,.18);border-radius:32px;padding:6px 14px 6px 6px;text-align:left;color:#fff}
+.knob{width:48px;height:48px;border-radius:50%;background:var(--lemon);display:grid;place-items:center;color:var(--g-dd);flex:none;transition:background .3s}
+.off .knob{background:#fff;color:#3B4540}
+.knob svg{width:22px;height:22px}
+.toggle b{display:block;font:800 17px var(--display)}
+.toggle small{font-size:12px;opacity:.88}
+.toggle .tap{margin-left:auto;font-size:11px;font-weight:700;background:rgba(255,255,255,.18);padding:5px 10px;border-radius:12px}
+
+/* stylized map */
+.map{position:relative;background:var(--map);overflow:hidden}
+.map svg.m{position:absolute;inset:0;width:100%;height:100%}
+.mapcard{position:absolute;left:12px;right:12px;bottom:12px;background:#fff;border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;box-shadow:0 8px 24px -14px rgba(0,0,0,.35)}
+.mapcard .pulse{width:10px;height:10px;border-radius:50%;background:var(--g);flex:none;animation:pl 1.6s infinite}
+.mapcard.off .pulse{background:#9AA39D;animation:none}
+.mapcard span:last-child{margin-left:auto;color:var(--mute);font-weight:500;font-size:12px;white-space:nowrap}
+@keyframes pl{0%{box-shadow:0 0 0 0 rgba(20,135,58,.5)}100%{box-shadow:0 0 0 12px rgba(20,135,58,0)}}
+.me-dot{animation:md 1.8s infinite;transform-origin:center;transform-box:fill-box}
+@keyframes md{0%{opacity:.55;transform:scale(.6)}100%{opacity:0;transform:scale(1.6)}}
+
+/* cards */
+.pad{padding:16px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat small{display:block;font-size:11px;font-weight:600;color:var(--mute)}
+.stat b{display:block;font:800 18px var(--display);margin-top:4px;white-space:nowrap}
+.bonus{background:var(--g-dd);color:#fff;border-radius:16px;padding:14px;margin-top:12px}
+.bonus .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.bonus b{font:700 14px var(--display)}
+.bonus span{font-size:12px;font-weight:700;color:var(--lemon);white-space:nowrap}
+.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.16);margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--lemon);border-radius:3px;transition:width .6s var(--out)}
+.demo{margin-top:12px;border:1.5px dashed #B9C4BC;border-radius:16px;padding:14px;display:flex;align-items:center;gap:12px}
+.demo p{font-size:12.5px;color:var(--mute);line-height:1.35;flex:1}
+.demo p b{color:var(--ink);display:block;font-size:13px}
+.btn-s{background:var(--g);color:#fff;font-weight:700;font-size:13px;padding:11px 14px;border-radius:12px;white-space:nowrap}
+.btn-s:disabled{background:#C9D1CB}
+
+/* bottom tabs */
+.tabs{position:fixed;bottom:calc(10px + var(--sb));left:50%;transform:translateX(-50%);width:calc(min(100%,480px) - 28px);height:64px;background:#fff;border-radius:32px;display:flex;padding:8px;box-shadow:0 10px 30px -12px rgba(17,27,20,.28);z-index:20}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:22px;font-size:11px;font-weight:700;color:var(--mute)}
+.tabs button svg{width:20px;height:20px}
+.tabs button.on{background:var(--g-l);color:var(--g)}
+
+/* full screen layers */
+.layer{position:fixed;inset:0;margin:0 auto;max-width:480px;z-index:40;overflow-y:auto}
+.layer.slide{animation:up .45s var(--out)}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+
+/* new order alert */
+.alert{background:var(--g-dd);color:#fff;padding:calc(18px + var(--st)) 18px calc(18px + var(--sb));display:flex;flex-direction:column;min-height:100%}
+.alert .top{display:flex;justify-content:space-between;font-size:12px;color:#C9D8CD}
+.alert .top b{font-size:13px;font-weight:800;color:var(--lemon);letter-spacing:.3px}
+.ring{position:relative;width:180px;height:180px;margin:18px auto 6px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .t{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .t b{font:900 46px var(--display);line-height:1}
+.ring .t small{font-size:12px;color:#C9D8CD;margin-top:4px}
+.ring::before,.ring::after{content:"";position:absolute;inset:4px;border-radius:50%;border:2px solid rgba(245,217,10,.35);animation:rp 2s infinite}
+.ring::after{animation-delay:1s}
+@keyframes rp{from{transform:scale(.85);opacity:1}to{transform:scale(1.18);opacity:0}}
+.earn{text-align:center}
+.earn small{font-size:13px;color:#C9D8CD}
+.earn b{display:block;font:900 40px var(--display);letter-spacing:-.5px}
+.earn span{font-size:13px;color:var(--mint)}
+.route{background:#fff;color:var(--ink);border-radius:20px;padding:16px;margin-top:18px}
+.stop{display:flex;gap:12px;position:relative}
+.stop+.stop{margin-top:14px}
+.stop i{width:12px;height:12px;border-radius:50%;background:var(--g);flex:none;margin-top:3px;position:relative}
+.stop.drop i{border-radius:3px;background:var(--red)}
+.stop:first-child i::after{content:"";position:absolute;left:5px;top:16px;height:44px;border-left:2px dotted #CBD3CD}
+.stop small{display:block;font-size:11px;font-weight:700;color:var(--mute);letter-spacing:.2px}
+.stop b{display:block;font:700 15px var(--display);margin-top:2px}
+.stop p{font-size:12px;color:var(--mute);margin-top:2px}
+.chips{display:flex;gap:8px;margin-top:16px}
+.chips span{flex:1;text-align:center;padding:9px 6px;border-radius:10px;background:var(--g-l);color:var(--g-d);font-size:12px;font-weight:700}
+.chips span.y{background:var(--lemon-l);color:#6B5A00}
+.grow{flex:1;min-height:16px}
+.ghost{width:100%;height:48px;border-radius:24px;border:1.5px solid #4F6F58;color:#fff;font-weight:700;font-size:14px;margin-top:10px}
+
+/* slide to confirm */
+.slider{position:relative;height:64px;border-radius:32px;background:var(--lemon);color:var(--g-dd);user-select:none;touch-action:none;overflow:hidden;outline-offset:3px}
+.slider.green{background:var(--g);color:#fff}
+.slider .lbl{position:absolute;inset:0;display:grid;place-items:center;padding-left:52px;font:800 17px var(--display);pointer-events:none}
+.slider .fill{position:absolute;left:0;top:0;bottom:0;width:64px;border-radius:32px;background:rgba(0,0,0,.08)}
+.slider .k{position:absolute;left:5px;top:5px;width:54px;height:54px;border-radius:50%;background:var(--g-dd);color:var(--lemon);display:grid;place-items:center;cursor:grab;z-index:1}
+.slider.green .k{background:var(--lemon);color:var(--g-dd)}
+.slider .k svg{width:24px;height:24px;animation:nudge 1.4s infinite}
+.slider.drag .k svg{animation:none}
+@keyframes nudge{0%,60%,100%{transform:none}30%{transform:translateX(4px)}}
+
+/* trip screens */
+.job{background:var(--map);min-height:100%;display:flex;flex-direction:column}
+.job .map{flex:1;min-height:300px}
+.topbar{position:absolute;top:calc(14px + var(--st));left:14px;right:14px;display:flex;gap:8px;z-index:2}
+.topbar .lbl{flex:1;min-width:0;background:#fff;border-radius:22px;height:44px;display:flex;align-items:center;padding:0 14px;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 16px -10px rgba(0,0,0,.3)}
+.clk{height:44px;border-radius:22px;padding:0 14px 0 12px;display:flex;align-items:center;gap:6px;font:800 15px var(--display);background:var(--g);color:#fff;flex:none;font-variant-numeric:tabular-nums}
+.clk svg{width:16px;height:16px;color:var(--lemon)}
+.clk.warn{background:var(--lemon);color:var(--g-dd)}.clk.warn svg{color:var(--g-dd)}
+.clk.late{background:var(--red);color:#fff}.clk.late svg{color:#fff}
+.sheet{background:#fff;border-radius:26px 26px 0 0;padding:26px 18px calc(18px + var(--sb));position:relative;box-shadow:0 -8px 24px -16px rgba(0,0,0,.25)}
+.sheet::before{content:"";position:absolute;top:10px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:#D9DED9}
+.steps{display:flex;gap:6px;margin-bottom:16px}
+.steps i{flex:1;height:5px;border-radius:3px;background:var(--line)}
+.steps i.on{background:var(--g)}.steps i.half{background:var(--mint)}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.3px;color:var(--g)}
+.eyebrow.red{color:var(--red)}
+.sheet h2{font:800 22px var(--display);margin-top:4px;line-height:1.15}
+.sheet .sub{font-size:13px;color:var(--mute);margin-top:4px;line-height:1.35}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.tile{background:var(--bg);border-radius:14px;padding:11px 12px}
+.tile small{display:block;font-size:11px;font-weight:600;color:var(--mute)}
+.tile b{display:block;font:800 17px var(--display);margin-top:3px}
+.tile b.g{color:var(--g)}
+.row2{display:flex;gap:10px;margin-top:14px}
+.navbtn{flex:1;height:50px;border-radius:14px;background:var(--g-l);color:var(--g-d);font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px}
+.navbtn svg{width:20px;height:20px}
+.outbtn{height:50px;border-radius:14px;border:1.5px solid var(--line);padding:0 18px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
+.outbtn svg{width:18px;height:18px}
+.mt{margin-top:14px}
+
+/* pickup */
+.phdr{background:var(--g);color:#fff;padding:calc(16px + var(--st)) 16px 18px}
+.phdr .r{display:flex;align-items:center;gap:12px}
+.phdr h1{font:800 19px var(--display)}
+.phdr small{font-size:12px;opacity:.88}
+.phdr .clk{margin-left:auto;background:rgba(0,0,0,.2)}
+.bag{display:flex;gap:14px;background:#fff;color:var(--ink);border-radius:18px;padding:14px;margin-top:16px;align-items:center}
+.bag .code{width:74px;height:74px;border-radius:16px;background:var(--lemon);display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none}
+.bag .code small{font-size:10px;font-weight:800;color:#6B5A00;opacity:1}
+.bag .code b{font:900 26px var(--display);color:var(--g-dd);line-height:1}
+.bag h3{font:700 15px var(--display)}
+.bag p{font-size:12px;color:var(--mute);margin-top:4px;line-height:1.35}
+.listhead{display:flex;justify-content:space-between;align-items:baseline;margin:20px 0 10px}
+.listhead b{font:800 16px var(--display)}
+.listhead span{font-size:13px;font-weight:700;color:var(--g)}
+.item{width:100%;display:flex;align-items:center;gap:12px;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;text-align:left;transition:border-color .2s}
+.item+.item{margin-top:10px}
+.item.on{border-color:var(--g)}
+.box{width:26px;height:26px;border-radius:8px;border:2px solid #CBD3CD;display:grid;place-items:center;flex:none;transition:all .2s}
+.item.on .box{background:var(--g);border-color:var(--g);color:#fff}
+.box svg{width:16px;height:16px;opacity:0}
+.item.on .box svg{opacity:1}
+.item b{display:block;font-size:14px}
+.item small{font-size:12px;color:var(--mute)}
+.item .qty{margin-left:auto;font:800 15px var(--display);color:var(--g-d);white-space:nowrap}
+.link{display:block;margin:16px auto 0;font-size:13px;font-weight:700;color:var(--g-d)}
+.bigbtn{width:100%;height:58px;border-radius:18px;background:var(--g);color:#fff;font:800 17px var(--display)}
+.bigbtn:disabled{background:#DDE3DE;color:var(--mute)}
+.bigbtn.y{background:var(--lemon);color:var(--g-dd)}
+.footbtn{position:sticky;bottom:0;padding:12px 16px calc(14px + var(--sb));background:linear-gradient(transparent,var(--bg) 30%)}
+
+/* deliver */
+.cust{display:flex;align-items:flex-start;gap:10px}
+.cust>div{flex:1;min-width:0}
+.round{width:48px;height:48px;border-radius:50%;background:var(--g-l);color:var(--g-d);display:grid;place-items:center;flex:none}
+.round svg{width:20px;height:20px}
+.note{background:var(--bg);border-radius:12px;padding:10px 12px;font-size:13px;color:#3B4540;margin-top:12px}
+.note b{color:var(--ink)}
+.collect{display:flex;align-items:center;justify-content:space-between;background:var(--lemon-l);border-radius:14px;padding:12px 14px;margin-top:12px}
+.collect small{font-size:13px;font-weight:700;color:#6B5A00}
+.collect b{font:900 20px var(--display);color:var(--g-dd)}
+.otp-l{font-size:13px;font-weight:700;margin-top:16px}
+.otp{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:8px}
+.otp span{height:54px;border-radius:12px;border:2px solid #CBD3CD;display:grid;place-items:center;font:800 22px var(--display)}
+.otp span.f{border-color:var(--g)}
+.otp span.cur{border-color:var(--g-d);box-shadow:0 0 0 3px var(--g-l)}
+.otp input{position:absolute;inset:0;opacity:0;font-size:16px;width:100%;caret-color:transparent}
+.otp.bad{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.hint{font-size:11.5px;color:var(--mute);margin-top:8px}
+
+/* delivered */
+.done{background:var(--g);color:#fff;min-height:100%;padding:calc(40px + var(--st)) 18px calc(18px + var(--sb));display:flex;flex-direction:column;text-align:center}
+.tick{width:104px;height:104px;border-radius:50%;background:var(--lemon);color:var(--g-dd);display:grid;place-items:center;margin:0 auto;animation:pop .6s var(--out)}
+.tick svg{width:52px;height:52px}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.done h1{font:900 30px var(--display);margin-top:22px}
+.done>p{font-size:14px;color:#EAF6EE;margin-top:8px;line-height:1.4}
+.trip{background:#fff;color:var(--ink);border-radius:20px;padding:16px;margin-top:22px;text-align:left}
+.trip h3{font:800 15px var(--display);margin-bottom:6px}
+.tr{display:flex;justify-content:space-between;font-size:14px;color:#3B4540;padding:6px 0}
+.tr b{color:var(--ink)}.tr b.g{color:var(--g)}
+.tr.total{border-top:1px dashed #CBD3CD;margin-top:8px;padding-top:12px;color:var(--ink);font-weight:800;align-items:baseline}
+.tr.total b{font:900 22px var(--display);color:var(--g-d)}
+.done .bonus{text-align:left}
+.ghost.w{border-color:#5FAF79}
+
+/* earnings */
+.ehdr{background:var(--g);color:#fff;padding:calc(18px + var(--st)) 16px 14px}
+.ehdr .r{display:flex;justify-content:space-between;align-items:center}
+.ehdr h1{font:800 22px var(--display)}
+.seg{display:flex;background:rgba(0,0,0,.18);border-radius:12px;padding:3px}
+.seg button{padding:8px 14px;border-radius:9px;font-size:13px;font-weight:700;color:#fff}
+.seg button.on{background:#fff;color:var(--g-d)}
+.ehdr small{display:block;font-size:13px;color:#E2F1E6;margin-top:16px}
+.ehdr .big{font:900 40px var(--display);letter-spacing:-.5px}
+.ehdr .meta{font-size:13px;color:var(--mint);margin-top:2px}
+.bars{display:flex;gap:8px;align-items:flex-end;height:74px;margin-top:16px}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.bars i{display:block;width:100%;border-radius:6px;background:rgba(255,255,255,.28);min-height:4px}
+.bars div.on i{background:var(--lemon)}
+.bars span{font-size:10px;color:#D6ECDD}
+.bars div.on span{color:#fff;font-weight:800}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.cash{display:flex;align-items:center;justify-content:space-between;background:var(--lemon-l);border-radius:16px;padding:14px;margin-top:12px}
+.cash small{font-size:12px;font-weight:700;color:#6B5A00}
+.cash b{display:block;font:900 20px var(--display);color:var(--g-dd);margin-top:2px}
+.cash button{background:var(--g-dd);color:#fff;font-size:13px;font-weight:700;padding:12px 14px;border-radius:12px}
+.cash button:disabled{opacity:.4}
+.sect{display:flex;justify-content:space-between;align-items:baseline;margin:20px 0 10px}
+.sect b{font:800 15px var(--display)}
+.sect button{font-size:13px;font-weight:700;color:var(--g)}
+.tl{display:flex;align-items:center;gap:12px;padding:12px 0}
+.tl+.tl{border-top:1px solid var(--line)}
+.tl .m{width:38px;height:38px;border-radius:10px;background:var(--g-l);color:var(--g-d);display:grid;place-items:center;font-size:11px;font-weight:800;flex:none}
+.tl .m.late{background:#FDE7E7;color:var(--red)}
+.tl b{display:block;font-size:14px}
+.tl small{font-size:12px;color:var(--mute)}
+.tl .p{margin-left:auto;font:800 15px var(--display);white-space:nowrap}
+.empty{text-align:center;color:var(--mute);font-size:13px;padding:22px 0}
+.prof h2{font:800 20px var(--display)}
+.kv{display:flex;justify-content:space-between;padding:12px 0;font-size:14px}
+.kv+.kv{border-top:1px solid var(--line)}
+.kv span{color:var(--mute)}
+.danger{width:100%;height:48px;border-radius:14px;border:1.5px solid #F2C4C5;color:var(--red);font-weight:700;margin-top:14px}
+.small{font-size:12px;color:var(--mute);line-height:1.45;margin-top:12px}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:calc(92px + var(--sb));transform:translate(-50%,20px);background:var(--ink);color:#fff;font-size:13px;font-weight:600;padding:12px 16px;border-radius:14px;opacity:0;transition:all .3s var(--out);z-index:90;max-width:calc(min(100%,480px) - 40px);text-align:center;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="orders.js"></script>
+<script>
+/* Quick Rider: front end on demo data. Orders come from orders.js (this browser only). */
+const Q = window.QuickOrders, DEMO = true;
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const aed = n => 'AED ' + (+n).toFixed(2).replace(/\.00$/, '');
+const aed2 = n => 'AED ' + (+n).toFixed(2);
+const BONUS = { trips: 12, amount: 20 }, ON_TIME_BONUS = 1, BIKE_KM_MIN = 0.33;
+
+const I = {
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>', check: '<path d="M5 12l5 5 9-10"/>', nav: '<path d="M3 11 21 3l-8 18-2-8z"/>',
+  clock: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>', bell: '<path d="M6 17V10a6 6 0 0 1 12 0v7M3 17h18M10 21h4"/>',
+  phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+  chat: '<path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L4 21l1.5-4.2A8.5 8.5 0 1 1 21 12z"/>', power: '<path d="M12 3v9M6.3 7a8 8 0 1 0 11.4 0"/>',
+  home: '<path d="M3 11 12 3l9 8v10H3z"/>', list: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+  wallet: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'
+};
+const ic = (k, w = 2.2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
+
+/* ---------- rider and local trip log ---------- */
+const MEKEY = 'quick.rider.me.v1', TRIPKEY = 'quick.rider.trips.v1', CHECKKEY = 'quick.rider.checks.v1';
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch (e) { return d } };
+const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const S = Q.STORE;
+const home = { lat: S.lat + 0.0012, lng: S.lng - 0.0058 };   /* about 0.6 km west of the store */
+let me = load(MEKEY, null);
+if (!me) { me = { id: 'QR-2041', name: 'Ahmed Khan', vehicle: 'Bike', phone: '', online: false, lat: home.lat, lng: home.lng }; save(MEKEY, me) }
+
+const dayKey = d => { d = new Date(d); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() };
+function seedTrips() {
+  /* demo history so the earnings screens have something to show: earlier days of this week, and 9 trips earlier today */
+  const out = [], now = new Date(), areas = ['Al Nahda', 'Al Taawun', 'Al Majaz', 'Al Khan', 'Al Qasba', 'Abu Shagara'];
+  const perDay = [9, 11, 7, 12, 10, 6];
+  for (let back = 6; back >= 0; back--) {
+    const day = new Date(now); day.setDate(now.getDate() - back);
+    if (back && day.getDay() > now.getDay()) continue;           /* this week only (Sunday start) */
+    const n = back ? perDay[back - 1] : 9;
+    for (let i = 0; i < n; i++) {
+      const t = new Date(day);
+      if (back) { t.setHours(11, 0, 0, 0); t.setMinutes(i * 38) } else t.setTime(now - (n - i) * 24 * 60000);
+      const km = +(1 + ((i * 7 + back * 3) % 22) / 10).toFixed(1), mins = 8 + ((i * 5 + back) % 8);
+      out.push({ id: 'Q' + (1296 + ((back * 31 + i) * 7919) % 45000).toString(36).toUpperCase(), area: areas[(i + back) % areas.length], t: +t, km, pay: +(Q.PAY.base + Q.PAY.perKm * km).toFixed(2), bonus: mins <= 15 ? ON_TIME_BONUS : 0, mins, cash: i % 3 ? 0 : 20 + ((i * 13) % 50), handedIn: !!back, demo: true });
+    }
+  }
+  return out;
+}
+let trips = load(TRIPKEY, null);
+if (!trips) { trips = seedTrips(); save(TRIPKEY, trips) }
+const todays = () => trips.filter(t => dayKey(t.t) === dayKey(Date.now())).sort((a, b) => b.t - a.t);
+const sum = (a, f) => a.reduce((s, x) => s + f(x), 0);
+
+/* ---------- app state ---------- */
+const st = { tab: 'home', range: 'today', justDone: null, otp: '', dragging: false, pending: false };
+const myJob = () => Q.list().find(o => o.riderId === me.id && ['assigned', 'at_store', 'picked_up'].includes(o.status));
+const myOffer = () => me.online && !myJob() ? Q.list().find(o => o.status === 'placed' && o.offer && !o.offer.searching && o.offer.riderIds.includes(me.id) && o.offer.expiresAt > Date.now() && Date.now() - o.createdAt < 600000) : null;
+
+function beat() { Q.heartbeat({ id: me.id, name: me.name, vehicle: me.vehicle, phone: me.phone, online: me.online, busy: !!myJob(), lat: me.lat, lng: me.lng }) }
+setInterval(() => { if (me.online) beat() }, 5000);
+Q.startDispatcher();
+
+let toastT;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600) }
+
+/* ---------- new-order sound and buzz ---------- */
+let actx, ringT;
+function unlockAudio() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume() } catch (e) { } }
+function chime() {
+  if (!actx) return;
+  [0, .18, .36].forEach((d, i) => { const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = [880, 1175, 1568][i]; o.type = 'sine'; g.gain.setValueAtTime(.0001, actx.currentTime + d); g.gain.exponentialRampToValueAtTime(.25, actx.currentTime + d + .02); g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime + d + .3); o.connect(g).connect(actx.destination); o.start(actx.currentTime + d); o.stop(actx.currentTime + d + .32) });
+  navigator.vibrate && navigator.vibrate([200, 100, 200]);
+}
+function ringing(on) { if (on && !ringT) { chime(); ringT = setInterval(chime, 1600) } else if (!on && ringT) { clearInterval(ringT); ringT = null } }
+
+/* ---------- map ---------- */
+const PX_KM = 95;
+function proj(p, c) { /* lat/lng to map px around centre c */
+  const kx = (p.lng - c.lng) * 111 * Math.cos(c.lat * Math.PI / 180), ky = (p.lat - c.lat) * 111;
+  return { x: kx * PX_KM, y: -ky * PX_KM };
+}
+function mapSVG({ h, rider, drop, route, center, label = true }) {
+  const W = 390, c = center || S, o = { x: W / 2, y: h * .52 };
+  const P = p => { const q = proj(p, c); return { x: Math.round(Math.max(26, Math.min(W - 26, o.x + q.x))), y: Math.round(Math.max(70, Math.min(h - 40, o.y + q.y))) } };
+  const s = P(S), r = rider && P(rider), d = drop && P(drop);
+  let path = '';
+  if (route) { const a = route[0] === 'r' ? r : s, b = route[1] === 's' ? s : d; path = `<path d="M${a.x} ${a.y}H${(a.x + b.x) >> 1}V${b.y}H${b.x}" fill="none" stroke="#14873A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>` }
+  const streets = [h * .2, h * .6, h * .9].map(y => `<rect x="-10" y="${y - 7}" width="410" height="14" fill="#fff"/>`).join('') + [70, 200, 320].map(x => `<rect x="${x - 7}" y="-10" width="14" height="${h + 20}" fill="#fff"/>`).join('');
+  return `<svg class="m" viewBox="0 0 ${W} ${h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect width="${W}" height="${h}" fill="#E7EEE5"/><rect x="${s.x + 30}" y="${Math.max(16, s.y - 150)}" width="110" height="78" rx="18" fill="#CFE6CF"/>
+    <text x="${s.x + 44}" y="${Math.max(16, s.y - 150) + 44}" font-family="Figtree" font-size="11" font-weight="700" fill="#4E7A55">Nahda Park</text>
+    ${streets}<path d="M-10 ${h * .85}L400 ${h * .4}" stroke="#fff" stroke-width="9"/>${path}
+    <g transform="translate(${s.x} ${s.y})"><path d="M-10-18 10-18 0 0z" fill="#14873A"/><circle cy="-23" r="12" fill="#14873A"/><circle cy="-23" r="5" fill="#F5D90A"/></g>
+    ${label ? `<g transform="translate(${s.x} ${s.y - 56})"><rect x="-52" y="-11" width="104" height="22" rx="10" fill="#fff"/><text text-anchor="middle" y="4" font-family="Figtree" font-size="11" font-weight="700" fill="#111B14">Quick · Branch 3</text></g>` : ''}
+    ${d ? `<rect x="${d.x - 11}" y="${d.y - 11}" width="22" height="22" rx="6" fill="#E3161B" stroke="#fff" stroke-width="3"/>` : ''}
+    ${r ? `<circle class="me-dot" cx="${r.x}" cy="${r.y}" r="24" fill="#2FA4E7"/><circle cx="${r.x}" cy="${r.y}" r="10" fill="#2FA4E7" stroke="#fff" stroke-width="4"/>` : ''}
+  </svg>`;
+}
+
+/* ---------- timers ---------- */
+function slaLeft(o) { return o.createdAt + Q.RULES.SLA_MIN * 60000 - Date.now() }
+function clock(o) {
+  const ms = slaLeft(o), late = ms < 0, a = Math.abs(Math.round(ms / 1000)), t = (late ? '+' : '') + String(Math.floor(a / 60)).padStart(2, '0') + ':' + String(a % 60).padStart(2, '0');
+  return { t, cls: late ? 'late' : ms < 5 * 60000 ? 'warn' : '' };
+}
+const clkHTML = o => { const c = clock(o); return `<div class="clk ${c.cls}" data-clock="${o.id}" aria-label="Time left in the 15-minute promise">${ic('clock', 2.4)}<span>${c.t}</span></div>` };
+setInterval(() => {
+  document.querySelectorAll('[data-clock]').forEach(el => { const o = Q.get(el.dataset.clock); if (!o) return; const c = clock(o); el.className = 'clk ' + c.cls; el.lastElementChild.textContent = c.t });
+  const ring = $('ringArc');
+  if (ring) {
+    const o = Q.get(ring.dataset.id), left = o && o.offer ? Math.max(0, o.offer.expiresAt - Date.now()) : 0;
+    ring.style.strokeDashoffset = 427 * (1 - left / Q.RULES.OFFER_MS); $('ringSec').textContent = Math.ceil(left / 1000);
+    if (!left && o && o.status === 'placed' && !ring.dataset.gone && (ring.dataset.gone = 1)) Q.decline(o.id, me.id).then(() => { toast('Missed. The order went to the next rider.'); render() });
+  }
+}, 250);
+
+/* ---------- slide to confirm ---------- */
+function slider(id, onDone) {
+  const el = $(id); if (!el) return;
+  const k = el.querySelector('.k'), fill = el.querySelector('.fill');
+  let x0 = null, dx = 0;
+  const max = () => el.clientWidth - 64;
+  const set = v => { k.style.transform = `translateX(${v}px)`; fill.style.width = (64 + v) + 'px' };
+  const finish = () => { set(max()); el.classList.remove('drag'); st.dragging = false; navigator.vibrate && navigator.vibrate(30); setTimeout(onDone, 120) };
+  k.addEventListener('pointerdown', e => { x0 = e.clientX; dx = 0; k.setPointerCapture(e.pointerId); el.classList.add('drag'); st.dragging = true; unlockAudio() });
+  k.addEventListener('pointermove', e => { if (x0 == null) return; dx = Math.max(0, Math.min(max(), e.clientX - x0)); set(dx) });
+  const up = () => { if (x0 == null) return; x0 = null; if (dx > max() * .8) finish(); else { k.style.transition = fill.style.transition = 'all .3s var(--out)'; set(0); setTimeout(() => k.style.transition = fill.style.transition = '', 300); el.classList.remove('drag'); st.dragging = false; if (st.pending) render() } };
+  k.addEventListener('pointerup', up); k.addEventListener('pointercancel', up);
+  el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); finish() } });
+}
+const sliderHTML = (id, label, green) => `<div class="slider${green ? ' green' : ''}" id="${id}" role="button" tabindex="0" aria-label="${esc(label)}"><div class="fill"></div><div class="k">${ic('arrow', 2.6)}</div><div class="lbl">${esc(label)}</div></div>`;
+
+/* ---------- screens ---------- */
+function vHome() {
+  const t = todays(), earned = sum(t, x => x.pay + x.bonus), cash = sum(trips.filter(x => !x.handedIn), x => x.cash), n = t.length;
+  const left = Math.max(0, BONUS.trips - n), toStore = Q.km(me, S).toFixed(1);
+  return `<div class="view">
+  <div class="hdr${me.online ? '' : ' off'}">
+    <div class="who"><div class="av">${esc(me.name.split(' ').map(w => w[0]).join('').slice(0, 2))}</div>
+      <div><b>Hi, ${esc(me.name.split(' ')[0])}</b><small>Rider ${esc(me.id)} · ${esc(me.vehicle)} · Branch 3</small></div>
+      <button class="iconbtn" data-act="bell" aria-label="Alerts">${ic('bell')}${me.online ? '<i class="dot-badge"></i>' : ''}</button></div>
+    <button class="toggle" data-act="toggle" aria-pressed="${me.online}"><span class="knob">${ic('power', 2.4)}</span>
+      <span><b>${me.online ? 'You are online' : 'You are offline'}</b><small>${me.online ? 'New orders near you will ring here' : 'Go online to get orders near the store'}</small></span><span class="tap">Tap</span></button>
+  </div>
+  <div class="map" style="height:290px">${mapSVG({ h: 290, rider: me })}
+    <div class="mapcard${me.online ? '' : ' off'}"><i class="pulse"></i><span>${me.online ? 'Waiting for orders near Al Nahda' : 'Offline · no orders will ring'}</span><span>${toStore} km to store</span></div></div>
+  <div class="pad">
+    <div class="stats"><div class="stat"><small>Today</small><b>${aed(earned)}</b></div><div class="stat"><small>Trips</small><b>${n}</b></div><div class="stat"><small>Cash held</small><b>${aed(cash)}</b></div></div>
+    <div class="bonus"><div class="row"><b>${left ? `${left} more trip${left > 1 ? 's' : ''} for a AED ${BONUS.amount} bonus` : `AED ${BONUS.amount} bonus unlocked today`}</b><span>${Math.min(n, BONUS.trips)} / ${BONUS.trips}</span></div><div class="bar"><i style="width:${Math.min(100, n / BONUS.trips * 100)}%"></i></div></div>
+    ${DEMO ? `<div class="demo"><p><b>Try the order alert</b>${me.online ? 'Place a test order as if a customer ordered. It rings here in about 2 seconds.' : 'Go online first, then place a test order.'}</p><button class="btn-s" data-act="test" ${me.online ? '' : 'disabled'}>Test order</button></div>` : ''}
+  </div></div>`;
+}
+
+function vAlert(o) {
+  const toStore = Q.km(me, S), total = toStore + o.distanceKm, pay = +(Q.PAY.base + Q.PAY.perKm * total).toFixed(2), mins = Math.round(total / BIKE_KM_MIN);
+  const left = Math.max(0, o.offer.expiresAt - Date.now()), n = o.items.reduce((a, i) => a + i.c, 0);
+  const cod = /cash/i.test(o.payment);
+  return `<div class="layer slide"><div class="alert" role="alertdialog" aria-label="New order">
+    <div class="top"><b>NEW ORDER · ${Q.RULES.SLA_MIN} MIN</b><span>Order #${esc(o.id)}</span></div>
+    <div class="ring"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="68" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="8"/><circle id="ringArc" data-id="${o.id}" cx="75" cy="75" r="68" fill="none" stroke="#F5D90A" stroke-width="8" stroke-linecap="round" stroke-dasharray="427" style="stroke-dashoffset:${427 * (1 - left / Q.RULES.OFFER_MS)}"/></svg>
+      <div class="t"><b id="ringSec">${Math.ceil(left / 1000)}</b><small>seconds</small></div></div>
+    <div class="earn"><small>You earn</small><b>${aed2(pay)}</b><span>${total.toFixed(1)} km trip · about ${mins} min</span></div>
+    <div class="route">
+      <div class="stop"><i></i><div><small>PICK UP · ${toStore.toFixed(1)} KM</small><b>${esc(S.name)}</b><p>Near Nahda Park, Al Safa Tower</p></div></div>
+      <div class="stop drop"><i></i><div><small>DROP · ${o.distanceKm.toFixed(1)} KM FROM STORE</small><b>${esc(o.customer.address.replace(/^Flat \d+,\s*/, ''))}</b><p>${esc((o.customer.address.match(/^Flat \d+/) || ['Address'])[0])} · details after you accept</p></div></div>
+      <div class="chips"><span>${n} item${n > 1 ? 's' : ''} · 1 bag</span><span class="y">${cod ? 'Collect ' + aed2(o.total) : 'Paid online'}</span></div>
+    </div>
+    <div class="grow"></div>
+    ${sliderHTML('acceptSl', 'Slide to accept')}
+    <button class="ghost" data-act="decline">Not this one</button>
+  </div></div>`;
+}
+
+function vJob(o) {
+  const c = o.customer;
+  if (o.status === 'assigned') {
+    const d = Q.km(me, S);
+    return `<div class="layer"><div class="job"><div class="map">${mapSVG({ h: 470, rider: me, route: 'rs', label: false })}
+      <div class="topbar"><div class="lbl">#${esc(o.id)} · Step 1 of 3</div>${clkHTML(o)}</div></div>
+      <div class="sheet"><div class="steps"><i class="on"></i><i class="half"></i><i></i></div>
+        <div class="eyebrow">HEAD TO THE STORE</div><h2>${esc(S.name)}</h2><div class="sub">${esc(S.addr)}</div>
+        <div class="tiles"><div class="tile"><small>Distance</small><b>${d.toFixed(1)} km</b></div><div class="tile"><small>Reach by</small><b>${Math.max(1, Math.round(d / BIKE_KM_MIN))} min</b></div><div class="tile"><small>Packing</small><b class="g">Ready</b></div></div>
+        <div class="row2"><a class="navbtn" href="${gmaps(S)}" target="_blank" rel="noopener">${ic('nav')}Navigate</a><button class="outbtn" data-act="call" data-who="the store">${ic('phone')}Store</button></div>
+        <div class="mt">${sliderHTML('storeSl', 'Slide: reached the store', true)}</div></div></div></div>`;
+  }
+  if (o.status === 'at_store') {
+    const ck = load(CHECKKEY, {})[o.id] || [], done = o.items.filter((_, i) => ck.includes(i)).length, all = done === o.items.length;
+    const ago = Math.max(1, Math.round((Date.now() - o.createdAt) / 60000));
+    return `<div class="layer" style="background:var(--bg)"><div class="phdr"><div class="r"><div><h1>Pick up #${esc(o.id)}</h1><small>Step 2 of 3 · at the counter</small></div>${clkHTML(o)}</div>
+        <div class="bag"><div class="code"><small>BAG</small><b>${bagCode(o)}</b></div><div><h3>Ask the packer for bag ${bagCode(o)}</h3><p>Packed ${ago} min ago · 1 bag${o.items.some(i => /milk|yoghurt|chicken|tilapia|fish/i.test(i.n)) ? ' · keep cold items upright' : ''}</p></div></div></div>
+      <div class="pad"><div class="listhead"><b>Check the items</b><span>${done} of ${o.items.length} checked</span></div>
+        ${o.items.map((it, i) => `<button class="item${ck.includes(i) ? ' on' : ''}" data-act="check" data-i="${i}" aria-pressed="${ck.includes(i)}"><span class="box">${ic('check', 3.4)}</span><span><b>${esc(it.n)}</b><small>${esc(it.q)}</small></span><span class="qty">× ${it.c}</span></button>`).join('')}
+        <button class="link" data-act="missing">${o.issue ? 'The store has been told something is missing' : 'Something missing? Tell the store'}</button></div>
+      <div class="footbtn"><button class="bigbtn" data-act="picked" ${all ? '' : 'disabled'}>${all ? 'Picked up · start delivery' : 'Check all items to continue'}</button></div></div>`;
+  }
+  /* picked_up */
+  const cod = /cash/i.test(o.payment), code = st.otp;
+  return `<div class="layer"><div class="job"><div class="map">${mapSVG({ h: 340, rider: me, drop: c.drop, route: 'rd', center: midpoint(me, c.drop), label: false })}
+      <div class="topbar"><div class="lbl">#${esc(o.id)} · Step 3 of 3 · ${Q.km(me, c.drop).toFixed(1)} km</div>${clkHTML(o)}</div></div>
+    <div class="sheet"><div class="cust"><div><div class="eyebrow red">DELIVER TO</div><h2>${esc(c.name)}</h2><div class="sub">${esc(c.address)}</div></div>
+        <button class="round" data-act="call" data-who="${esc(c.name)}" aria-label="Call ${esc(c.name)}">${ic('phone')}</button><button class="round" data-act="msg" aria-label="Message ${esc(c.name)}">${ic('chat')}</button></div>
+      ${o.note ? `<div class="note"><b>Note:</b> ${esc(o.note)}</div>` : ''}
+      <a class="navbtn mt" href="${gmaps(c.drop)}" target="_blank" rel="noopener">${ic('nav')}Navigate in Google Maps</a>
+      <div class="collect"><small>${cod ? 'Collect cash or card' : 'Paid online · nothing to collect'}</small><b>${cod ? aed2(o.total) : ''}</b></div>
+      <div class="otp-l">Ask ${esc(c.name)} for their 4-digit delivery code</div>
+      <label class="otp" id="otp">${[0, 1, 2, 3].map(i => `<span class="${code[i] ? 'f' : i === code.length ? 'cur' : ''}">${code[i] || ''}</span>`).join('')}<input id="otpIn" inputmode="numeric" autocomplete="one-time-code" maxlength="4" value="${code}" aria-label="Delivery code"></label>
+      ${DEMO ? `<div class="hint">Demo: the customer's code for this order is ${o.otp}.</div>` : ''}
+      <button class="bigbtn mt" data-act="delivered" ${code.length === 4 ? '' : 'disabled'}>Mark delivered</button></div></div></div>`;
+}
+
+function vDone(t) {
+  const n = todays().length, left = Math.max(0, BONUS.trips - n), inside = Q.RULES.SLA_MIN - t.mins;
+  return `<div class="layer slide"><div class="done"><div class="tick">${ic('check', 3)}</div>
+    <h1>Delivered in ${t.mins} min</h1><p>Order #${esc(t.id)} to ${esc(t.name)} · ${inside >= 0 ? `${inside} min inside the 15-minute promise` : `${-inside} min past the 15-minute promise`}</p>
+    <div class="trip"><h3>This trip</h3>
+      <div class="tr"><span>Trip pay · ${t.km.toFixed(1)} km</span><b>${aed2(t.pay)}</b></div>
+      ${t.bonus ? `<div class="tr"><span>On-time bonus</span><b class="g">+ ${aed2(t.bonus)}</b></div>` : ''}
+      ${t.cash ? `<div class="tr"><span>Cash collected</span><b>${aed2(t.cash)}</b></div>` : ''}
+      <div class="tr total"><span>You earned</span><b>${aed2(t.pay + t.bonus)}</b></div></div>
+    <div class="bonus"><div class="row"><b>${left ? `${left} more trip${left > 1 ? 's' : ''} for the AED ${BONUS.amount} bonus` : `AED ${BONUS.amount} bonus unlocked today`}</b><span>${Math.min(n, BONUS.trips)} / ${BONUS.trips}</span></div><div class="bar"><i style="width:${Math.min(100, n / BONUS.trips * 100)}%"></i></div></div>
+    <div class="grow"></div>
+    <button class="bigbtn y" data-act="again">Back online for the next order</button>
+    <button class="ghost w" data-act="break">Take a break</button></div></div>`;
+}
+
+function vEarn() {
+  const now = new Date(), week = st.range === 'week';
+  const wk = trips.filter(t => (now - t.t) < 7 * 864e5 && new Date(t.t).getDay() <= now.getDay());
+  const list = week ? wk.slice().sort((a, b) => b.t - a.t) : todays();
+  const pay = sum(list, x => x.pay), bon = sum(list, x => x.bonus), cash = sum(trips.filter(x => !x.handedIn), x => x.cash);
+  const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], per = days.map((_, i) => sum(wk.filter(t => new Date(t.t).getDay() === i), x => x.pay + x.bonus)), mx = Math.max(1, ...per);
+  const ontime = list.every(x => x.mins <= Q.RULES.SLA_MIN), mins = sum(list, x => x.mins), left = Math.max(0, BONUS.trips - todays().length);
+  const dateStr = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  return `<div class="view"><div class="ehdr"><div class="r"><h1>Earnings</h1><div class="seg"><button class="${week ? '' : 'on'}" data-act="range" data-r="today">Today</button><button class="${week ? 'on' : ''}" data-act="range" data-r="week">This week</button></div></div>
+    <small>${week ? 'This week, Sunday to today' : dateStr}</small><div class="big">${aed2(pay + bon)}</div>
+    <div class="meta">${list.length} trip${list.length === 1 ? '' : 's'} · ${Math.floor(mins / 60) ? Math.floor(mins / 60) + ' h ' : ''}${mins % 60} min on trips${list.length ? (ontime ? ' · all on time' : '') : ''}</div>
+    <div class="bars">${per.map((v, i) => `<div class="${i === now.getDay() ? 'on' : ''}"><i style="height:${Math.max(4, v / mx * 56)}px"></i><span>${days[i]}</span></div>`).join('')}</div></div>
+  <div class="pad"><div class="card"><div class="tr"><span>Trip pay</span><b>${aed2(pay)}</b></div><div class="tr"><span>On-time bonuses</span><b>${aed2(bon)}</b></div><div class="tr"><span>Bonus at ${BONUS.trips} trips</span><b style="color:var(--mute)">${left ? `${left} trip${left > 1 ? 's' : ''} to go` : 'Unlocked'}</b></div></div>
+    <div class="cash"><div><small>Cash in hand</small><b>${aed2(cash)}</b></div><button data-act="handin" ${cash ? '' : 'disabled'}>Hand in at store</button></div>
+    <div class="sect"><b>${week ? 'Trips this week' : 'Recent trips'}</b>${st.tab === 'earn' ? '<button data-act="tab" data-t="trips">See all</button>' : ''}</div>
+    <div class="card">${list.length ? list.slice(0, week ? 30 : 3).map(tripRow).join('') : '<div class="empty">No trips yet today.</div>'}</div></div></div>`;
+}
+const tripRow = t => `<div class="tl"><div class="m${t.mins > Q.RULES.SLA_MIN ? ' late' : ''}">${t.mins}m</div><div><b>#${esc(t.id)} · ${esc(t.area)}</b><small>${new Date(t.t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })} · ${t.km.toFixed(1)} km</small></div><div class="p">${aed2(t.pay + t.bonus)}</div></div>`;
+
+function vTrips() {
+  const t = todays();
+  return `<div class="view"><div class="ehdr"><h1>Trips</h1><div class="meta" style="margin-top:6px">${t.length} today · ${aed2(sum(t, x => x.pay + x.bonus))} earned</div></div>
+    <div class="pad"><div class="card">${t.length ? t.map(tripRow).join('') : '<div class="empty">No trips yet today.</div>'}</div></div></div>`;
+}
+
+function vProfile() {
+  return `<div class="view"><div class="ehdr"><h1>Profile</h1></div><div class="pad prof">
+    <div class="card"><div class="kv"><span>Name</span><b>${esc(me.name)}</b></div><div class="kv"><span>Rider ID</span><b>${esc(me.id)}</b></div><div class="kv"><span>Vehicle</span><b>${esc(me.vehicle)}</b></div><div class="kv"><span>Store</span><b>Branch 3 · Al Nahda</b></div></div>
+    ${DEMO ? `<p class="small">This is a demo. Orders, trips and pay live only in this browser, and calls and messages are switched off. Test orders stand in for real customers until the rider app is joined to a shared database.</p>
+    <button class="danger" data-act="reset">Reset demo data</button>` : ''}</div></div>`;
+}
+
+const tabsHTML = () => `<nav class="tabs">${[['home', 'home', 'Home'], ['trips', 'list', 'Trips'], ['earn', 'wallet', 'Earnings'], ['profile', 'user', 'Profile']].map(([t, i, l]) => `<button class="${st.tab === t ? 'on' : ''}" data-act="tab" data-t="${t}" aria-current="${st.tab === t}">${ic(i)}${l}</button>`).join('')}</nav>`;
+
+/* ---------- helpers ---------- */
+const gmaps = p => `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&travelmode=driving`;
+const midpoint = (a, b) => ({ lat: (a.lat + b.lat) / 2, lng: (a.lng + b.lng) / 2 });
+const bagCode = o => 'B' + (10 + [...o.id].reduce((a, c) => a + c.charCodeAt(0), 0) % 90);
+const area = addr => { const m = addr.match(/(Al [A-Z][a-z]+|Nahda|Taawun|Majaz|Qasba)/); return m ? (m[0].startsWith('Al ') ? m[0] : 'Al ' + m[0]) : 'Sharjah' };
+
+/* ---------- render ---------- */
+function render() {
+  if (st.dragging) { st.pending = true; return }
+  st.pending = false;
+  const job = myJob(), offer = myOffer(), done = st.justDone && trips.find(t => t.id === st.justDone);
+  let html;
+  if (done) html = vDone(done);
+  else if (job) html = vJob(job);
+  else if (offer) html = vAlert(offer);
+  else html = ({ home: vHome, earn: vEarn, trips: vTrips, profile: vProfile }[st.tab])() + tabsHTML();
+  ringing(!!offer && !job && !done);
+  document.title = offer && !job ? '🔔 New order · Quick Rider' : 'Quick Rider · Branch 3';
+  $('app').innerHTML = html;
+  if (offer && !job && !done) slider('acceptSl', () => accept(offer.id));
+  if (job && job.status === 'assigned') slider('storeSl', () => Q.update(job.id, { status: 'at_store' }, 'assigned').then(() => { me.lat = S.lat; me.lng = S.lng; save(MEKEY, me); beat() }));
+  const inp = $('otpIn');
+  if (inp) inp.addEventListener('input', () => {   /* update the boxes in place so the keyboard stays open */
+    st.otp = inp.value = inp.value.replace(/\D/g, '').slice(0, 4);
+    inp.parentNode.querySelectorAll('span').forEach((sp, i) => { sp.textContent = st.otp[i] || ''; sp.className = st.otp[i] ? 'f' : i === st.otp.length ? 'cur' : '' });
+    document.querySelector('[data-act="delivered"]').disabled = st.otp.length !== 4;
+  });
+}
+
+async function accept(id) {
+  const toStore = Q.km(me, S), o0 = Q.get(id), total = toStore + (o0 ? o0.distanceKm : 0);
+  const o = await Q.claim(id, me);
+  if (!o) { toast('Another rider took this order'); render(); return }
+  await Q.update(id, { approachKm: +toStore.toFixed(2), tripKm: +total.toFixed(2), ridePay: +(Q.PAY.base + Q.PAY.perKm * total).toFixed(2) });
+  st.otp = ''; beat(); render();
+}
+
+async function markDelivered() {
+  const o = myJob(); if (!o) return;
+  if (st.otp !== o.otp) { const el = $('otp'); el.classList.remove('bad'); void el.offsetWidth; el.classList.add('bad'); toast("That code doesn't match. Ask the customer again."); return }
+  const now = Date.now(), mins = Math.max(1, Math.round((now - o.createdAt) / 60000));
+  await Q.update(o.id, { status: 'delivered', deliveredAt: now }, 'picked_up');
+  const t = { id: o.id, name: o.customer.name, area: area(o.customer.address), t: now, km: o.tripKm || o.distanceKm, pay: o.ridePay || o.payout, bonus: mins <= Q.RULES.SLA_MIN ? ON_TIME_BONUS : 0, mins, cash: /cash/i.test(o.payment) ? o.total : 0, handedIn: false };
+  trips.push(t); save(TRIPKEY, trips);
+  me.lat = o.customer.drop.lat; me.lng = o.customer.drop.lng; save(MEKEY, me);
+  const ck = load(CHECKKEY, {}); delete ck[o.id]; save(CHECKKEY, ck);
+  st.justDone = t.id; st.otp = ''; beat(); render();
+}
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+  const a = b.dataset.act;
+  if (a === 'toggle') { unlockAudio(); me.online = !me.online; if (!me.online) Q.offline(me.id); save(MEKEY, me); beat(); toast(me.online ? "You're online. New orders will ring here." : "You're offline."); render() }
+  else if (a === 'tab') { st.tab = b.dataset.t; render(); scrollTo(0, 0) }
+  else if (a === 'range') { st.range = b.dataset.r; render() }
+  else if (a === 'test') { unlockAudio(); beat(); await Q.demoOrder(); toast('Test order placed. Waiting for it to ring...'); Q.dispatchTick() }
+  else if (a === 'decline') { const o = myOffer(); if (o) await Q.decline(o.id, me.id); toast('Order passed to the next rider'); render() }
+  else if (a === 'check') { const o = myJob(), all = load(CHECKKEY, {}), i = +b.dataset.i, l = all[o.id] || []; all[o.id] = l.includes(i) ? l.filter(x => x !== i) : l.concat(i); save(CHECKKEY, all); render() }
+  else if (a === 'missing') { const o = myJob(); await Q.update(o.id, { issue: true }); toast('The store has been told. Wait at the counter.'); render() }
+  else if (a === 'picked') { const o = myJob(); await Q.update(o.id, { status: 'picked_up', pickedAt: Date.now() }, 'at_store'); st.otp = ''; render() }
+  else if (a === 'delivered') markDelivered();
+  else if (a === 'again') { st.justDone = null; me.online = true; save(MEKEY, me); beat(); st.tab = 'home'; render() }
+  else if (a === 'break') { st.justDone = null; me.online = false; save(MEKEY, me); Q.offline(me.id); st.tab = 'home'; toast('Enjoy your break. You are offline.'); render() }
+  else if (a === 'call' || a === 'msg') toast(DEMO ? 'Calls and messages are off in this demo' : '')
+  else if (a === 'bell') toast(me.online ? 'You will hear a chime when an order comes in' : 'Go online to get order alerts')
+  else if (a === 'handin') { if (confirm('Mark all cash in hand as handed in at the store?')) { trips.forEach(t => t.handedIn = true); save(TRIPKEY, trips); toast('Cash marked as handed in'); render() } }
+  else if (a === 'reset') { if (confirm('Clear demo orders and trips on this device?')) { [MEKEY, TRIPKEY, CHECKKEY, 'quick.orders.v1', 'quick.riders.v1'].forEach(k => localStorage.removeItem(k)); location.reload() } }
+});
+
+Q.on(m => { if (m.type !== 'rider') render() });
+if (me.online) beat();
+render();
+</script>
+</body>
+</html>
