@@ -6,11 +6,14 @@
 <meta name="theme-color" content="#14873A">
 <title>Quick Rider · Branch 3</title>
 <meta name="robots" content="noindex">
-<link rel="icon" href="../img/logo.jpg"><link rel="apple-touch-icon" href="../img/logo.jpg">
+<link rel="icon" href="icons/favicon.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Quick Rider">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* same tokens as the customer site (index.html) */
+/* same tokens as the Quick customer site */
 :root{
   --g:#14873A; --g-d:#0C6A2C; --g-dd:#063B18; --g-l:#E5F4E8; --mint:#BFE6C9;
   --lemon:#F5D90A; --lemon-l:#FFF6C2; --red:#E3161B; --sky:#2FA4E7;
@@ -605,6 +608,7 @@ document.addEventListener('click', async e => {
 Q.on(m => { if (m.type !== 'rider') render() });
 if (me.online) beat();
 render();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
 </script>
 </body>
 </html>
