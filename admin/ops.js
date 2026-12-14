@@ -230,7 +230,30 @@ function categories(v) {
   const rev = new Map(); for (const o of T) for (const it of o.items) { const p = Q.products[it.p]; rev.set(p.cat, (rev.get(p.cat) || 0) + Q.priceAt(p, o.store) * it.q); }
   const totR = [...rev.values()].reduce((a, b) => a + b, 0) || 1;
   v.innerHTML = head('Categories', `${scopeName()} · the order here is the order in the app. Move a category up to put it higher on the home screen.`, `<button class="btn btn-pri" id="addCat"><span class="shine"></span>${I('plus', 2)}Add category</button>`) + `<div class="card rise" style="--i:1;padding:6px 6px 0"><div id="catL"></div></div>`;
-  const draw = () => { $('#catL').innerHTML = `<table class="tbl"><thead><tr><th style="width:60px">Order</th><th>Category</th><th class="right">Products</th><th class="right hide-m">Out somewhere</th><th class="right">Revenue today</th><th class="hide-m">Share</th><th>In app</th></tr></thead><tbody>${Q.catOrder.map((c, i) => { const ps = Q.live().filter(p => p.cat === c.n), r = rev.get(c.n) || 0; const imgs = ps.slice(0, 3).map(p => `<img src="${p.img}" alt="" width="26" height="26" loading="lazy" style="background:${p.bg}" data-hide-broken>`).join(''); return `<tr data-i="${i}"><td><div class="ord"><button class="mini-b" data-up ${i ? '' : 'disabled'} aria-label="Move ${c.n} up">${I('up', 2.2)}</button><button class="mini-b" data-dn ${i < Q.catOrder.length - 1 ? '' : 'disabled'} aria-label="Move ${c.n} down">${I('down', 2.2)}</button></div></td><td><div class="who"><span class="imgs">${imgs}</span><b style="color:var(--ink)">${c.n}</b></div></td><td class="right num">${ps.length}</td><td class="right hide-m num ${ps.filter(p => scopedStores().some(s => p.st[s.id] === 0)).length ? 'c-bad' : ''}">${ps.filter(p => scopedStores().some(s => p.st[s.id] === 0)).length}</td><td class="right num strong">${aed(r, 0)}</td><td class="hide-m"><div class="share"><b style="width:${r / totR * 100}%"></b></div><span class="sub-t">${(r / totR * 100).toFixed(1)}%</span></td><td><button class="tog" role="switch" aria-checked="${c.on}" aria-label="Show ${c.n} in app"></button></td></tr>`; }).join('')}</tbody></table>`; };
+  const draw = () => { $('#catL').innerHTML = `<table class="tbl"><thead><tr><th style="width:60px">Order</th><th>Category</th><th class="right">Products</th><th class="right hide-m">Out somewhere</th><th class="right">Revenue today</th><th class="hide-m">Share</th><th>In app</th><th class="right"><span class="sr">Remove</span></th></tr></thead><tbody>${Q.catOrder.map((c, i) => { const ps = Q.live().filter(p => p.cat === c.n), r = rev.get(c.n) || 0; const imgs = ps.slice(0, 3).map(p => `<img src="${p.img}" alt="" width="26" height="26" loading="lazy" style="background:${p.bg}" data-hide-broken>`).join(''); return `<tr data-i="${i}"><td><div class="ord"><button class="mini-b" data-up ${i ? '' : 'disabled'} aria-label="Move ${c.n} up">${I('up', 2.2)}</button><button class="mini-b" data-dn ${i < Q.catOrder.length - 1 ? '' : 'disabled'} aria-label="Move ${c.n} down">${I('down', 2.2)}</button></div></td><td><div class="who"><span class="imgs">${imgs}</span><b style="color:var(--ink)">${c.n}</b></div></td><td class="right num">${ps.length}</td><td class="right hide-m num ${ps.filter(p => scopedStores().some(s => p.st[s.id] === 0)).length ? 'c-bad' : ''}">${ps.filter(p => scopedStores().some(s => p.st[s.id] === 0)).length}</td><td class="right num strong">${aed(r, 0)}</td><td class="hide-m"><div class="share"><b style="width:${r / totR * 100}%"></b></div><span class="sub-t">${(r / totR * 100).toFixed(1)}%</span></td><td><button class="tog" role="switch" aria-checked="${c.on}" aria-label="Show ${c.n} in app"></button></td><td class="right"><button class="icon-btn rm-p" type="button" data-rmc title="Remove category" aria-label="Remove ${c.n}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button></td></tr>`; }).join('')}</tbody></table>`; };
+  const removeCat = i => {
+    const c = Q.catOrder[i], n = Q.live().filter(p => p.cat === c.n).length, others = Q.catOrder.filter(x => x !== c).map(x => x.n);
+    openSheet(`<div class="sheet-h"><div style="flex:1"><h3>Remove ${c.n}?</h3><p>${n ? `${n} product${n > 1 ? 's' : ''} in it` : 'No products in it'}</p></div><button class="icon-btn" id="shX" aria-label="Close">${I('x')}</button></div>
+      <div class="sheet-b"><p>The category leaves the app and the admin.</p>
+      ${n ? `<fieldset class="rc-opt"><legend class="sr">What happens to its products</legend>
+        <label class="set-r"><input type="radio" name="rcw" value="move" checked><div><b>Move the products to another category</b><span>They stay on sale with the same price and stock</span></div></label>
+        <label class="form one" id="rcToW"><span>Move them to</span><select id="rcTo">${others.map(o => `<option>${o}</option>`).join('')}</select></label>
+        <label class="set-r"><input type="radio" name="rcw" value="drop"><div><b>Remove the products too</b><span>They leave the app. Past orders keep them</span></div></label></fieldset>` : ''}</div>
+      <div class="sheet-f"><button class="btn btn-ghost" id="rcX" type="button">Cancel</button><button class="btn btn-danger" id="rcGo" type="button">Remove category</button></div>`, () => {
+      $('#rcX').addEventListener('click', closeSheet);
+      const sync = () => { const drop = n && $('input[name=rcw]:checked').value === 'drop'; if (n) $('#rcToW').hidden = drop; $('#rcGo').textContent = drop ? `Remove category and ${n} product${n > 1 ? 's' : ''}` : 'Remove category'; };
+      if (n) $$('input[name=rcw]').forEach(r => r.addEventListener('change', sync));
+      $('#rcGo').addEventListener('click', () => {
+        const drop = n && $('input[name=rcw]:checked').value === 'drop', to = n && !drop ? $('#rcTo').value : null;
+        if (n && !drop && !to) return;
+        const saved = Q.removeCategory(c.n, to); Q.catOrder.splice(Q.catOrder.indexOf(c), 1);
+        closeSheet(); draw();
+        if (to) { const r = [...$$('#catL tr[data-i]')].find(x => Q.catOrder[+x.dataset.i].n === to); if (r) r.classList.add('fresh'); }
+        if (!saved) alert('Removed, but this browser is full, so it will come back after a reload.');
+      });
+      sync();
+    });
+  };
   draw();
   let fresh = -1;
   $('#addCat').addEventListener('click', () => openSheet(`<div class="sheet-h"><div style="flex:1"><h3>Add a category</h3><p>It goes at the bottom of the list. Move it up to show it higher in the app.</p></div><button class="icon-btn" id="shX" aria-label="Close">${I('x')}</button></div>
@@ -250,7 +273,7 @@ function categories(v) {
     };
     $('#ncGo').addEventListener('click', go); n.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
   }));
-  $('#catL').addEventListener('click', e => { const r = e.target.closest('tr[data-i]'); if (!r) return; const i = +r.dataset.i, L = Q.catOrder; if (e.target.closest('[data-up]') && i) { [L[i - 1], L[i]] = [L[i], L[i - 1]]; draw(); } if (e.target.closest('[data-dn]') && i < L.length - 1) { [L[i + 1], L[i]] = [L[i], L[i + 1]]; draw(); } const t = e.target.closest('.tog'); if (t) { L[i].on = !L[i].on; t.setAttribute('aria-checked', L[i].on); } });
+  $('#catL').addEventListener('click', e => { const r = e.target.closest('tr[data-i]'); if (!r) return; const i = +r.dataset.i, L = Q.catOrder; if (e.target.closest('[data-rmc]')) return removeCat(i); if (e.target.closest('[data-up]') && i) { [L[i - 1], L[i]] = [L[i], L[i - 1]]; draw(); } if (e.target.closest('[data-dn]') && i < L.length - 1) { [L[i + 1], L[i]] = [L[i], L[i + 1]]; draw(); } const t = e.target.closest('.tog'); if (t) { L[i].on = !L[i].on; t.setAttribute('aria-checked', L[i].on); } });
 }
 
 /* ---------- PROMOTIONS ---------- */

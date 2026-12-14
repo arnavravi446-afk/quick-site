@@ -547,24 +547,25 @@ function segPill(seg) {
 function vtable(host, { cols, rows, row, rowH = 52, onRow, sel }) {
   host.innerHTML = `<div class="vwrap"><div class="vscroll"><table class="tbl"><thead><tr>${cols.map(c => `<th class="${c.cls || ''}" style="${c.w ? 'width:' + c.w : ''}">${c.sort ? `<button data-s="${c.sort}">${c.label}${I('sort', 2)}</button>` : c.label}</th>`).join('')}</tr></thead><tbody></tbody></table></div><div class="vfoot"><span class="vc num"></span><span style="margin-left:auto">Scroll to load more, rows render as you go</span></div></div>`;
   const sc = $('.vscroll', host), tb = $('tbody', host);
-  let data = rows, raf = 0, sortK = null, dir = -1;
-  const draw = () => {
+  let data = rows, raf = 0, sortK = null, dir = -1, win = '';
+  const draw = force => {
     raf = 0; const top = sc.scrollTop, hh = sc.clientHeight;
-    const s = Math.max(0, Math.floor(top / rowH) - 8), e = Math.min(data.length, s + Math.ceil(hh / rowH) + 16);
+    const s = Math.max(0, Math.floor(top / rowH / 6) * 6 - 12), e = Math.min(data.length, s + Math.ceil(hh / rowH) + 24);
+    if (force !== true && win === s + ':' + e + ':' + data.length) return; win = s + ':' + e + ':' + data.length;
     let html = `<tr style="height:${s * rowH}px"></tr>`;
     for (let i = s; i < e; i++) html += row(data[i], i);
     html += `<tr style="height:${(data.length - e) * rowH}px"></tr>`;
     tb.innerHTML = html;
     $('.vc', host).textContent = data.length ? `Showing ${nf.format(s + 1)} to ${nf.format(Math.min(e, data.length))} of ${nf.format(data.length)}` : 'No matches';
   };
-  sc.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(draw); }, { passive: true });
+  sc.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => draw()); }, { passive: true });
   tb.addEventListener('click', e => { const r = e.target.closest('tr[data-id]'); if (r) onRow(r.dataset.id, e); });
   $('thead', host).addEventListener('click', e => {
     const b = e.target.closest('[data-s]'); if (!b) return; const k = b.dataset.s;
-    dir = sortK === k ? -dir : -1; sortK = k; data = [...data].sort((a, b2) => (a[k] > b2[k] ? 1 : a[k] < b2[k] ? -1 : 0) * dir); draw();
+    dir = sortK === k ? -dir : -1; sortK = k; data = [...data].sort((a, b2) => (a[k] > b2[k] ? 1 : a[k] < b2[k] ? -1 : 0) * dir); draw(true);
   });
-  draw();
-  return { set(d) { data = d; sc.scrollTop = 0; draw(); }, draw, get data() { return data; }, el: sc };
+  draw(true);
+  return { set(d) { data = d; sc.scrollTop = 0; draw(true); }, draw: () => draw(true), get data() { return data; }, el: sc };
 }
 
 /* ---------- LIVE ORDERS ---------- */
@@ -1052,7 +1053,10 @@ function syncTabs() {
   });
 }
 let tabRaf = 0;
-new MutationObserver(() => { if (!tabRaf) tabRaf = requestAnimationFrame(() => { tabRaf = 0; syncTabs(); }); })
+new MutationObserver(recs => {
+  const hit = recs.some(r => r.type === 'attributes' || [...r.addedNodes].some(n => n.nodeType === 1 && (n.matches('.tabs,.tab') || n.querySelector('.tabs'))));
+  if (hit && !tabRaf) tabRaf = requestAnimationFrame(() => { tabRaf = 0; syncTabs(); });
+})
   .observe($('#view'), { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-selected'] });
 addEventListener('resize', () => requestAnimationFrame(syncTabs));
 const fine = matchMedia('(hover:hover) and (pointer:fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches;

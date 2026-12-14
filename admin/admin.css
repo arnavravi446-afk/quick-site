@@ -1065,3 +1065,21 @@ tr.fresh>td{animation:rowFresh 2.4s ease-out}
 #rCards .rc b{font-size:21px}
 #rCards .rc[aria-pressed="true"]{background-color:var(--g-l)}
 .rm-p{opacity:.55}.rm-p:hover,.rm-p:focus-visible{opacity:1;color:var(--bad)}
+
+/* smooth scrolling: no live blur on anything inside the scrolling page */
+.main .card,.main .attn,.main .stage,.main .vwrap,.main .ocard,.main .rail-card,.main .col,.main .btn-ghost,.main .icon-btn,.main .fchip,.main .field,.main .seg,.main .tab,.main .pill,.main .seg .seg-pill,.main .tab-pill,.main .search{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.main .card,.main .attn,.main .stage,.main .vwrap,.main .col{background-color:rgba(255,255,255,.2)!important}
+.main .ocard,.main .rail-card,.main .btn-ghost,.main .icon-btn,.main .fchip:not([aria-pressed="true"]),.main .field,.main .seg,.main .tab-pill{background-color:rgba(255,255,255,.26)!important}
+.main{overscroll-behavior:contain}
+.main .vscroll{overscroll-behavior:contain;contain:content}
+
+/* remove category: choices */
+.rc-opt{border:0;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.rc-opt .set-r{display:flex;gap:10px;align-items:flex-start;justify-content:flex-start;padding:12px;border:1px solid var(--line-2);border-radius:14px;cursor:pointer}
+.rc-opt .set-r:has(input:checked){border-color:var(--g);background:var(--g-l)}
+.rc-opt input[type=radio]{margin:3px 0 0;accent-color:var(--g);width:16px;height:16px;flex:none}
+.rc-opt .set-r b{display:block;font-size:14px}
+.rc-opt .set-r span{font-size:12.5px;color:var(--ink-3)}
+.rc-opt #rcToW{margin:0 0 4px 26px}
+.rc-opt #rcToW[hidden]{display:none}
