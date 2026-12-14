@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 const A = window.QA, Q = A.Q;
-const { $, $$, esc, nf, nf2, aed, short, MIN, DAY, I, chip, tag, segPill, vtable, ago, now, ctx, inScope, scopedStores, scopeName, storeName, riderState, RSTATE, load, storeCard, bindStores, fmtMS, pct, gmv, shelfOf, velocity } = A;
+const { catNames, fieldErr, downloadCSV, openSheet, closeSheet, $, $$, esc, nf, nf2, aed, short, MIN, DAY, I, chip, tag, segPill, vtable, ago, now, ctx, inScope, scopedStores, scopeName, storeName, riderState, RSTATE, load, storeCard, bindStores, fmtMS, pct, gmv, shelfOf, velocity } = A;
 
 const head = (h, p, act = '') => `<div class="head rise"><div><h1>${h}</h1><p>${p}</p></div><div class="sp"></div>${act}</div>`;
 const tabs = (id, items, cur) => `<div class="toolbar rise" style="--i:1"><div class="tabs" role="tablist" id="${id}">${items.map(([k, l, c]) => `<button class="tab" role="tab" data-k="${k}" aria-selected="${k === cur}">${l}${c != null ? `<span class="c num">${c}</span>` : ''}</button>`).join('')}</div></div>`;
@@ -24,7 +24,7 @@ const SCOL = { s1: 'var(--s1)', s2: 'var(--s3)', s3: 'var(--s2)', s4: 'var(--s4)
 /* ---------- DARK STORES ---------- */
 function stores(v) {
   const T = todayOrders();
-  v.innerHTML = head('Dark stores', `${Q.stores.length} dark stores in Sharjah. Each serves the areas closest to it, and an order goes to the nearest store that has every item in stock.`, `<button class="btn btn-pri"><span class="shine"></span>${I('plus', 2)}Add store</button>`)
+  v.innerHTML = head('Stores and zones', `${Q.stores.length} dark stores in Sharjah. Each serves the areas closest to it, and an order goes to the nearest store that has every item in stock.`)
   + `<section class="grid g4 rise" style="--i:1" id="stCards"></section>
   <section class="grid g-chart mt">
     <div class="card rise" style="--i:2"><div class="card-h"><h2>Delivery zones</h2><span class="sub">which store serves each area, and how far it is</span></div><div id="zmap"></div></div>
@@ -48,6 +48,33 @@ function stores(v) {
   A.onChange = cards;
 }
 
+/* add a rider or a store team member: they start in Onboarding (documents, training) before their first shift */
+const UAE_PHONE = v => /^(?:\+?971|0)?5[024568]\d{7}$/.test(v.replace(/[\s-]/g, ''));
+function personSheet(kind, done) {
+  const rider = kind === 'rider', sid = ctx.store === 'all' ? Q.stores[0].id : ctx.store;
+  openSheet(`<div class="sheet-h"><div style="flex:1"><h3>${rider ? 'Add a rider' : 'Add a team member'}</h3><p>They start in Onboarding. Move them along as their documents and training are done.</p></div><button class="icon-btn" id="shX" aria-label="Close">${I('x')}</button></div>
+  <div class="sheet-b"><div class="form one np">
+    <label><span>Full name</span><input id="psN" maxlength="40" autocomplete="off" placeholder="For example, Arif Khan"><em class="err"></em></label>
+    <label><span>Mobile number</span><input id="psP" inputmode="tel" maxlength="16" autocomplete="off" placeholder="05X XXX XXXX"><em class="err"></em></label>
+    <div class="np-2"><label><span>Store</span><select id="psS">${Q.stores.map(x => `<option value="${x.id}"${x.id === sid ? ' selected' : ''}>${x.name}</option>`).join('')}</select></label>
+    <label><span>${rider ? 'Vehicle' : 'Role'}</span><select id="psR">${(rider ? ['Motorbike', 'E-bike', 'Car'] : ['Picker', 'Packer', 'Store lead']).map(x => `<option>${x}</option>`).join('')}</select></label></div>
+  </div></div>
+  <div class="sheet-f"><button class="btn btn-ghost" id="psX" type="button">Cancel</button><button class="btn btn-pri" id="psGo" type="button">${rider ? 'Add rider' : 'Add team member'}</button></div>`, () => {
+    $('#psX').addEventListener('click', closeSheet); setTimeout(() => $('#psN').focus(), 250);
+    $$('#psN,#psP').forEach(i => i.addEventListener('input', () => fieldErr(i, '')));
+    $('#psGo').addEventListener('click', () => {
+      const n = $('#psN').value.trim().replace(/\s+/g, ' '), ph = $('#psP').value.trim();
+      let ok = fieldErr($('#psN'), n.length < 2 ? 'Enter their name' : '');
+      ok = fieldErr($('#psP'), !ph ? 'Enter their mobile number' : !UAE_PHONE(ph) ? 'Use a UAE mobile number, like 050 123 4567' : '') && ok;
+      if (!ok) return;
+      const short = n.split(' ').length > 1 ? n.split(' ')[0] + ' ' + n.split(' ').slice(-1)[0][0] + '.' : n;
+      if (rider) { const id = 'A' + (301 + Q.applicants.length); Q.applicants.unshift({ id, name: short, ini: short.split(' ').map(x => x[0]).join(''), store: $('#psS').value, step: 0, days: 0, vehicle: $('#psR').value, note: '', phone: ph, fresh: true }); }
+      else { const id = 'SA' + (11 + Q.staffApplicants.length); Q.staffApplicants.unshift({ id, name: short, store: $('#psS').value, role: $('#psR').value, step: 0, phone: ph, fresh: true }); }
+      closeSheet(); done();
+    });
+  });
+}
+
 /* ---------- INVENTORY ---------- */
 function inventory(v, q) {
   let tab = q.f === 'out' ? 'stock' : q.tab || 'stock', f = q.f || '', text = '';
@@ -55,11 +82,12 @@ function inventory(v, q) {
   const lowList = () => { const r = []; for (const p of Q.products) for (const s of S1) if (p.st[s.id] <= p.rop) r.push({ p, s }); return r; };
   const batches = () => { const r = []; for (const p of Q.products) if (p.per) for (const s of S1) for (const b of p.exp[s.id] || []) if (b.q > 0) r.push({ p, s, b }); return r.sort((a, b) => a.b.d - b.b.d); };
   const soon = batches().filter(x => x.b.d <= 1);
-  v.innerHTML = head('Inventory', `${scopeName()} · live stock on the shelves, what to reorder, what expires soon and where things sit`, `<button class="btn btn-ghost">${I('download')}Stock count sheet</button>`)
+  v.innerHTML = head('Stock', `${scopeName()} · live stock on the shelves, what to reorder, what expires soon and where things sit`, `<button class="btn btn-ghost" id="cntSheet">${I('download')}Stock count sheet</button>`)
   + kpis([['Items out of stock', A.stockOuts().length, 'listed in the app at zero', A.stockOuts().length ? 'bad' : ''], ['Below reorder point', lowList().length, 'need a purchase order', ''], ['Expiring by tomorrow', soon.length, nf.format(soon.reduce((a, x) => a + x.b.q, 0)) + ' units to clear', soon.length ? 'warn' : ''], ['Stock value', 'AED ' + short(Q.products.reduce((a, p) => a + S1.reduce((b, s) => b + p.st[s.id], 0) * p.base * .72, 0)), 'at cost, on the shelves', '']])
   + `<div class="mt"></div>` + tabs('invTabs', [['stock', 'Live stock'], ['reorder', 'Reorder', lowList().length], ['expiry', 'Expiry', soon.length], ['shelf', 'Shelf layout']], tab)
   + `<div id="inv" class="rise" style="--i:6"></div>`;
   const host = $('#inv');
+  $('#cntSheet').addEventListener('click', () => { const S1 = scopedStores(); downloadCSV(`quick-stock-count-${ctx.store === 'all' ? 'all-stores' : storeName(ctx.store).toLowerCase().replace(/\s+/g, '-')}-${new Date().toISOString().slice(0, 10)}.csv`, [['Shelf', 'Product', 'SKU', 'Category'].concat(S1.flatMap(x => [x.name + ' system', x.name + ' counted']))].concat(Q.products.slice().sort((a, b) => shelfOf(a.id).rank - shelfOf(b.id).rank).map(p => [shelfOf(p.id).code, p.name, p.sku, p.cat].concat(S1.flatMap(x => [p.st[x.id], '']))))); });
   const draw = () => {
     if (tab === 'stock') {
       host.innerHTML = `<div class="toolbar"><label class="field">${I('search')}<input id="ivq" placeholder="Product or SKU" value="${esc(text)}"></label><button class="fchip" data-f="out" aria-pressed="${f === 'out'}">Out of stock</button><button class="fchip" data-f="low" aria-pressed="${f === 'low'}">Below reorder point</button><button class="fchip" data-f="per" aria-pressed="${f === 'per'}">Fresh only</button><span class="sp"></span><span class="sub-t">Days of cover uses the last 7 days of sales</span></div>
@@ -126,11 +154,12 @@ function riders(v, q) {
   const cnt = k => R().filter(r => riderState(r) === k).length;
   const delivered = T.filter(o => o.status === 'delivered' && inScope(o.store));
   const rideAvg = delivered.length ? delivered.reduce((a, o) => a + (o.ts.del - o.ts.out) / MIN, 0) / delivered.length : 0;
-  v.innerHTML = head('Riders', `${scopeName()} · ${R().length} riders. Dispatch gives each packed order to the closest free rider at that store.`, `<button class="btn btn-pri"><span class="shine"></span>${I('plus', 2)}Add rider</button>`)
+  v.innerHTML = head('Riders', `${scopeName()} · ${R().length} riders. Dispatch gives each packed order to the closest free rider at that store.`, `<button class="btn btn-pri" id="addRider"><span class="shine"></span>${I('plus', 2)}Add rider</button>`)
   + kpis([['Free now', cnt('free'), 'waiting at a store', cnt('free') ? '' : 'bad'], ['On delivery', cnt('delivering') + cnt('assigned'), cnt('assigned') + ' heading to a store', ''], ['On break or off', cnt('break') + cnt('off'), cnt('break') + ' on break', ''], ['Average ride', fmtMS(rideAvg), 'store to door, today', '']])
   + `<div class="mt"></div>` + tabs('rTabs', [['live', 'Live'], ['shifts', 'Shifts'], ['zones', 'Zones'], ['onboarding', 'Onboarding', Q.applicants.filter(a => inScope(a.store) && a.step < 4).length], ['payouts', 'Payouts']], tab)
   + `<div id="rh" class="rise" style="--i:6"></div>`;
   const host = $('#rh');
+  $('#addRider').addEventListener('click', () => personSheet('rider', () => { location.hash = '#riders?tab=onboarding&n=' + Date.now(); }));
   const draw = () => {
     if (tab === 'live') {
       host.innerHTML = `<div class="vwrap"><div style="overflow:auto"><table class="tbl"><thead><tr><th>Rider</th><th>Status</th><th>Now carrying</th><th class="hide-m">Store</th><th class="right hide-m">Trips today</th><th class="right hide-m">Within 15 min</th><th class="right hide-m">Rating</th><th class="hide-m">Vehicle</th></tr></thead><tbody>${R().sort((a, b) => ['free', 'assigned', 'delivering', 'break', 'off'].indexOf(riderState(a)) - ['free', 'assigned', 'delivering', 'break', 'off'].indexOf(riderState(b))).map(r => { const s = riderState(r), o = A.activeOrders().find(x => x.rid === r.id), tr = tripsOf(r); return `<tr class="${o ? 'r' : ''}" data-id="${o ? o.id : ''}"><td><div class="who"><span class="ini">${r.ini}</span><span><b style="color:var(--ink)">${r.name}</b></span></div></td><td>${tag(RSTATE[s][1], RSTATE[s][0])}</td><td>${o ? `${o.id} to ${o.area} · ${A.clockCell(o)}` : s === 'free' ? `${r.km} km from the store` : '<span class="muted">None</span>'}</td><td class="hide-m">${storeName(r.store)}</td><td class="right hide-m num">${tr.length}</td><td class="right hide-m num">${tr.length ? pct(tr.filter(o => A.delMin(o) <= Q.TARGET).length, tr.length).toFixed(0) + '%' : 'None yet'}</td><td class="right hide-m num">${r.rating}</td><td class="hide-m">${r.vehicle}</td></tr>`; }).join('')}</tbody></table></div></div>`;
@@ -170,11 +199,12 @@ function staff(v, q) {
   let tab = q.tab || 'team';
   const E = () => Q.staff.filter(e => inScope(e.store));
   const pk = E().filter(e => e.role === 'Picker');
-  v.innerHTML = head('Store staff', `${scopeName()} · pickers, packers and store leads. Pick speed is measured per item from the scanner.`, `<button class="btn btn-pri"><span class="shine"></span>${I('plus', 2)}Add staff</button>`)
+  v.innerHTML = head('Store staff', `${scopeName()} · pickers, packers and store leads. Pick speed is measured per item from the scanner.`, `<button class="btn btn-pri" id="addStaff"><span class="shine"></span>${I('plus', 2)}Add team member</button>`)
   + kpis([['On shift now', E().filter(e => e.onShift).length, `of ${E().length} staff`, ''], ['Pick speed', (pk.reduce((a, e) => a + e.secItem, 0) / Math.max(1, pk.length)).toFixed(0) + ' sec', 'per item, average picker', ''], ['Pick accuracy', (E().reduce((a, e) => a + e.accuracy, 0) / Math.max(1, E().length)).toFixed(1) + '%', 'right item, right quantity', ''], ['Overtime this month', E().reduce((a, e) => a + e.ot, 0) + ' h', 'across the team', '']])
   + `<div class="mt"></div>` + tabs('eTabs', [['team', 'Team'], ['shifts', 'Shifts'], ['onboarding', 'Onboarding', Q.staffApplicants.filter(a => inScope(a.store)).length], ['payroll', 'Payroll']], tab)
   + `<div id="eh" class="rise" style="--i:6"></div>`;
   const host = $('#eh');
+  $('#addStaff').addEventListener('click', () => personSheet('staff', () => { location.hash = '#staff?tab=onboarding&n=' + Date.now(); }));
   const draw = () => {
     if (tab === 'team') host.innerHTML = `<div class="vwrap"><div style="overflow:auto"><table class="tbl"><thead><tr><th>Name</th><th>Role</th><th class="hide-m">Store</th><th>Status</th><th class="right">Pick speed</th><th class="right hide-m">Accuracy</th><th class="hide-m">Shift</th></tr></thead><tbody>${E().map(e => `<tr><td><div class="who"><span class="ini">${e.ini}</span><b style="color:var(--ink)">${e.name}</b></div></td><td>${e.role}</td><td class="hide-m">${storeName(e.store)}</td><td>${e.onShift ? tag('delivered', 'On shift') : tag('mute', 'Off')}</td><td class="right num ${e.secItem > 28 ? 'c-warn' : ''}">${e.secItem ? e.secItem + ' sec / item' : '<span class="muted">Not picking</span>'}</td><td class="right hide-m num">${e.accuracy}%</td><td class="hide-m">${hl(e.shift[0])} to ${hl(e.shift[1])}</td></tr>`).join('')}</tbody></table></div></div>`;
     else if (tab === 'shifts') host.innerHTML = `<div class="card">${shiftChart(E().sort((a, b) => a.shift[0] - b.shift[0]), e => e.role + ', ' + storeName(e.store))}</div>`;
@@ -195,13 +225,31 @@ function staff(v, q) {
 
 /* ---------- CATEGORIES ---------- */
 function categories(v) {
-  if (!Q.catOrder) Q.catOrder = [...new Set(Q.products.map(p => p.cat))].map(n => ({ n, on: true }));
+  if (!Q.catOrder) Q.catOrder = catNames().map(n => ({ n, on: true }));
   const T = todayOrders().filter(o => o.status !== 'cancelled' && inScope(o.store));
   const rev = new Map(); for (const o of T) for (const it of o.items) { const p = Q.products[it.p]; rev.set(p.cat, (rev.get(p.cat) || 0) + Q.priceAt(p, o.store) * it.q); }
   const totR = [...rev.values()].reduce((a, b) => a + b, 0) || 1;
-  v.innerHTML = head('Categories', `${scopeName()} · the order here is the order in the app. Move a category up to put it higher on the home screen.`, `<button class="btn btn-pri"><span class="shine"></span>${I('plus', 2)}Add category</button>`) + `<div class="card rise" style="--i:1;padding:6px 6px 0"><div id="catL"></div></div>`;
+  v.innerHTML = head('Categories', `${scopeName()} · the order here is the order in the app. Move a category up to put it higher on the home screen.`, `<button class="btn btn-pri" id="addCat"><span class="shine"></span>${I('plus', 2)}Add category</button>`) + `<div class="card rise" style="--i:1;padding:6px 6px 0"><div id="catL"></div></div>`;
   const draw = () => { $('#catL').innerHTML = `<table class="tbl"><thead><tr><th style="width:60px">Order</th><th>Category</th><th class="right">Products</th><th class="right hide-m">Out somewhere</th><th class="right">Revenue today</th><th class="hide-m">Share</th><th>In app</th></tr></thead><tbody>${Q.catOrder.map((c, i) => { const ps = Q.products.filter(p => p.cat === c.n), r = rev.get(c.n) || 0; const imgs = ps.slice(0, 3).map(p => `<img src="${p.img}" alt="" width="26" height="26" loading="lazy" style="background:${p.bg}" data-hide-broken>`).join(''); return `<tr data-i="${i}"><td><div class="ord"><button class="mini-b" data-up ${i ? '' : 'disabled'} aria-label="Move ${c.n} up">${I('up', 2.2)}</button><button class="mini-b" data-dn ${i < Q.catOrder.length - 1 ? '' : 'disabled'} aria-label="Move ${c.n} down">${I('down', 2.2)}</button></div></td><td><div class="who"><span class="imgs">${imgs}</span><b style="color:var(--ink)">${c.n}</b></div></td><td class="right num">${ps.length}</td><td class="right hide-m num ${ps.filter(p => scopedStores().some(s => p.st[s.id] === 0)).length ? 'c-bad' : ''}">${ps.filter(p => scopedStores().some(s => p.st[s.id] === 0)).length}</td><td class="right num strong">${aed(r, 0)}</td><td class="hide-m"><div class="share"><b style="width:${r / totR * 100}%"></b></div><span class="sub-t">${(r / totR * 100).toFixed(1)}%</span></td><td><button class="tog" role="switch" aria-checked="${c.on}" aria-label="Show ${c.n} in app"></button></td></tr>`; }).join('')}</tbody></table>`; };
   draw();
+  let fresh = -1;
+  $('#addCat').addEventListener('click', () => openSheet(`<div class="sheet-h"><div style="flex:1"><h3>Add a category</h3><p>It goes at the bottom of the list. Move it up to show it higher in the app.</p></div><button class="icon-btn" id="shX" aria-label="Close">${I('x')}</button></div>
+    <div class="sheet-b"><div class="form one np"><label><span>Category name</span><input id="ncN" maxlength="30" autocomplete="off" placeholder="For example, Frozen food"><em class="err"></em></label>
+    <div class="set-r np-on"><div><b>Show in the app</b><span>An empty category stays hidden in the app until it has products</span></div><button class="tog" role="switch" aria-checked="true" id="ncOn" type="button" aria-label="Show in the app"></button></div></div></div>
+    <div class="sheet-f"><button class="btn btn-ghost" id="ncX" type="button">Cancel</button><button class="btn btn-pri" id="ncGo" type="button">Add category</button></div>`, () => {
+    const n = $('#ncN'); setTimeout(() => n.focus(), 250);
+    $('#ncX').addEventListener('click', closeSheet);
+    $('#ncOn').addEventListener('click', e => { const t = e.currentTarget; t.setAttribute('aria-checked', t.getAttribute('aria-checked') !== 'true'); });
+    n.addEventListener('input', () => fieldErr(n, ''));
+    const go = () => {
+      const name = n.value.trim().replace(/\s+/g, ' ');
+      if (!fieldErr(n, !name ? 'Give the category a name' : Q.catOrder.some(c => c.n.toLowerCase() === name.toLowerCase()) ? 'This category already exists' : '')) return n.focus();
+      const saved = Q.addCategory(name); Q.catOrder.push({ n: name, on: $('#ncOn').getAttribute('aria-checked') === 'true' }); fresh = Q.catOrder.length - 1;
+      closeSheet(); draw(); const r = $(`#catL tr[data-i="${fresh}"]`); if (r) { r.classList.add('fresh'); r.scrollIntoView({ block: 'center' }); }
+      if (!saved) alert('Added, but this browser is full, so it will be gone after a reload.');
+    };
+    $('#ncGo').addEventListener('click', go); n.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+  }));
   $('#catL').addEventListener('click', e => { const r = e.target.closest('tr[data-i]'); if (!r) return; const i = +r.dataset.i, L = Q.catOrder; if (e.target.closest('[data-up]') && i) { [L[i - 1], L[i]] = [L[i], L[i - 1]]; draw(); } if (e.target.closest('[data-dn]') && i < L.length - 1) { [L[i + 1], L[i]] = [L[i], L[i + 1]]; draw(); } const t = e.target.closest('.tog'); if (t) { L[i].on = !L[i].on; t.setAttribute('aria-checked', L[i].on); } });
 }
 
@@ -212,12 +260,12 @@ function offers(v) {
   const when = p => { const f = d => new Date(d).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); return `${f(p.from)} to ${f(p.to)}`; };
   const L = () => Q.promos.filter(p => ctx.store === 'all' || p.stores.includes(ctx.store));
   let composing = false;
-  const cats = [...new Set(Q.products.map(p => p.cat))];
+  const cats = catNames();
   const draw = () => {
     const live = L().filter(p => status(p) === 'Live');
-    v.innerHTML = head('Promotions', `${scopeName()} · discounts run per store. A promotion only shows in the app for customers served by the stores it is on.`, `<button class="btn btn-pri" id="newP"><span class="shine"></span>${I('plus', 2)}New promotion</button>`)
+    v.innerHTML = head('Offers', `${scopeName()} · discounts run per store. An offer only shows in the app for customers served by the stores it is on.`, `<button class="btn btn-pri" id="newP"><span class="shine"></span>${I('plus', 2)}New offer</button>`)
     + kpis([['Live now', live.length, 'running in the app', ''], ['Orders with a promotion', nf.format(L().reduce((a, p) => a + p.orders, 0)), 'over their whole run', ''], ['Average uplift', (live.reduce((a, p) => a + p.uplift, 0) / Math.max(1, live.length)).toFixed(0) + '%', 'more units than the week before', ''], ['Scheduled', L().filter(p => status(p) === 'Scheduled').length, 'starting later', '']])
-    + (composing ? `<div class="card mt compose rise"><div class="card-h"><h2>New promotion</h2></div><div class="form">
+    + (composing ? `<div class="card mt compose rise"><div class="card-h"><h2>New offer</h2></div><div class="form">
       <label><span>Name</span><input id="pN" value="Weekend dairy deal"></label>
       <label><span>Type</span><select id="pT">${['Category discount', 'Flash sale', 'Multi-buy', 'Bundle', 'Free delivery'].map(x => `<option>${x}</option>`).join('')}</select></label>
       <label><span>Applies to</span><select id="pC">${cats.map(x => `<option>${x}</option>`).join('')}</select></label>
@@ -225,13 +273,16 @@ function offers(v) {
       <label><span>Starts</span><input id="pF" type="datetime-local" value="${new Date(Q.today0 + DAY + 8 * 36e5 + 4 * 36e5).toISOString().slice(0, 16)}"></label>
       <label><span>Ends</span><input id="pE" type="datetime-local" value="${new Date(Q.today0 + 3 * DAY + 4 * 36e5).toISOString().slice(0, 16)}"></label>
       <fieldset><span>Stores</span><div class="zchips">${Q.stores.map(s => `<button class="zc" aria-pressed="${inScope(s.id)}" data-s="${s.id}">${s.name}</button>`).join('')}</div></fieldset></div>
-      <div class="confirm-f"><span class="muted">Shows in the app from the start time, for customers of the stores picked.</span><button class="btn btn-ghost btn-sm" id="pX">Cancel</button><button class="btn btn-pri btn-sm" id="pGo"><span class="shine"></span>Schedule promotion</button></div></div>` : '')
+      <div class="confirm-f"><span class="muted">Shows in the app from the start time, for customers of the stores picked.</span><button class="btn btn-ghost btn-sm" id="pX">Cancel</button><button class="btn btn-pri btn-sm" id="pGo"><span class="shine"></span>Schedule offer</button></div></div>` : '')
     + `<div class="vwrap mt rise" style="--i:6"><div style="overflow:auto"><table class="tbl"><thead><tr><th>Promotion</th><th>Status</th><th class="hide-m">When</th><th>Stores</th><th class="right hide-m">Orders</th><th class="right hide-m">Uplift</th><th>On</th></tr></thead><tbody>${L().map(p => `<tr data-id="${p.id}"><td><div><b style="color:var(--ink)">${esc(p.name)}</b><div class="sku">${p.type} · ${esc(p.scope)} · ${esc(p.disc)}</div></div></td><td>${tag(SC[status(p)], status(p))}</td><td class="hide-m">${when(p)}</td><td><div class="pxs">${p.stores.map(s => `<span class="${inScope(s) && ctx.store !== 'all' ? 'cur' : ''}">${storeName(s)}</span>`).join('')}</div></td><td class="right hide-m num">${nf.format(p.orders)}</td><td class="right hide-m num">${p.uplift ? '+' + p.uplift + '%' : 'None yet'}</td><td><button class="tog" role="switch" aria-checked="${p.on}" aria-label="${esc(p.name)} on"></button></td></tr>`).join('')}</tbody></table></div></div>`;
     $('#newP').addEventListener('click', () => { composing = true; draw(); });
     if (composing) {
       $$('.zc', v).forEach(b => b.addEventListener('click', () => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true')));
       $('#pX').addEventListener('click', () => { composing = false; draw(); });
-      $('#pGo').addEventListener('click', () => { const st = $$('.zc[aria-pressed="true"]', v).map(b => b.dataset.s); if (!st.length) return; Q.promos.unshift({ id: 'PR' + (Q.promos.length + 1), name: $('#pN').value.trim() || 'New promotion', type: $('#pT').value, scope: $('#pC').value, disc: $('#pD').value.trim(), stores: st, from: +new Date($('#pF').value), to: +new Date($('#pE').value), on: true, orders: 0, uplift: 0 }); composing = false; draw(); });
+      $('#pGo').addEventListener('click', () => { const st = $$('.zc[aria-pressed="true"]', v).map(b => b.dataset.s), f0 = +new Date($('#pF').value), e0 = +new Date($('#pE').value), say = $('.confirm-f .muted', v);
+        const bad = !$('#pD').value.trim() ? 'Enter the discount, for example 15% off' : !st.length ? 'Pick at least one store' : !(f0 && e0) ? 'Pick a start and an end time' : e0 <= f0 ? 'The end must be after the start' : '';
+        if (bad) { say.textContent = bad; say.classList.add('c-bad'); return; }
+        Q.promos.unshift({ id: 'PR' + (Q.promos.length + 1), name: $('#pN').value.trim() || 'New offer', type: $('#pT').value, scope: $('#pC').value, disc: $('#pD').value.trim(), stores: st, from: +new Date($('#pF').value), to: +new Date($('#pE').value), on: true, orders: 0, uplift: 0 }); composing = false; draw(); });
     }
     $('tbody', v).addEventListener('click', e => { const t = e.target.closest('.tog'); if (!t) return; const p = Q.promos.find(x => x.id === t.closest('tr').dataset.id); p.on = !p.on; draw(); });
   };
@@ -251,7 +302,7 @@ function settings(v) {
   const R = Q.rules;
   const num = (k, l, val, unit, min, max, step, hint) => `<div class="set-r"><div><b>${l}</b><span>${hint}</span></div><div class="stepper" data-k="${k}"><button data-d="-1" aria-label="Less">${I('down', 2.2)}</button><span class="num"><b>${val}</b> ${unit}</span><button data-d="1" aria-label="More">${I('up', 2.2)}</button></div><span class="saved">Saved</span></div>`;
   const tg = (k, l, hint) => `<div class="set-r"><div><b>${l}</b><span>${hint}</span></div><button class="tog" role="switch" data-t="${k}" aria-checked="${R[k]}" aria-label="${l}"></button><span class="saved">Saved</span></div>`;
-  v.innerHTML = '<div id="setW">' + head('Dispatch and settings', `${scopeName()} · the rules that keep every order inside ${Q.TARGET} minutes. Changes apply to the whole panel straight away.`)
+  v.innerHTML = '<div id="setW">' + head('Delivery rules', `${scopeName()} · the rules that keep every order inside ${Q.TARGET} minutes. Changes apply to the whole panel straight away.`)
   + `<div class="card-h rise" style="--i:1;margin-bottom:10px"><h2>How we hit ${Q.TARGET} minutes</h2><span class="sub">live numbers for today</span></div>
   <section class="how rise" style="--i:1">
     <div class="card hw"><span class="n">1</span><h3>Nearest store with stock</h3><p>The order goes to the closest dark store that has every item. A store out of an item, overloaded or paused is skipped.</p><div class="hw-m"><b class="num">${nearest.toFixed(0)}%</b><span>went to the nearest store · ${rerouted} skipped one</span></div></div>

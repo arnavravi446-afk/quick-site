@@ -259,7 +259,7 @@ function editor(v) {
     }
   });
   const onKey = e => {
-    if (!v.isConnected || e.target.matches('input,textarea')) return;
+    if (!v.isConnected || (e.target.matches && e.target.matches('input,textarea'))) return;
     if ((e.key === 'Delete' || e.key === 'Backspace') && sel) { f.items = f.items.filter(x => x.id !== sel); touch(); save(); pick(null); }
     if (e.key === 'Escape' && sel) pick(null);
   };

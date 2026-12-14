@@ -37,7 +37,7 @@ function customers(v, q) {
   const active = ss.filter(x => x[1].n15 > 0).length;
   const repeat = pct(ss.filter(x => x[1].n >= 2).length, ss.filter(x => x[1].n >= 1).length);
   const avgL = ss.reduce((a, x) => a + x[1].ltv, 0) / Math.max(1, ss.filter(x => x[1].n).length);
-  v.innerHTML = head('Customers', `${scopeName()} · profiles, order history and how often people come back`, `<button class="btn btn-ghost">${I('download')}Export</button><a class="btn btn-pri" href="#campaigns"><span class="shine"></span>${I('campaigns')}New campaign</a>`)
+  v.innerHTML = head('Customers', `${scopeName()} · profiles, order history and how often people come back`, `<button class="btn btn-ghost" id="custExp">${I('download')}Export</button><a class="btn btn-pri" href="#campaigns"><span class="shine"></span>${I('campaigns')}New campaign</a>`)
   + kpis([['Customers', nf.format(list.length), `${nf.format(ss.filter(x => x[1].seg === 'new').length)} joined in the last 30 days`, ''], ['Ordered in 15 days', nf.format(active), pct(active, list.length).toFixed(0) + '% of all customers', ''], ['Come back for more', repeat.toFixed(1) + '%', 'have ordered at least twice', ''], ['Lifetime value', aed(avgL, 0), 'average per customer who ordered', '']])
   + `<section class="grid g-chart mt"><div class="card rise" style="--i:5"><div class="card-h"><h2>How often customers reorder</h2><span class="sub">customers with 2 or more orders in 15 days</span></div><div class="chart" id="cFreq"></div></div>
     <div class="card rise" style="--i:6"><div class="card-h"><h2>Value by segment</h2><span class="sub">average lifetime spend</span></div><div class="hbars" id="cSeg"></div></div></section>
@@ -58,6 +58,7 @@ function customers(v, q) {
     onRow: id => openCustomer(id)
   });
   onTabs('sgTabs', k => { seg = k; api.set(rows()); });
+  $('#custExp').addEventListener('click', () => A.downloadCSV(`quick-customers-${seg}-${new Date().toISOString().slice(0, 10)}.csv`, [['Customer', 'Phone', 'Area', 'Segment', 'Orders', 'Lifetime value AED', 'Last order']].concat(rows().map(r => [r.c.name, r.c.phone, r.c.area, (SEG[r.seg] || [r.seg])[0], r.c._s.n, r.c._s.ltv.toFixed(2), r.c._s.last ? new Date(r.c._s.last).toLocaleDateString('en-GB') : '']))));
   let tq; $('#cq').addEventListener('input', e => { clearTimeout(tq); tq = setTimeout(() => { text = e.target.value.trim().toLowerCase(); api.set(rows()); }, 120); });
 }
 
@@ -79,7 +80,7 @@ function openCustomer(id, keep) {
     ${custPanel === 'coupon' ? `<div class="sec confirm"><p class="sec-t">Send a coupon by push</p><div class="alt">${Q.coupons.filter(x => x.on).map(x => `<button class="alt-i" data-cpn="${x.code}"><b>${x.code}</b><span>${x.disc}${x.min ? ', min AED ' + x.min : ''}</span>${I('send')}</button>`).join('')}</div></div>` : ''}
     ${custPanel === 'note' ? `<div class="sec confirm"><p class="sec-t">Add a note</p><textarea id="ntIn" rows="3" placeholder="Visible to the support team only"></textarea><div class="confirm-f"><span></span><button class="btn btn-ghost btn-sm" data-cp="">Cancel</button><button class="btn btn-pri btn-sm" id="ntGo">Save note</button></div></div>` : ''}
   </div>
-  <div class="sheet-f"><button class="btn btn-pri" data-cp="coupon"><span class="shine"></span>${I('offers')}Send coupon</button><button class="btn btn-ghost" data-cp="note">${I('edit')}Note</button><button class="btn btn-ghost">${I('phone')}Call</button></div>`, () => {
+  <div class="sheet-f"><button class="btn btn-pri" data-cp="coupon"><span class="shine"></span>${I('offers')}Send coupon</button><button class="btn btn-ghost" data-cp="note">${I('edit')}Note</button><a class="btn btn-ghost" href="tel:${String(c.phone).replace(/[^\d+]/g, '')}">${I('phone')}Call</a></div>`, () => {
     const sh = $('#sheet'), redo = n => { if (n) custNote = n; openCustomer(id, true); };
     sh.onclick = e => {
       const p = e.target.closest('[data-cp]'); if (p) { custPanel = custPanel === p.dataset.cp ? null : p.dataset.cp || null; redo(); if (custPanel === 'pref') $('#prIn').focus(); if (custPanel === 'note') $('#ntIn').focus(); return; }

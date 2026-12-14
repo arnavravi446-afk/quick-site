@@ -108,7 +108,7 @@ function autoAssign(o) { const r = Q.riders.filter(x => x.store === o.store && r
 /* shelf slotting: the fastest movers sit closest to the packing bench */
 const velocity = (() => { const m = new Map(); Q.products.forEach(p => m.set(p.id, 0)); for (const o of Q.orders) for (const it of o.items) m.set(it.p, m.get(it.p) + it.q); return m; })();
 const SHELF = (() => { const r = [...velocity].sort((a, b) => b[1] - a[1]); const m = new Map(); r.forEach(([id], i) => { const z = i < 10 ? 'A' : i < 24 ? 'B' : 'C'; const n = i < 10 ? i + 1 : i < 24 ? i - 9 : i - 23; m.set(id, { z, code: z + n, rank: i + 1 }); }); return m; })();
-const shelfOf = id => SHELF.get(id);
+const shelfOf = id => { if (!SHELF.has(id)) { const n = SHELF.size; SHELF.set(id, { z: 'C', code: 'C' + (n - 23), rank: n + 1 }); velocity.set(id, velocity.get(id) || 0); } return SHELF.get(id); };   /* products added later go to the back, zone C */
 function stockOuts() { const r = []; for (const p of Q.products) if (p.on) for (const s of scopedStores()) if (p.st[s.id] === 0) r.push({ p, s }); return r; }
 
 function ago(t) {
@@ -125,16 +125,36 @@ const mins = t => Math.floor((now() - t) / MIN);
 
 /* ---------- menu ---------- */
 const NAV = [
-  ['Live', [['overview', 'Live operations'], ['orders', 'Orders'], ['payments', 'Payments']]],
-  ['Stores', [['stores', 'Dark stores'], ['inventory', 'Inventory'], ['products', 'Catalog and pricing'], ['categories', 'Categories'], ['offers', 'Promotions'], ['flyer', 'Weekly flyer']]],
-  ['Customers', [['customers', 'Customers'], ['support', 'Support'], ['campaigns', 'Campaigns']]],
-  ['Team', [['riders', 'Riders'], ['staff', 'Store staff']]],
-  ['Account', [['reports', 'Reports'], ['settings', 'Dispatch and settings']]]
+  ['Today', [['overview', 'Home'], ['orders', 'Orders'], ['payments', 'Payments']]],
+  ['Products', [['products', 'Products and prices'], ['categories', 'Categories'], ['inventory', 'Stock']]],
+  ['Marketing', [['offers', 'Offers'], ['flyer', 'Weekly flyer'], ['campaigns', 'Campaigns']]],
+  ['Customers', [['customers', 'Customers'], ['support', 'Support']]],
+  ['Delivery', [['stores', 'Stores and zones'], ['riders', 'Riders'], ['staff', 'Store staff']]],
+  ['Setup', [['settings', 'Delivery rules']]]
 ];
+/* one line per page: shown in the guide and as the menu hover hint */
+const DESC = {
+  overview: 'What needs you right now, and how sales are going',
+  orders: 'Every order: accept, follow, refund or move it',
+  payments: 'Money in, refunds, and cash still with riders',
+  products: 'Add products, set prices, show or hide them in the app',
+  categories: 'The aisles in the app and their order',
+  inventory: 'Stock on the shelves, reorders and expiry dates',
+  offers: 'Discounts and flash sales shown in the app',
+  flyer: 'The weekly printed flyer customers can flip and tap',
+  campaigns: 'Push messages and coupons to groups of customers',
+  customers: 'Who buys, how often, and who has stopped',
+  support: 'Complaints and refund requests, linked to orders',
+  stores: 'The dark stores, the areas each one serves, and their load',
+  riders: 'Who is on shift, where they are, and what they earn',
+  staff: 'Pickers and packers, shifts and speed',
+  settings: 'Delivery targets and how orders are handed out'
+};
+const GROUP = Object.fromEntries(NAV.flatMap(([g, items]) => items.map(([k]) => [k, g])));
 const LABEL = Object.fromEntries(NAV.flatMap(g => g[1]));
 const nav = $('#nav'), pill = $('#pill');
-nav.insertAdjacentHTML('beforeend', NAV.map(([g, items]) => `<div class="nav-group">${g}</div>` + items.map(([k, l]) => `<a href="#${k}" data-k="${k}" data-tip="${l}">${I(k)}<span>${l}</span>${k === 'orders' ? '<b class="count" id="navCount"></b>' : ''}</a>`).join('')).join(''));
-$('#tabbar').innerHTML = [['overview', 'Live'], ['orders', 'Orders'], ['inventory', 'Stock'], ['customers', 'Customers']].map(([k, l]) => `<a href="#${k}" data-k="${k}">${I(k)}${l}</a>`).join('') + `<a href="#" id="tbSearch">${I('search')}Search</a>`;
+nav.insertAdjacentHTML('beforeend', NAV.map(([g, items]) => `<div class="nav-group">${g}</div>` + items.map(([k, l]) => `<a href="#${k}" data-k="${k}" data-tip="${l}" title="${DESC[k] || ''}">${I(k)}<span>${l}</span>${k === 'orders' ? '<b class="count" id="navCount"></b>' : ''}</a>`).join('')).join(''));
+$('#tabbar').innerHTML = [['overview', 'Home'], ['orders', 'Orders'], ['products', 'Products'], ['customers', 'Customers']].map(([k, l]) => `<a href="#${k}" data-k="${k}">${I(k)}${l}</a>`).join('') + `<a href="#" id="tbSearch">${I('search')}Search</a>`;
 
 function movePill(k) {
   const a = $(`a[data-k="${k}"]`, nav);
@@ -176,21 +196,66 @@ sw.addEventListener('click', e => { e.stopPropagation(); const on = !swMenu.clas
 swMenu.addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b) return; ctx.store = b.dataset.s; try { localStorage.setItem('qa-store', ctx.store); } catch (er) {} closeSw(); drawStoreSw(); syncLive(); closeSheet(); render(true); updateCounts(); });
 document.addEventListener('click', e => { if (!e.target.closest('.store-sw')) closeSw(); });
 
+/* ---------- notifications: the bell lists what needs someone now, each line opens the right page ---------- */
+const bell = $('[aria-label="Notifications"]');
+const notifBox = document.createElement('div'); notifBox.className = 'notif'; notifBox.id = 'notif'; notifBox.setAttribute('role', 'dialog'); notifBox.setAttribute('aria-label', 'Notifications'); document.body.append(notifBox);
+function notifItems() {
+  const act = scopedActive(), late = act.filter(isLate), risk = act.filter(isRisk), outs = stockOuts();
+  const tk = Q.tickets.filter(t => t.status === 'open' && (ctx.store === 'all' || (byId(t.oid) || {}).store === ctx.store));
+  const over = scopedStores().filter(x => load(x) >= Q.overload);
+  const L = [];
+  late.slice(0, 3).forEach(o => L.push(['bad', `#orders?f=late`, `${o.id} is late`, `${o.cust} · ${fmtMin(elapsed(o))} since it was placed`, o.id]));
+  if (late.length > 3) L.push(['bad', '#orders?f=late', `${late.length - 3} more late orders`, 'Open the late list']);
+  if (risk.length) L.push(['warn', '#orders?f=late', `${risk.length} order${risk.length > 1 ? 's' : ''} at risk`, 'Likely to go past 15 minutes']);
+  over.forEach(x => L.push(['warn', '#stores', `${x.name} is overloaded`, `${load(x)}% load. Reroute or call in a picker`]));
+  if (outs.length) L.push(['warn', '#inventory?f=out', `${outs.length} item${outs.length > 1 ? 's' : ''} out of stock`, `${outs.slice(0, 2).map(x => x.p.name).join(', ')}${outs.length > 2 ? '…' : ''}`]);
+  if (tk.length) L.push(['info', '#support', `${tk.length} open support ticket${tk.length > 1 ? 's' : ''}`, 'Refunds and complaints waiting for a reply']);
+  return L;
+}
+function drawNotif() {
+  const L = notifItems();
+  notifBox.innerHTML = `<div class="notif-h"><b>Needs attention</b><span>${L.length ? L.length + ' item' + (L.length > 1 ? 's' : '') : ''}</span></div>${L.length ? `<div class="notif-l">${L.map(([t, href, h, sub, oid]) => `<a href="${href}" class="n-${t}"${oid ? ` data-oid="${oid}"` : ''}><i></i><span><b>${esc(h)}</b><small>${esc(sub)}</small></span></a>`).join('')}</div>` : `<p class="notif-e">All clear. Nothing needs you right now.</p>`}`;
+}
+const closeNotif = () => { notifBox.classList.remove('on'); bell.setAttribute('aria-expanded', 'false'); };
+bell.setAttribute('aria-expanded', 'false'); bell.setAttribute('aria-haspopup', 'dialog');
+bell.addEventListener('click', e => { e.stopPropagation(); const on = !notifBox.classList.contains('on'); if (on) { drawNotif(); const r = bell.getBoundingClientRect(); notifBox.style.top = r.bottom + 8 + 'px'; notifBox.style.right = Math.max(10, innerWidth - r.right) + 'px'; } notifBox.classList.toggle('on', on); bell.setAttribute('aria-expanded', on); });
+notifBox.addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; closeNotif(); if (a.dataset.oid) { e.preventDefault(); location.hash = '#orders?f=late'; setTimeout(() => openOrder(a.dataset.oid), 350); } });
+document.addEventListener('click', e => { if (!e.target.closest('#notif')) closeNotif(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeNotif(); });
+const syncBell = () => { const n = notifItems().filter(x => x[0] === 'bad').length; const b = $('.badge', bell); if (b) b.hidden = !notifItems().length; bell.setAttribute('aria-label', `Notifications${n ? ', ' + n + ' urgent' : ''}`); };
+
 /* ---------- router ---------- */
 let route = { k: 'overview', q: {} };
 function parse() { const [k, qs] = (location.hash.slice(1) || 'overview').split('?'); return { k: LABEL[k] ? k : 'overview', q: Object.fromEntries(new URLSearchParams(qs || '')) }; }
 function render() {
   route = parse();
-  const draw = () => { cleanup(); $('#view').innerHTML = ''; (VIEWS[route.k] || placeholder)($('#view'), route.q); $('#main').scrollTop = 0; movePill(route.k); document.title = LABEL[route.k] + ', Quick admin'; };
-  if (document.startViewTransition && !reduce && window.innerWidth > 760 && !first) document.startViewTransition(draw);
+  const draw = () => { cleanup(); $('#view').innerHTML = ''; delete $('#view').dataset.ov; (VIEWS[route.k] || placeholder)($('#view'), route.q); eyebrow(); $('#main').scrollTop = 0; movePill(route.k); document.title = LABEL[route.k] + ', Quick admin'; };
+  if (document.startViewTransition && !reduce && !document.hidden && window.innerWidth > 760 && !first) document.startViewTransition(draw);
   else { pill.style.transition = 'none'; draw(); requestAnimationFrame(() => requestAnimationFrame(() => { pill.style.transition = ''; })); }
   first = false;
 }
 let first = true;
+new MutationObserver(() => eyebrow()).observe(document.getElementById('view'), { childList: true });
+/* the guide: how an order moves through the panel, and what each menu item is for */
+const FLOW = [
+  ['orders', 'An order comes in', 'It appears in Orders and on Home. Accept it, or turn on auto-accept.'],
+  ['orders', 'The store picks and packs', 'The picker follows the shelf-order list. Each step runs on the 15-minute clock.'],
+  ['riders', 'A rider takes it', 'The nearest free rider gets it and the customer sees them on the map.'],
+  ['payments', 'The customer pays', 'Card is paid in the app. Cash and any tip are collected at the door.'],
+  ['customers', 'They rate and come back', 'Ratings, repeat orders and who has stopped ordering show in Customers.']
+];
+function openGuide() {
+  openSheet(`<div class="sheet-h"><div style="flex:1"><h3>How this admin works</h3><p>Follow one order from the app to the door, then find any page.</p></div><button class="icon-btn" id="shX" aria-label="Close">${I('x')}</button></div>
+  <div class="sheet-b guide"><p class="sec-t">An order, step by step</p><ol class="g-flow">${FLOW.map(([k, t, d], i) => `<li><a href="#${k}"><i>${i + 1}</i><span><b>${t}</b><small>${d}</small></span></a></li>`).join('')}</ol>
+  <p class="sec-t" style="margin-top:22px">Where things are</p>${NAV.map(([g, items]) => `<div class="g-grp"><h4>${g}</h4>${items.map(([k, l]) => `<a href="#${k}">${I(k)}<span><b>${l}</b><small>${DESC[k] || ''}</small></span></a>`).join('')}</div>`).join('')}
+  <p class="g-tip">Tip: press Ctrl K anywhere to jump to an order, customer, product or page.</p></div>`, () => { $('.guide').addEventListener('click', e => { if (e.target.closest('a')) closeSheet(); }); });
+}
+$('#guideBtn').addEventListener('click', openGuide);
+function eyebrow() { const h = $('#view .head h1'); if (h && !h.parentNode.querySelector('.eyebrow')) h.insertAdjacentHTML('beforebegin', `<span class="eyebrow">${route.k === 'overview' ? 'Home' : GROUP[route.k] + ' · ' + LABEL[route.k]}</span>`); }
 let cleanups = [];
 const cleanup = () => { cleanups.forEach(f => f()); cleanups = []; if (window.QA) QA.onChange = null; };
 addEventListener('hashchange', render);
-let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (route.k === 'overview' || route.k === 'payments') { cleanup(); $('#view').innerHTML = ''; VIEWS[route.k]($('#view'), route.q); } movePill(route.k); }, 200); });
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (route.k === 'overview' || route.k === 'payments') { cleanup(); $('#view').innerHTML = ''; VIEWS[route.k]($('#view'), route.q); eyebrow(); } movePill(route.k); }, 200); });
 
 /* ---------- small parts ---------- */
 const chip = s => `<span class="chip ${s}"><i></i>${{ new: 'Placed', accepted: 'Picking', packing: 'Packed', out: 'Out for delivery', delivered: 'Delivered', cancelled: 'Cancelled', captured: 'Paid', pending: 'Collect on delivery', refunded: 'Refunded', partial: 'Part refunded', failed: 'Failed' }[s]}</span>`;
@@ -308,7 +373,8 @@ function bindStores(host, redraw) {
     const u = e.target.closest('[data-unroute]'); if (u) { Q.storeById[u.dataset.unroute].reroute = null; redraw(); }
   });
 }
-function overview(v) {
+function overview(v, q) {
+  const tab = q && q.tab === 'trends' ? 'trends' : 'now'; v.dataset.ov = tab;
   const T = today(), LW = lastWeekSameTime();
   const tG = gmv(T), lG = gmv(LW), tN = T.length, lN = LW.length;
   const tA = tG / Math.max(1, T.filter(o => o.status !== 'cancelled').length), lA = lG / Math.max(1, LW.filter(o => o.status !== 'cancelled').length);
@@ -319,44 +385,45 @@ function overview(v) {
   const dateStr = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
   v.innerHTML = `
   <div class="head rise"><div><h1>${hello}${ctx.store === 'all' ? '' : ', ' + storeName(ctx.store) + ' team'}</h1><p>${dateStr} · ${scopeName()} · <b class="num" style="color:var(--ink)">${nf.format(tN)}</b> orders so far</p></div><div class="sp"></div>
-    <div class="seg" id="range"><span class="seg-pill"></span><button aria-pressed="true">Today</button><button aria-pressed="false">7 days</button><button aria-pressed="false">30 days</button></div>
-    <button class="btn btn-ghost">${I('download')}Export</button></div>
-  <section class="attn rise" style="--i:1" aria-label="Needs attention" id="attn"></section>
-  <div class="card-h mt rise" style="--i:2;margin-bottom:10px"><h2>Orders by status</h2><span class="sub">Live. Every order runs on a 15-minute clock</span><span class="sp"></span><a class="link" href="#orders?view=board">Open board ${I('arrow')}</a></div>
-  <section class="pipe rise" style="--i:2" id="pipe">${['new', 'accepted', 'packing', 'out', 'delivered'].map(s => `<a class="stage" href="#orders?stage=${s}" style="--c:${Q.stageColor[s]}" data-stage="${s}"><span class="l"><i></i>${Q.stageName[s]}${s !== 'delivered' ? `<span class="tgt" title="Target">${Q.stageStd[s]} min</span>` : ''}</span><div class="v num" data-st="${s}">0</div><div class="m"></div><div class="bar"><b style="--w:4%"></b></div></a>`).join('')}</section>
-  <div class="card-h mt rise" style="--i:3;margin-bottom:10px"><h2>15-minute promise</h2><span class="sub">Placed to doorstep</span><span class="sp"></span><a class="link" href="#settings">Targets per step ${I('arrow')}</a></div>
-  <section class="grid g-chart rise" style="--i:3">
+    <button class="btn btn-ghost" id="ovExp">${I('download')}Export today's orders</button></div>
+  <div class="tabs ov-tabs rise" style="--i:1" role="tablist"><button class="tab" role="tab" data-ovt="now" aria-selected="${tab === 'now'}">Right now</button><button class="tab" role="tab" data-ovt="trends" aria-selected="${tab === 'trends'}">Sales and trends</button></div>
+  <section data-ov="now" class="attn rise" style="--i:1" aria-label="Needs attention" id="attn"></section>
+  <div data-ov="now" class="card-h mt rise" style="--i:2;margin-bottom:10px"><h2>Orders by status</h2><span class="sub">Live. Every order runs on a 15-minute clock</span><span class="sp"></span><a class="link" href="#orders?view=board">Open board ${I('arrow')}</a></div>
+  <section data-ov="now" class="pipe rise" style="--i:2" id="pipe">${['new', 'accepted', 'packing', 'out', 'delivered'].map(s => `<a class="stage" href="#orders?stage=${s}" style="--c:${Q.stageColor[s]}" data-stage="${s}"><span class="l"><i></i>${Q.stageName[s]}${s !== 'delivered' ? `<span class="tgt" title="Target">${Q.stageStd[s]} min</span>` : ''}</span><div class="v num" data-st="${s}">0</div><div class="m"></div><div class="bar"><b style="--w:4%"></b></div></a>`).join('')}</section>
+  <div data-ov="now" class="card-h mt rise" style="--i:3;margin-bottom:10px"><h2>15-minute promise</h2><span class="sub">Placed to doorstep</span><span class="sp"></span><a class="link" href="#settings">Targets per step ${I('arrow')}</a></div>
+  <section data-ov="now" class="grid g-chart rise" style="--i:3">
     <div class="card"><div class="pk" id="pk"></div>
       <div class="card-h" style="margin-top:16px"><h2 class="h-s">Delivery times today</h2><span class="sp"></span><div class="legend"><span style="--c:var(--g)"><i></i>Within 15 min</span><span style="--c:var(--s2)"><i></i>Over 15 min</span></div></div>
       <div class="chart" id="cDist"></div><div class="steps" id="steps"></div></div>
     <div class="card"><div class="card-h"><h2>At risk right now</h2><span class="sp"></span><span class="sub" id="riskN"></span></div><div class="list" id="riskL"></div></div>
   </section>
-  <div class="card-h mt rise" style="--i:4;margin-bottom:10px"><h2>Dark stores right now</h2><span class="sub">Load is open orders against what the pickers on shift can handle</span><span class="sp"></span><a class="link" href="#stores">Manage stores ${I('arrow')}</a></div>
-  <section class="grid g4 rise" style="--i:4" id="storesRow"></section>
-  <section class="grid g-chart mt">
-    <div class="card rise" style="--i:5"><div class="card-h"><h2>Demand by area</h2><span class="sub" id="heatSub"></span><span class="sp"></span><div class="seg" id="heatSeg"><span class="seg-pill"></span><button aria-pressed="true" data-v="hour">Last hour</button><button aria-pressed="false" data-v="today">Today</button></div></div><div id="heat"></div></div>
-    <div class="stack">
+  <div data-ov="now" class="card-h mt rise" style="--i:4;margin-bottom:10px"><h2>Dark stores right now</h2><span class="sub">Load is open orders against what the pickers on shift can handle</span><span class="sp"></span><a class="link" href="#stores">Manage stores ${I('arrow')}</a></div>
+  <section data-ov="now" class="grid g4 rise" style="--i:4" id="storesRow"></section>
+  <section data-ov="now" class="grid g-half mt">
       <div class="card rise" style="--i:6"><div class="card-h"><h2>Rider availability</h2><span class="sp"></span><a class="link" href="#riders">Riders ${I('arrow')}</a></div><div id="ravail"></div></div>
       <div class="card rise" style="--i:7"><div class="card-h"><h2>Stock-outs</h2><span class="sub" id="outsN"></span><span class="sp"></span><a class="link" href="#inventory?f=out">Inventory ${I('arrow')}</a></div><div class="list" id="outs"></div></div>
-    </div>
   </section>
-  <section class="grid g4 mt">
+  <section data-ov="trends" class="grid g4 mt">
     ${[['Revenue today', tG, lG, 'aed', days.map(gmv), 'AED'], ['Orders today', tN, lN, 'n', days.map(d => d.length), ''], ['Average basket', tA, lA, 'aed2', days.map(d => gmv(d) / Math.max(1, d.length)), 'AED'], ['Delivered within 15 min', onT(T), onT(LW), 'pct', days.map(onT), '']]
       .map(([l, a, b, f, sp, pre], i) => `<div class="card kpi rise" style="--i:${8 + i}"><div class="top-l">${l}${delta(a, b)}</div><div class="big num">${pre ? `<small>${pre}</small>` : ''}<span data-to="${a}" data-f="${f}">0</span>${f === 'pct' ? '<small style="margin-left:2px">%</small>' : ''}</div><div class="cap"><span>vs last ${new Date(now() - 7 * DAY).toLocaleDateString('en-GB', { weekday: 'long' })}</span>${spark(sp)}</div></div>`).join('')}
   </section>
-  <section class="grid g-chart mt">
+  <section data-ov="trends" class="grid g-chart mt">
     <div class="card rise" style="--i:12"><div class="card-h"><h2>Orders by hour</h2><span class="sp"></span><div class="legend"><span style="--c:var(--g)"><i></i>Today</span><span style="--c:var(--s-muted)"><i class="dash"></i>Same day last week</span></div></div><div class="chart" id="cHour"></div></div>
     <div class="card rise" style="--i:13"><div class="card-h"><h2>Payment mix</h2><span class="sub">today</span></div><div id="mix"></div></div>
   </section>
-  <section class="grid g-chart mt">
+  <section data-ov="trends" class="grid g-chart mt">
     <div class="card rise" style="--i:14"><div class="card-h"><h2>Revenue, last 15 days</h2><span class="sp"></span><span class="sub">Today in dark green</span></div><div class="chart" id="cRev"></div></div>
     <div class="card rise" style="--i:15"><div class="card-h"><h2>Top categories</h2><span class="sub">revenue today</span></div><div class="hbars" id="cats"></div></div>
   </section>
-  <div class="card mt rise" style="--i:16;padding:0"><div class="card-h" style="padding:16px 18px 0"><h2>Latest orders</h2><span class="sp"></span><a class="link" href="#orders">All orders ${I('arrow')}</a></div>
+  <section data-ov="trends" class="mt">
+    <div class="card rise" style="--i:5"><div class="card-h"><h2>Demand by area</h2><span class="sub" id="heatSub"></span><span class="sp"></span><div class="seg" id="heatSeg"><span class="seg-pill"></span><button aria-pressed="true" data-v="hour">Last hour</button><button aria-pressed="false" data-v="today">Today</button></div></div><div id="heat"></div></div>
+  </section>
+  <div data-ov="now" class="card mt rise" style="--i:16;padding:0"><div class="card-h" style="padding:16px 18px 0"><h2>Latest orders</h2><span class="sp"></span><a class="link" href="#orders">All orders ${I('arrow')}</a></div>
     <div style="padding:0 6px 6px;overflow-x:auto"><table class="tbl"><thead><tr><th>Order</th><th>Customer</th><th class="hide-m">Store</th><th class="right">Total</th><th>Status</th><th class="hide-m">Placed</th></tr></thead><tbody id="latest"></tbody></table></div></div>`;
 
   $$('[data-to]', v).forEach(countUp);
-  segPill($('#range'));
+  $$('[data-ovt]', v).forEach(b => b.addEventListener('click', () => { if (b.dataset.ovt !== tab) location.hash = b.dataset.ovt === 'now' ? '#overview' : '#overview?tab=trends'; }));
+  $('#ovExp').addEventListener('click', () => downloadCSV(`quick-orders-${new Date().toISOString().slice(0, 10)}.csv`, [['Order', 'Placed', 'Store', 'Area', 'Customer', 'Items', 'Total AED', 'Payment', 'Status']].concat(today().map(o => [o.id, new Date(o.t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), storeName(o.store), o.area, o.cust, o.items.reduce((a, i) => a + i.q, 0), (+o.total || 0).toFixed(2), Q.methodName[o.method] || '', Q.stageName[o.status] || o.status]))));
 
   const drawAttn = () => {
     const act = scopedActive(), late = act.filter(isLate).length, risk = act.filter(isRisk).length;
@@ -514,7 +581,7 @@ function orders(v, q) {
   v.innerHTML = `
   <div class="head rise"><div><h1>Orders</h1><p>${scopeName()} · ${nf.format(T.length)} today, ${act.length} on the 15-minute clock now. Click any order for details.</p></div><div class="sp"></div>
     <div class="seg" id="vt"><span class="seg-pill"></span><button data-v="table" aria-pressed="${view === 'table'}">Table</button><button data-v="board" aria-pressed="${view === 'board'}">Board</button></div>
-    <button class="btn btn-ghost">${I('download')}Export CSV</button></div>
+    <button class="btn btn-ghost" id="ordExp">${I('download')}Export CSV</button></div>
   <div class="toolbar rise" style="--i:1">
     <div class="tabs" role="tablist" id="stTabs">${stages.map(s => `<button class="tab" role="tab" data-s="${s}" aria-selected="${s === stage}">${s === 'all' ? 'All' : Q.stageName[s]}<span class="c num">${short(cnt(s))}</span></button>`).join('')}</div>
   </div>
@@ -528,6 +595,7 @@ function orders(v, q) {
   segPill($('#vt'));
   $('#vt').addEventListener('seg', e => { location.hash = '#orders' + (e.detail === 'board' ? '?view=board' : ''); });
 
+  const ordCSV = list => downloadCSV(`quick-orders-${new Date().toISOString().slice(0, 10)}.csv`, [['Order', 'Placed', 'Store', 'Area', 'Customer', 'Items', 'Total AED', 'Payment', 'Status']].concat(list.map(o => [o.id, new Date(o.t).toLocaleString('en-GB'), storeName(o.store), o.area, o.cust, o.items.reduce((a, i) => a + i.q, 0), (+o.total || 0).toFixed(2), Q.methodName[o.method] || '', Q.stageName[o.status] || o.status])));
   const filtered = () => S().filter(o => (stage === 'all' || o.status === stage) && (!method || o.method === method) && (!lateOnly || isLate(o) || isRisk(o)) && (!text || (o.id + ' ' + o.cust + ' ' + o.area).toLowerCase().includes(text)));
   const host = $('#ohost');
   if (view === 'table') {
@@ -540,6 +608,7 @@ function orders(v, q) {
     $('#cbAll').addEventListener('click', e => { e.stopPropagation(); const all = $('#cbAll').getAttribute('aria-checked') !== 'true'; $('#cbAll').setAttribute('aria-checked', all); if (all) ordersApi.data.slice(0, 200).forEach(o => sel.add(o.id)); else sel.clear(); ordersApi.draw(); bulk(); });
   } else drawBoard(host, filtered);
   const refresh = () => { if (view === 'table') ordersApi.set(filtered()); else drawBoard(host, filtered); };
+  $('#ordExp').addEventListener('click', () => ordCSV(filtered()));
   ordersRefresh = fresh => { if (view === 'table') { if (fresh && ordersApi.el.scrollTop < 10) ordersApi.set(filtered()); else ordersApi.draw(); } else drawBoard(host, filtered); };
   $('#stTabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (!b) return; stage = b.dataset.s; $$('.tab', v).forEach(x => x.setAttribute('aria-selected', x === b)); refresh(); });
   let tq; $('#oq').addEventListener('input', e => { clearTimeout(tq); tq = setTimeout(() => { text = e.target.value.trim().toLowerCase(); refresh(); }, 120); });
@@ -643,7 +712,7 @@ function openOrder(id, keep) {
     ${sheetPanel === 'refund' ? `<div class="sec confirm"><p class="sec-t">Refund</p><div class="refund-l">${o.items.map((it, ix) => { const p = Q.products[it.p]; return `<label><input type="checkbox" data-rf="${ix}" checked><span>${it.q}x ${p.name}</span><b class="num">${aed(Q.priceAt(p, o.store) * it.q)}</b></label>`; }).join('')}${o.fee ? `<label><input type="checkbox" data-rf="fee" checked><span>Delivery fee</span><b class="num">${aed(o.fee)}</b></label>` : ''}</div><div class="confirm-f"><span>Refund <b class="num" id="rfAmt">${aed(o.total)}</b> to ${o.method === 'cod' ? 'Quick wallet' : Q.methodName[o.method]}</span><button class="btn btn-ghost btn-sm" data-panel="">Back</button><button class="btn btn-danger btn-sm" id="rfGo">Refund</button></div></div>` : ''}
     ${sheetPanel === 'cancel' ? `<div class="sec confirm"><p class="sec-t">Cancel ${o.id}?</p><div class="reasons">${['Customer asked', 'Items out of stock', 'Store overloaded', 'Address not reachable'].map((r, i) => `<label><input type="radio" name="cr" value="${r}" ${i ? '' : 'checked'}><span>${r}</span></label>`).join('')}</div><div class="confirm-f"><span>${o.method === 'cod' ? 'Cash order, nothing to refund.' : `${aed(o.total)} goes back to the ${Q.methodName[o.method].toLowerCase()}.`}</span><button class="btn btn-ghost btn-sm" data-panel="">Keep order</button><button class="btn btn-danger btn-sm" id="cxGo">Cancel order</button></div></div>` : ''}
   </div>
-  <div class="sheet-f">${next ? `<button class="btn btn-pri" id="shNext"><span class="shine"></span>${I('check', 2)}${next[0]}</button>` : ''}<button class="btn btn-ghost">${I('phone')}Call</button>${refundable ? `<button class="btn btn-danger" data-panel="refund">${I('refund')}Refund</button>` : isActive(o) ? `<button class="btn btn-danger" data-panel="cancel">${I('ban')}Cancel</button>` : ''}</div>`, () => {
+  <div class="sheet-f">${next ? `<button class="btn btn-pri" id="shNext"><span class="shine"></span>${I('check', 2)}${next[0]}</button>` : ''}<a class="btn btn-ghost" href="tel:${String(c.phone).replace(/[^\d+]/g, '')}">${I('phone')}Call</a>${refundable ? `<button class="btn btn-danger" data-panel="refund">${I('refund')}Refund</button>` : isActive(o) ? `<button class="btn btn-danger" data-panel="cancel">${I('ban')}Cancel</button>` : ''}</div>`, () => {
     const redo = note => { if (note) sheetNote = note; openOrder(o.id, true); rerenderLight(); };
     sheet.onclick = e => {
       const pb = e.target.closest('[data-panel]'); if (pb) { const p = pb.dataset.panel; sheetPanel = sheetPanel === p ? null : p || null; openOrder(o.id, true); return; }
@@ -678,11 +747,11 @@ function payments(v, q) {
   const payout = gmv(yOnline) * (1 - .024);
   let f = q.f === 'failed' ? 'failed' : q.f === 'refund' ? 'refunded' : 'all';
   v.innerHTML = `
-  <div class="head rise"><div><h1>Payments</h1><p>${scopeName()} · money in, money out, and what is still on the road as cash</p></div><div class="sp"></div><button class="btn btn-ghost">${I('download')}Statement</button></div>
+  <div class="head rise"><div><h1>Payments</h1><p>${scopeName()} · money in, money out, and what is still on the road as cash</p></div><div class="sp"></div><button class="btn btn-ghost" id="payStm">${I('download')}Statement</button></div>
   <section class="grid g-split">
     <div class="payout rise" style="--i:1"><svg class="wave" viewBox="0 0 180 120" fill="none" stroke="#F5D90A" stroke-width="2"><path d="M0 90 C40 60 60 110 100 70 S160 40 180 50"/><path d="M0 110 C40 80 60 130 100 90 S160 60 180 70"/></svg>
-      <div class="l">Next payout, tomorrow 10:00 to the store account ending 4417</div><div class="v num">AED <span data-to="${payout}" data-f="aed2">0</span></div><div class="m">From ${nf.format(yOnline.length)} online orders yesterday, after 2.4% card fees</div>
-      <div class="row"><button class="btn btn-y">Payout details</button><button class="btn btn-w">Change bank</button></div>
+      <div class="l">Next payout, tomorrow 10:00 to the store account ending 4417${Q.bankChange ? ` · change to ${esc(Q.bankChange.bank)} ending ${Q.bankChange.last4} waiting for the owner's approval` : ''}</div><div class="v num">AED <span data-to="${payout}" data-f="aed2">0</span></div><div class="m">From ${nf.format(yOnline.length)} online orders yesterday, after 2.4% card fees</div>
+      <div class="row"><button class="btn btn-y" id="payDet">Payout details</button><button class="btn btn-w" id="payBank">Change bank</button></div>
       <div class="hist">${[1, 2, 3].map(d => { const t0 = Q.today0 - (d + 1) * DAY; const a = gmv(SS.filter(o => o.t >= t0 && o.t < t0 + DAY && o.method !== 'cod' && o.pay === 'captured')) * .976; return `<div><span>${new Date(t0 + DAY).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}</span><b class="num">${aed(a)}</b><span class="ok">Paid</span></div>`; }).join('')}</div></div>
     <div class="grid g-split">
       ${[['Collected today', collected, 'ok'], ['Cash still with riders', codPending, 'warn'], ['Refunds, 7 days', refunds, 'bad'], ['Failed today', failed.reduce((a, o) => a + o.total, 0), 'bad']].map(([l, a, t], i) => `<div class="card kpi rise" style="--i:${2 + i};padding:16px"><div class="top-l">${l}</div><div class="big num" style="font-size:24px"><small>AED</small><span data-to="${a}" data-f="aed">0</span></div><div class="cap"><span>${i === 1 ? SS.filter(o => o.pay === 'pending').length + ' orders on the way' : i === 3 ? failed.length + ' orders, customer asked to retry' : i === 2 ? wk.filter(o => o.pay === 'refunded').length + ' orders' : live.filter(o => o.pay === 'captured').length + ' paid orders'}</span></div></div>`).join('')}
@@ -709,19 +778,157 @@ function payments(v, q) {
     row: o => `<tr class="r" data-id="${o.id}"><td class="strong">${o.tx}</td><td class="hide-m">${o.id}</td><td>${o.cust}</td><td class="hide-m">${payTag(o.method)}</td><td class="right strong num">${aed(o.total)}</td><td class="right hide-m num">${o.feeAmt ? aed(o.feeAmt) : 'None'}</td><td class="right hide-m num">${aed(o.net)}</td><td>${chip(o.pay)}</td><td>${ago(o.t)}</td></tr>`,
     onRow: id => openOrder(id)
   });
+  const PAYW = { captured: 'Paid', pending: 'Collect on delivery', refunded: 'Refunded', partial: 'Part refunded', failed: 'Failed' };
+  $('#payStm').addEventListener('click', () => downloadCSV(`quick-statement-${new Date().toISOString().slice(0, 10)}.csv`, [['Date', 'Order', 'Store', 'Customer', 'Method', 'Amount AED', 'Payment']].concat(SS.filter(o => o.t >= Q.today0 - 14 * DAY).sort((a, b) => b.t - a.t).map(o => [new Date(o.t).toLocaleString('en-GB'), o.id, storeName(o.store), o.cust, Q.methodName[o.method] || '', (+o.total || 0).toFixed(2), PAYW[o.pay] || o.pay]))));
+  $('#payDet').addEventListener('click', () => {
+    const gross = gmv(yOnline), fee = gross * .024;
+    openSheet(`<div class="sheet-h"><div style="flex:1"><h3>Next payout</h3><p>Tomorrow at 10:00, to the store account ending 4417</p></div><button class="icon-btn" id="shX" aria-label="Close">${I('x')}</button></div>
+    <div class="sheet-b"><dl class="kv"><dt>Online orders yesterday</dt><dd>${nf.format(yOnline.length)}</dd><dt>Paid by card, Apple Pay and wallet</dt><dd>${aed(gross)}</dd><dt>Card fees, 2.4%</dt><dd>− ${aed(fee)}</dd><dt><b>You receive</b></dt><dd><b>${aed(gross - fee)}</b></dd></dl>
+    <p class="muted" style="margin-top:16px;font-size:13px;line-height:1.5">Cash orders are not in the payout. Riders hand that cash in at the store at the end of their shift.</p>
+    <div class="sec"><p class="sec-t">Last payouts</p><div class="list">${[1, 2, 3].map(dd => { const t0 = Q.today0 - (dd + 1) * DAY; const a = gmv(SS.filter(o => o.t >= t0 && o.t < t0 + DAY && o.method !== 'cod' && o.pay === 'captured')) * .976; return `<div class="li"><div class="main-t"><b>${new Date(t0 + DAY).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' })}</b><span>Account ending 4417 · paid</span></div><b class="num">${aed(a)}</b></div>`; }).join('')}</div></div></div>`);
+  });
+  $('#payBank').addEventListener('click', () => {
+    const BANKS = ['Emirates NBD', 'First Abu Dhabi Bank', 'Abu Dhabi Commercial Bank', 'Dubai Islamic Bank', 'Mashreq', 'Abu Dhabi Islamic Bank', 'Commercial Bank of Dubai', 'RAKBANK', 'Sharjah Islamic Bank'];
+    openSheet(`<div class="sheet-h"><div style="flex:1"><h3>Change the payout bank</h3><p>Payouts keep going to the account ending 4417 until the owner approves the new one.</p></div><button class="icon-btn" id="shX" aria-label="Close">${I('x')}</button></div>
+    <div class="sheet-b"><div class="form one np">
+      <label><span>Account holder</span><input id="bkH" maxlength="60" autocomplete="off" placeholder="As it appears on the account"><em class="err"></em></label>
+      <label><span>Bank</span><select id="bkB">${BANKS.map(b => `<option>${b}</option>`).join('')}</select></label>
+      <label><span>IBAN</span><input id="bkI" maxlength="34" autocomplete="off" spellcheck="false" placeholder="AE07 0331 2345 6789 0123 456" style="font-variant-numeric:tabular-nums;letter-spacing:.02em"><em class="err"></em></label>
+    </div></div>
+    <div class="sheet-f"><button class="btn btn-ghost" id="bkX" type="button">Cancel</button><button class="btn btn-pri" id="bkGo" type="button">Send for approval</button></div>`, () => {
+      $('#bkX').addEventListener('click', closeSheet);
+      $$('#bkH,#bkI').forEach(i => i.addEventListener('input', () => fieldErr(i, '')));
+      $('#bkI').addEventListener('input', e => { const c = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 23); e.target.value = c.replace(/(.{4})/g, '$1 ').trim(); });
+      $('#bkGo').addEventListener('click', () => {
+        const h = $('#bkH').value.trim(), iban = $('#bkI').value.replace(/\s/g, '');
+        let ok = fieldErr($('#bkH'), h.length < 3 ? 'Enter the name on the account' : '');
+        ok = fieldErr($('#bkI'), !iban ? 'Enter the IBAN' : !/^AE\d{21}$/.test(iban) ? 'A UAE IBAN is AE followed by 21 numbers' : '') && ok;
+        if (!ok) return;
+        Q.bankChange = { bank: $('#bkB').value, last4: iban.slice(-4), t: Date.now() };
+        $('.sheet-b').innerHTML = `<div class="done-msg">${I('check', 2.4)}<b>Sent to the owner</b><span>${esc($('#bkB').value)}, account ending ${iban.slice(-4)}. Payouts switch over once it is approved.</span></div>`;
+        $('.sheet-f').innerHTML = `<button class="btn btn-pri" id="bkOk" type="button">Done</button>`; $('#bkOk').addEventListener('click', () => { closeSheet(); render(); });
+      });
+    });
+  });
   $('#pTabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (!b) return; f = b.dataset.k; $$('#pTabs .tab').forEach(x => x.setAttribute('aria-selected', x === b)); api.set(rows()); });
   let tq; $('#pq').addEventListener('input', e => { clearTimeout(tq); tq = setTimeout(() => { text = e.target.value.trim().toLowerCase(); api.set(rows()); }, 120); });
 }
 
 /* ---------- CATALOG AND PRICING ---------- */
 const promoFor = p => Q.promos.find(x => x.on && x.scope === p.cat && x.from <= now() && x.to > now() && (ctx.store === 'all' ? true : x.stores.includes(ctx.store)));
+/* a CSV file the browser downloads; opens in Excel or Google Sheets */
+function downloadCSV(name, rows) {
+  const cell = v => { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const blob = new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = name; document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+}
+/* every category name: the app order first, then any found on products, then ones added with no products yet */
+function catNames() {
+  const s = new Set(Q.catOrder ? Q.catOrder.map(c => c.n) : []);
+  Q.products.forEach(p => s.add(p.cat)); Q.addedCats.forEach(c => s.add(c));
+  return [...s];
+}
+/* a photo picked in a form, shrunk to a small square so it can be kept in the browser */
+function shrinkPhoto(file, size = 240) {
+  return new Promise((ok, no) => {
+    if (!file || !/^image\//.test(file.type)) return no(new Error('Pick a JPG, PNG or WebP photo'));
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { const c = document.createElement('canvas'); c.width = c.height = size; const k = Math.max(size / img.width, size / img.height), w = img.width * k, h = img.height * k; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, size, size); g.drawImage(img, (size - w) / 2, (size - h) / 2, w, h); URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', .82)); };
+    img.onerror = () => { URL.revokeObjectURL(url); no(new Error('That file could not be read as a photo')); };
+    img.src = url;
+  });
+}
+const fieldErr = (inp, msg) => { const f = inp.closest('label'); f.classList.toggle('bad', !!msg); const e = $('.err', f); if (e) e.textContent = msg || ''; return !msg; };
+/* import many products from a sheet saved as CSV: name, category, price, stock */
+function parseCSV(text) {
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+    else if (c === '"') q = true; else if (c === ',' || c === ';') { row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows.map(r => r.map(x => x.trim())).filter(r => r.some(Boolean));
+}
+function importSheet(done) {
+  const all = ctx.store === 'all';
+  openSheet(`<div class="sheet-h"><div style="flex:1"><h3>Import products from a sheet</h3><p>Add many products at once from Excel or Google Sheets.</p></div><button class="icon-btn" id="shX" aria-label="Close">${I('x')}</button></div>
+  <div class="sheet-b"><ol class="imp-steps"><li>Make a sheet with four columns: <b>Name</b>, <b>Category</b>, <b>Price</b>, <b>Stock</b>.</li><li>Save it as CSV (File, Download, CSV in Google Sheets; Save As, CSV in Excel).</li><li>Pick the file below. You see every row before anything is added.</li></ol>
+  <button class="btn btn-ghost btn-sm" id="impTpl" type="button">${I('download')}Download an example sheet</button>
+  <label class="np-drop" style="margin-top:14px"><input type="file" accept=".csv,text/csv" id="impF"><span class="np-hint">${I('plus', 2)}<b>Pick the CSV file</b><small>Stock is ${all ? 'per store' : 'for this store'}.</small></span></label>
+  <div id="impOut"></div></div>
+  <div class="sheet-f"><button class="btn btn-ghost" id="impX" type="button">Cancel</button><button class="btn btn-pri" id="impGo" type="button" disabled>Add products</button></div>`, () => {
+    $('#impX').addEventListener('click', closeSheet);
+    $('#impTpl').addEventListener('click', () => downloadCSV('quick-products-example.csv', [['Name', 'Category', 'Price', 'Stock'], ['Frozen peas 1kg', 'Frozen food', '7.50', '30'], ['Dish soap 750ml', 'Household', '9.25', '24']]));
+    let good = [];
+    $('#impF').addEventListener('change', async e => {
+      const f = e.target.files[0]; if (!f) return;
+      const rows = parseCSV(await f.text()); if (rows.length && /name/i.test(rows[0][0])) rows.shift();
+      const seen = new Set(Q.products.map(p => p.name.toLowerCase()));
+      const res = rows.map(r => { const [name, cat, pr, stk] = r, price = +String(pr || '').replace(/[^\d.]/g, ''), stock = stk === undefined || stk === '' ? 0 : +stk;
+        const why = !name ? 'no name' : seen.has(name.toLowerCase()) ? 'already in the catalog' : !cat ? 'no category' : !(price > 0) ? 'no price' : !(stock >= 0) || !Number.isInteger(stock) ? 'stock is not a whole number' : '';
+        if (!why) seen.add(name.toLowerCase()); return { name, cat, price, stock, why }; });
+      good = res.filter(r => !r.why);
+      $('#impOut').innerHTML = `<div class="sec"><p class="sec-t">${good.length} ready to add${res.length - good.length ? `, ${res.length - good.length} skipped` : ''}</p><div class="list imp-list">${res.slice(0, 60).map(r => `<div class="li"><div class="main-t"><b>${esc(r.name || 'Row with no name')}</b><span>${r.why ? `<span class="c-bad">Skipped: ${r.why}</span>` : `${esc(r.cat)} · ${aed(r.price)} · stock ${r.stock}`}</span></div></div>`).join('')}</div></div>`;
+      $('#impGo').disabled = !good.length; $('#impGo').textContent = good.length ? `Add ${good.length} product${good.length > 1 ? 's' : ''}` : 'Add products';
+    });
+    $('#impGo').addEventListener('click', () => {
+      let saved = true;
+      good.forEach(r => { const hit = catNames().find(c => c.toLowerCase() === r.cat.toLowerCase()); const cat = hit || r.cat; if (!hit) { Q.addCategory(cat); if (Q.catOrder) Q.catOrder.push({ n: cat, on: true }); } const x = Q.addProduct({ name: r.name, cat, base: Math.round(r.price * 100) / 100, stock: r.stock, only: all ? null : ctx.store }); shelfOf(x.p.id); saved = saved && x.saved; });
+      closeSheet(); done(); if (!saved) alert('Added, but this browser is full, so they will be gone after a reload.');
+    });
+  });
+}
+function productSheet(done) {
+  const all = ctx.store === 'all', cats = catNames();
+  let photo = '';
+  openSheet(`<div class="sheet-h"><div style="flex:1"><h3>Add a product</h3><p>${all ? 'It goes on sale at every store' : 'It goes on sale at ' + storeName(ctx.store) + ' only'}, as soon as you add it.</p></div><button class="icon-btn" id="shX" aria-label="Close">${I('x')}</button></div>
+  <div class="sheet-b"><div class="form one np">
+    <label class="np-drop" id="npDrop"><input type="file" accept="image/png,image/jpeg,image/webp" id="npImg"><img id="npPrev" alt="" hidden><span class="np-hint" id="npHint">${I('plus', 2)}<b>Add a photo</b><small>Optional. A square photo on white looks best.</small></span><em class="err"></em></label>
+    <label><span>Product name</span><input id="npN" placeholder="For example, Fresh milk 1L" maxlength="60" autocomplete="off"><em class="err"></em></label>
+    <label><span>Category</span><select id="npC">${cats.map(c => `<option>${esc(c)}</option>`).join('')}<option value="__new">New category…</option></select></label>
+    <label id="npCnW" hidden><span>New category name</span><input id="npCn" maxlength="30" autocomplete="off" placeholder="For example, Frozen"><em class="err"></em></label>
+    <div class="np-2"><label><span>Price, AED</span><input id="npP" type="number" min="0" step="0.25" inputmode="decimal" placeholder="0.00"><em class="err"></em></label>
+    <label><span>Stock ${all ? 'at each store' : 'at this store'}</span><input id="npS" type="number" min="0" step="1" inputmode="numeric" value="20"><em class="err"></em></label></div>
+    <div class="set-r np-on"><div><b>Show in the app</b><span>Turn off to add it now and sell it later</span></div><button class="tog" role="switch" aria-checked="true" id="npOn" type="button" aria-label="Show in the app"></button></div>
+  </div></div>
+  <div class="sheet-f"><button class="btn btn-ghost" id="npX" type="button">Cancel</button><button class="btn btn-pri" id="npGo" type="button">Add product</button></div>`, () => {
+    $('#npX').addEventListener('click', closeSheet);
+    setTimeout(() => $('#npN').focus(), 250);
+    $('#npOn').addEventListener('click', e => { const t = e.currentTarget; t.setAttribute('aria-checked', t.getAttribute('aria-checked') !== 'true'); });
+    $('#npC').addEventListener('change', e => { const nw = e.target.value === '__new'; $('#npCnW').hidden = !nw; if (nw) $('#npCn').focus(); });
+    $('#npImg').addEventListener('change', async e => {
+      const f = e.target.files[0]; if (!f) return;
+      try { photo = await shrinkPhoto(f); $('#npPrev').src = photo; $('#npPrev').hidden = false; $('#npDrop').classList.add('has'); fieldErr(e.target, ''); }
+      catch (er) { photo = ''; fieldErr(e.target, er.message); }
+    });
+    $$('#npN,#npP,#npS,#npCn').forEach(i => i.addEventListener('input', () => fieldErr(i, '')));
+    $('#npGo').addEventListener('click', () => {
+      const name = $('#npN').value.trim().replace(/\s+/g, ' '), price = +$('#npP').value, stock = $('#npS').value === '' ? 0 : +$('#npS').value;
+      let cat = $('#npC').value; const nw = cat === '__new'; if (nw) cat = $('#npCn').value.trim().replace(/\s+/g, ' ');
+      let ok = fieldErr($('#npN'), !name ? 'Give the product a name' : Q.products.some(p => p.name.toLowerCase() === name.toLowerCase()) ? 'A product with this name already exists' : '');
+      if (nw) ok = fieldErr($('#npCn'), !cat ? 'Name the new category' : '') && ok;
+      ok = fieldErr($('#npP'), !$('#npP').value ? 'Enter a price' : !(price > 0) ? 'The price must be more than 0' : price > 10000 ? 'That price looks too high' : '') && ok;
+      ok = fieldErr($('#npS'), !(stock >= 0) || !Number.isInteger(stock) ? 'Stock is a whole number, 0 or more' : '') && ok;
+      if (!ok) { const b = $('.np .bad input'); if (b) b.focus(); return; }
+      if (nw) { const hit = catNames().find(c => c.toLowerCase() === cat.toLowerCase()); if (hit) cat = hit; else { Q.addCategory(cat); if (Q.catOrder) Q.catOrder.push({ n: cat, on: true }); } }
+      const r = Q.addProduct({ name, cat, base: Math.round(price * 100) / 100, img: photo, stock, only: all ? null : ctx.store, on: $('#npOn').getAttribute('aria-checked') === 'true' });
+      shelfOf(r.p.id); closeSheet(); done(r.p);
+      if (!r.saved) alert('Added, but this browser is full, so it will be gone after a reload.');
+    });
+    $('#npN').addEventListener('keydown', e => { if (e.key === 'Enter') $('#npGo').click(); });
+  });
+}
+
 function products(v, q) {
   let cat = 'All', f = q.f || '', text = '';
-  const cats = ['All', ...new Set(Q.products.map(p => p.cat))];
+  const cats = ['All', ...catNames().filter(c => Q.products.some(p => p.cat === c))];
   const all = ctx.store === 'all';
   const low = p => all ? Q.stores.some(s => p.st[s.id] <= p.rop) : p.stock <= p.rop;
   v.innerHTML = `
-  <div class="head rise"><div><h1>Catalog and pricing</h1><p>${scopeName()} · ${Q.products.length} products · ${all ? 'base prices and stock across all stores. Pick a store at the top to set its own prices.' : 'prices and stock for this store. A price set here overrides the base price for this store only.'}</p></div><div class="sp"></div><button class="btn btn-ghost">${I('download')}Import sheet</button><button class="btn btn-pri"><span class="shine"></span>${I('plus', 2)}Add product</button></div>
+  <div class="head rise"><div><h1>Products and prices</h1><p>${scopeName()} · ${Q.products.length} products · ${all ? 'base prices and stock across all stores. Pick a store at the top to set its own prices.' : 'prices and stock for this store. A price set here overrides the base price for this store only.'}</p></div><div class="sp"></div><button class="btn btn-ghost" id="impProd">${I('download')}Import sheet</button><button class="btn btn-pri" id="addProd"><span class="shine"></span>${I('plus', 2)}Add product</button></div>
   <div class="toolbar rise" style="--i:1"><div class="tabs" id="cTabs">${cats.map(c => `<button class="tab" data-c="${c}" aria-selected="${c === cat}">${c}</button>`).join('')}</div></div>
   <div class="toolbar rise" style="--i:2"><label class="field">${I('search')}<input id="prq" placeholder="Product name or SKU"></label><button class="fchip" data-f="low" aria-pressed="${f === 'low'}">Below reorder point</button><button class="fchip" data-f="out" aria-pressed="${f === 'out'}">Out of stock</button><button class="fchip" data-f="override" aria-pressed="false">Store prices set</button><button class="fchip" data-f="hidden" aria-pressed="false">Hidden from app</button></div>
   <div class="vwrap rise" style="--i:3"><div style="overflow:auto"><table class="tbl"><thead><tr><th>Product</th><th class="hide-m">Category</th><th>${all ? 'Base price' : 'Price here'}</th><th class="hide-m">Price by store</th><th>${all ? 'Stock, all stores' : 'Stock here'}</th><th class="hide-m">Promotion</th><th class="right hide-m">Sold today</th><th>In app</th></tr></thead><tbody id="ptb"></tbody></table></div></div>`;
@@ -734,7 +941,7 @@ function products(v, q) {
       const c = out ? 'var(--bad)' : low(p) ? 'var(--s2)' : 'var(--g)';
       const pr = promoFor(p);
       const ov = !all && p.px[ctx.store] != null;
-      return `<tr data-p="${p.id}"><td><div class="prod"><img src="${p.img}" alt="" width="40" height="40" loading="lazy" decoding="async" style="--pb:${p.bg}" data-hide-broken><div><div class="nm">${p.name}</div><div class="sku">${p.sku}</div></div></div></td><td class="hide-m">${p.cat}</td>
+      return `<tr data-p="${p.id}"><td><div class="prod">${p.img ? `<img src="${p.img}" alt="" width="40" height="40" loading="lazy" decoding="async" style="--pb:${p.bg}" data-hide-broken>` : `<span class="pimg-ph" aria-hidden="true">${esc(p.name[0])}</span>`}<div><div class="nm">${p.name}</div><div class="sku">${p.sku}</div></div></div></td><td class="hide-m">${p.cat}</td>
       <td><span class="edit" data-e="price" tabindex="0"><b class="num" style="color:var(--ink)">${aed(p.price)}</b></span>${ov ? `<button class="reset" data-reset title="Go back to the base price">base ${aed(p.base)}</button>` : ''}<span class="saved">Saved</span></td>
       <td class="hide-m"><div class="pxs">${Q.stores.map(s => `<span class="${p.px[s.id] != null ? 'ov' : ''} ${inScope(s.id) && !all ? 'cur' : ''}" title="${s.name}">${s.name.split(' ').pop().slice(0, 4)} ${nf2.format(Q.priceAt(p, s.id))}</span>`).join('')}</div></td>
       <td><div class="stock">${all ? `<b class="num" style="color:${out ? 'var(--bad)' : 'var(--ink)'}">${nf.format(p.stock)}</b>` : `<span class="edit" data-e="stock" tabindex="0"><b class="num" style="color:${p.stock <= p.rop ? (p.stock ? 'var(--warn)' : 'var(--bad)') : 'var(--ink)'}">${p.stock ? p.stock : 'Out'}</b></span>`}<span class="track hide-m"><b style="--w:${w}%;--c:${c}"></b></span>${all && out ? `<span class="sub-t c-bad">out at ${out}</span>` : ''}<span class="saved">Saved</span></div></td>
@@ -746,6 +953,9 @@ function products(v, q) {
   $('#cTabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (!b) return; cat = b.dataset.c; $$('#cTabs .tab').forEach(x => x.setAttribute('aria-selected', x === b)); draw(); });
   $$('[data-f]', v).forEach(b => b.addEventListener('click', () => { f = f === b.dataset.f ? '' : b.dataset.f; $$('[data-f]', v).forEach(x => x.setAttribute('aria-pressed', x.dataset.f === f)); draw(); }));
   let tq; $('#prq').addEventListener('input', e => { clearTimeout(tq); tq = setTimeout(() => { text = e.target.value.trim().toLowerCase(); draw(); }, 100); });
+  $('#impProd').addEventListener('click', () => importSheet(() => { location.hash = '#products?n=' + Date.now(); }));
+  $('#addProd').addEventListener('click', () => productSheet(p => { location.hash = '#products?new=' + p.id; }));
+  if (q && q.new != null) { const r = $(`tr[data-p="${q.new}"]`); if (r) { r.classList.add('fresh'); r.scrollIntoView({ block: 'center' }); } }
   $('#ptb').addEventListener('click', e => {
     const t = e.target.closest('.tog'); if (t) { const p = Q.products[t.closest('tr').dataset.p]; p.on = !p.on; t.setAttribute('aria-checked', p.on); return; }
     const rs = e.target.closest('[data-reset]'); if (rs) { delete Q.products[rs.closest('tr').dataset.p].px[ctx.store]; draw(); return; }
@@ -767,7 +977,7 @@ function placeholder(v) {
 }
 const VIEWS = { overview, orders, payments, products };
 // shared with ops.js and crm.js, which add the remaining screens
-window.QA = { Q, $, $$, esc, nf, nf2, aed, short, MIN, DAY, I, chip, tag, payTag, delta, countUp, spark, lineChart, barChart, segPill, vtable, ago, mins, now,
+window.QA = { Q, $, $$, esc, catNames, fieldErr, downloadCSV, nf, nf2, aed, short, MIN, DAY, I, chip, tag, payTag, delta, countUp, spark, lineChart, barChart, segPill, vtable, ago, mins, now,
   S, ctx, inStore, inScope, scopedStores, scopeName, storeName, isActive, isLate, isRisk, eta, elapsed, delMin, activeOrders, scopedActive, riderState, RSTATE, autoAssign,
   shelfOf, velocity, soldMap, load, storeActive, storeCard, bindStores, fmtMS, fmtMin, pct, gmv, today, stockOuts, promoFor, rowLatest, clockCell,
   openOrder, openSheet, closeSheet, byId, rerenderLight, rollTo, VIEWS, onCleanup: f => cleanups.push(f), onChange: null, openCustomer: null };
@@ -853,6 +1063,7 @@ if (fine) {
 
 /* ---------- live: orders move through the 15-minute plan, new ones land ---------- */
 function updateCounts() {
+  try { syncBell(); } catch (e) { }
   const n = scopedActive().length, c = $('#navCount');
   rollTo(c, n); c.style.display = n ? '' : 'none';
 }

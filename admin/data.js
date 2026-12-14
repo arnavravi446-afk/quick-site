@@ -57,10 +57,25 @@
   products[1].st.s2 = 9; products[24].st.s4 = 7; products[19].st.s3 = 6; products[33].st.s1 = 11;
   // store price overrides
   products[9].px.s4 = 47; products[24].px.s3 = 39.5; products[38].px.s2 = 8.75; products[41].px.s1 = 27.5;
-  products.forEach(p => {
+  const liveProd = p => {
     Object.defineProperty(p, 'stock', { enumerable: true, get() { return ctx.store === 'all' ? stores.reduce((a, x) => a + p.st[x.id], 0) : p.st[ctx.store]; }, set(v) { if (ctx.store !== 'all') p.st[ctx.store] = v; } });
     Object.defineProperty(p, 'price', { enumerable: true, get() { const o = ctx.store !== 'all' ? p.px[ctx.store] : null; return o != null ? o : p.base; }, set(v) { if (ctx.store === 'all') p.base = v; else p.px[ctx.store] = v; } });
-  });
+    return p;
+  };
+  products.forEach(liveProd);
+
+  /* products and categories added in the admin: kept in this browser so they survive a reload */
+  const AKEY = 'quick.admin.added.v1';
+  const added = (() => { try { const a = JSON.parse(localStorage.getItem(AKEY)); return a && Array.isArray(a.products) ? a : { products: [], cats: [] } } catch (e) { return { products: [], cats: [] } } })();
+  const saveAdded = () => { try { localStorage.setItem(AKEY, JSON.stringify(added)); return true } catch (e) { return false } };
+  const mkProd = d => {
+    const per = perishable.has(d.cat), st = {};
+    stores.forEach(x => { st[x.id] = d.only && d.only !== x.id ? 0 : Math.max(0, Math.round(+d.stock || 0)); });
+    const exp = {}; if (per) stores.forEach(x => { exp[x.id] = [] });
+    return liveProd({ id: products.length, name: d.name, cat: d.cat, base: +d.base, img: d.img || '', bg: d.bg || '#E9F4EC', sku: d.sku || 'QK' + String(10300 + products.length * 7), st, px: {}, rop: per ? 18 : 12, par: per ? 60 : 90, on: d.on !== false, per, exp, supplier: suppliers[d.cat] || 'Not set', onOrder: {}, added: true });
+  };
+  const addProduct = d => { const p = mkProd(d); products.push(p); added.products.push({ name: p.name, cat: p.cat, base: p.base, img: p.img, sku: p.sku, stock: d.stock, only: d.only || null, on: p.on }); return { p, saved: saveAdded() }; };
+  const addCategory = n => { if (!added.cats.includes(n)) added.cats.push(n); return saveAdded(); };
   const priceAt = (p, sid) => p.px[sid] != null ? p.px[sid] : p.base;
 
   /* ---------- people ---------- */
@@ -250,8 +265,9 @@
     { name: 'Restock alert for saved items', seg: 'Item back in stock', offer: 'Push, no coupon', on: false, last: 0 }
   ];
 
+  added.products.forEach(d => products.push(mkProd(d)));   /* after the sample orders, so they stay the same */
   window.QD = { products, orders, riders, applicants, staff, staffApplicants, customers, custById, tickets, promos, campaigns, coupons, automations,
-    stores, storeById, areas, pos, areaKm, priceAt, ctx, methods, now, today0, rnd, pick, statusAt, zoneCust,
+    stores, storeById, areas, pos, areaKm, priceAt, ctx, addProduct, addCategory, addedCats: added.cats, methods, now, today0, rnd, pick, statusAt, zoneCust,
     mkOrder: (t, st, o2) => { const o = mkOrder(t, st, Object.assign({ live: true }, o2 || {})); custById[o.cid].orders.unshift(o); return o; },
     TARGET: 15, stageStd: { new: 1, accepted: 3, packing: 1, out: 10 }, overload: 85,
     methodName: { card: 'Card', apple: 'Apple Pay', cod: 'Cash on delivery', wallet: 'Quick wallet' },

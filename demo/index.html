@@ -66,6 +66,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .go{width:100%;height:54px;border-radius:16px;background:var(--g);color:#fff;font-weight:700;font-size:16px;box-shadow:0 12px 24px -12px rgba(12,106,44,.8);transition:background .2s}
 .go:hover{background:var(--g-d)}
 .start-card small{display:block;margin-top:12px;font-size:12px;color:var(--mute);text-align:center}
+.start-card .start-note{margin:-8px 0 18px;font-size:13px;color:var(--mute);line-height:1.5}
 @media (max-width:1250px){.steps li span{display:none}.steps li{padding:6px}}
 </style>
 </head>
@@ -111,7 +112,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
       <li>On the customer phone, add a few items, open the cart and tap Place order.</li>
       <li>In the admin, the order lands bottom right. Tap Accept, or switch on Auto-accept to show how the store handles thousands of orders (orders over AED 200 still wait for a manager).</li>
       <li>The rider phone rings. Accept, pick up, and type the delivery code shown on the customer phone.</li>
+      <li>After delivery, the customer can tip and rate the rider. Both show on the rider phone and in the admin order card.</li>
     </ol>
+    <p class="start-note">To tour the admin, open it in its own window and press How it works at the top. It shows how an order moves and what every page is for.</p>
     <button class="go" id="go" type="button">Start the demo</button>
     <small>Turn the sound on. The admin and rider play a chime for new orders.</small>
   </div>
