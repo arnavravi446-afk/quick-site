@@ -66,3 +66,6 @@ html.stage a[href="#reports"]{display:none}
 .qlv-tip{font-size:11.5px;font-weight:700;color:#8A6A00;background:#FFF1BF;padding:2px 8px;border-radius:7px}
 .qlv-rt{font-size:11.5px;font-weight:600;color:var(--ink-2);background:rgba(255,255,255,.7);padding:2px 8px;border-radius:7px}
 .qlv-rt{color:#F5B800;letter-spacing:.5px}.qlv-rt i{font-style:normal;color:#CFD6D0}
+/* stay out of the way of side panels, and never sit on the last row of a page */
+body:has(.sheet.on) .qlv{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s,visibility 0s .15s}
+body:has(.qlv) #view{padding-bottom:86px}
