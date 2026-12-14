@@ -48,6 +48,23 @@ a{color:inherit;text-decoration:none}
 .page.--left::after{background:linear-gradient(to left,rgba(60,40,20,.20),rgba(60,40,20,.06) 3.5%,transparent 9%),linear-gradient(to right,rgba(0,0,0,.05),transparent 1.4%)}
 .page.--right::after{background:linear-gradient(to right,rgba(60,40,20,.20),rgba(60,40,20,.06) 3.5%,transparent 9%),linear-gradient(to left,rgba(0,0,0,.05),transparent 1.4%)}
 
+/* uploaded printed pages: the photo fills the page, products are tap zones */
+.ipg{background:#fff}
+.ipg .pg>img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;user-select:none;-webkit-user-drag:none}
+.icover .pg::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3.4cqw;background:linear-gradient(to right,rgba(0,0,0,.22),rgba(0,0,0,.04) 60%,transparent);pointer-events:none}
+.zn{position:absolute;z-index:3;border-radius:1.6cqw;cursor:pointer;outline:none;transition:box-shadow .25s var(--out),background .25s}
+.zn b{position:absolute;right:-.6cqw;bottom:-.8cqw;display:flex;align-items:center;gap:1cqw;background:var(--ink);color:#fff;font-family:var(--display);font-size:2.6cqw;font-weight:800;padding:.8cqw .9cqw .8cqw 1.6cqw;border-radius:99px;white-space:nowrap;opacity:0;transform:translateY(3px) scale(.92);transition:opacity .22s,transform .3s var(--out);pointer-events:none}
+.zn b i{font-style:normal;width:3.2cqw;height:3.2cqw;border-radius:50%;background:var(--lemon);color:var(--ink);display:grid;place-items:center;font-size:2.8cqw;line-height:1}
+.zn:focus-visible,.zn.tap{box-shadow:0 0 0 .5cqw var(--lemon),0 1.2cqw 3cqw -1cqw rgba(0,0,0,.35);background:rgba(255,212,59,.10)}
+.zn:focus-visible b,.zn.tap b{opacity:1;transform:none}
+@media (hover:hover){.zn:hover{box-shadow:0 0 0 .5cqw var(--lemon),0 1.2cqw 3cqw -1cqw rgba(0,0,0,.35);background:rgba(255,212,59,.10)}.zn:hover b{opacity:1;transform:none}}
+/* as a page opens, its tappable products glint once, one after another */
+.page.live .zn{animation:znHint 1.5s var(--out) calc(.25s + var(--j)*45ms) 1}
+@keyframes znHint{0%,100%{box-shadow:0 0 0 0 rgba(255,212,59,0)}35%{box-shadow:0 0 0 .45cqw rgba(255,212,59,.95)}}
+.pchip{padding:3px 11px 3px 3px!important}
+.pchip img{width:22px;height:28px;object-fit:cover;border-radius:5px;flex:none}
+@media (prefers-reduced-motion:reduce){.page.live .zn{animation:none}}
+
 /* running head + folio, like a printed book */
 .rh{display:flex;justify-content:space-between;align-items:baseline;margin:0 5.5cqw;padding:3.6cqw 0 1.8cqw;border-bottom:1px solid var(--rule);font-size:2.5cqw;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
 .rh b{color:var(--red);letter-spacing:.14em}
@@ -177,16 +194,22 @@ a{color:inherit;text-decoration:none}
 </div>
 
 <script src="/flyer/flyer-data.js"></script>
+<script src="/flyer/live.js"></script>
 <script src="/flyer/page-flip.browser.js"></script>
 <script>
-(function(){
-const F=window.FLYER,$=id=>document.getElementById(id);
+(async function(){
+let F=window.FLYER;const $=id=>document.getElementById(id);
+/* a flyer uploaded in the admin: its printed pages, with tap zones. If any page image can't load, show the built-in flyer instead */
+let IMG=null;
+if(F.pages&&window.QuickFlyer){try{IMG=await Promise.all(F.pages.map(p=>QuickFlyer.url(p)))}catch(e){IMG=null}}
+if(F.pages&&!IMG)F=window.FLYER_BASE;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const end=new Date(F.validTo).getTime();
 const range=`${F.month} ${F.days[0]}–${F.days[F.days.length-1]}`;
 /* size pages to the space we have: one tall page on phones, a spread on wide screens */
 const st=document.querySelector('.stage'),W=st.clientWidth-24,H=st.clientHeight-18,land=W>=720;
-const ph=Math.round(Math.min(H,(land?W/2:W)/(land?.66:.5))),pw=Math.round(Math.min(land?W/2:W,ph*.75));
+const AR=IMG?Math.min(.9,Math.max(.5,F.pages[0].w/F.pages[0].h)):0;   /* printed pages keep their own shape */
+const ph=AR?Math.round(Math.min(H,(land?W/2:W)/AR)):Math.round(Math.min(H,(land?W/2:W)/(land?.66:.5))),pw=AR?Math.round(ph*AR):Math.round(Math.min(land?W/2:W,ph*.75));
 const ROWS=ph/pw>=1.6?4:3;   // tall phone pages hold 4 card rows, squarer spread pages 3, so photos stay big
 const waIco='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.3 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.1.1.6-.1 1.2z"/></svg>';
 const telIco='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>';
@@ -227,7 +250,6 @@ secRows.forEach(({s,rows,count})=>{
   }
 });
 const pad=pages.length%2;              /* cover + inside pages + back must be even */
-const total=pages.length+2+pad;
 const first=pad?3:2;                   /* page number of the first product page */
 const secStart={};pages.forEach((p,k)=>{p.no=first+k;p.secs.forEach(s=>{if(!(s.id in secStart))secStart[s.id]=p.no})});
 
@@ -242,8 +264,8 @@ function inner(p){
     <div class="folio"><span>Valid ${range} · while stocks last</span><b>${p.no}</b><span>Tap a product to order</span></div></div></div>`}
 
 const pick=id=>F.items.find(i=>i.id===id);
-const hero=[pick('oiltree'),pick('kingfish-small'),pick('shazia-basmati')];
-const cover=`<div class="page cover" data-density="hard"><div class="pg">
+const hero=IMG?[]:[pick('oiltree'),pick('kingfish-small'),pick('shazia-basmati')];
+const cover=IMG?'':`<div class="page cover" data-density="hard"><div class="pg">
   <div class="cv-top"><span class="cv-logo"><img src="/img/logo.jpg" alt="">Quick</span><span class="cv-week">Weekly flyer</span></div>
   <h2 class="cv-title">Budget<span>Saver</span></h2>
   <div class="cv-dates">${F.days.map(d=>`<i>${d}</i>`).join('')}<em>${F.month}</em></div>
@@ -262,8 +284,26 @@ const back=`<div class="page back" data-density="hard"><div class="pg">
   <a class="go" data-href="/" role="link" tabindex="0">Order in the Quick app →</a></div></div>`;
 
 const book=$('book');
-book.innerHTML=cover+toc+pages.map(inner).join('')+back;
-const pageSecs=[null,...(pad?[null]:[]),...pages.map(p=>p.secs),null];   // 0-based index -> sections on it
+let total,pageSecs,chipsHTML;
+if(IMG){
+  /* cover = first uploaded page; a contents page keeps the page count even; branches page at the back */
+  const n=IMG.length,ipad=(n+1)%2,no=k=>k===0?1:k+1+ipad,lab=k=>k===0?'Cover':(F.pages[k].label||'Page '+no(k));
+  total=n+1+ipad;
+  const zones=k=>F.items.filter(it=>it.page===k).map((it,j)=>`<a class="zn" data-go="${esc(it.id)}" role="link" tabindex="0" style="left:${+it.x*100}%;top:${+it.y*100}%;width:${+it.w*100}%;height:${+it.h*100}%;--j:${j%24}" aria-label="${esc(it.n)}, ${it.p==null?'price in store':'AED '+(+it.p).toFixed(2)}"><b>${it.p==null?'Ask in store':'AED '+(+it.p).toFixed(2)}<i>+</i></b></a>`).join('');
+  const ipg=k=>`<div class="page ipg${k===0?' icover':''}"${k===0?' data-density="hard"':''}><div class="pg"><img src="${esc(IMG[k])}" alt="${esc(lab(k))}" decoding="async" draggable="false"${k>2?' loading="lazy"':''}>${zones(k)}</div></div>`;
+  const itoc=ipad?`<div class="page toc"><div class="pg">
+  <div class="rh"><span><b>Quick</b> · Weekly flyer</span><span>Contents</span></div>
+  <div class="list"><h2>Inside this week</h2><ul>${F.pages.map((p,k)=>k?`<li data-page="${no(k)}" role="button" tabindex="0" style="--sb:#FFD43B"><i></i><b>${esc(lab(k))}</b><span></span><em>${no(k)}</em></li>`:'').join('')}</ul></div>
+  <div class="folio"><span>Prices in AED</span><b>2</b><span>Tap a product to order</span></div></div></div>`:'';
+  book.innerHTML=ipg(0)+itoc+IMG.slice(1).map((u,k)=>ipg(k+1)).join('')+back;
+  pageSecs=[[{id:'p0',t:'Cover'}],...(ipad?[null]:[]),...F.pages.slice(1).map((p,k)=>[{id:'p'+(k+1),t:lab(k+1)}]),null];
+  chipsHTML=F.pages.map((p,k)=>`<button class="pchip" data-sec="p${k}" data-p="${no(k)}"><img src="${esc(IMG[k])}" alt="">${esc(lab(k))}</button>`).join('');
+}else{
+  book.innerHTML=cover+toc+pages.map(inner).join('')+back;
+  total=pages.length+2+pad;
+  pageSecs=[null,...(pad?[null]:[]),...pages.map(p=>p.secs),null];   // 0-based index -> sections on it
+  chipsHTML=secRows.map(({s})=>`<button data-sec="${s.id}" data-p="${secStart[s.id]}" style="--sb:${s.bg}"><i></i>${esc(s.t)}</button>`).join('');
+}
 
 const fromHash=()=>{const m=location.hash.match(/page=(\d+)/);return m?Math.min(Math.max(+m[1],1),total)-1:0};
 const pf=new St.PageFlip(book,{width:pw,height:ph,size:'stretch',minWidth:240,maxWidth:pw,minHeight:Math.round(ph*.6),maxHeight:ph,
@@ -283,7 +323,7 @@ function sync(i){
   /* load this spread and the next two ahead, so a turn never shows empty boxes */
   els.slice(Math.max(0,i-1),i+5).forEach(p=>p.querySelectorAll('img[loading="lazy"]').forEach(im=>im.loading='eager'));
   const secs=[...new Set(shown.flatMap(k=>pageSecs[k]||[]))];
-  $('wsec').textContent=i===0?'Cover':shown.includes(total-1)?'Branches & delivery':secs.length?secs.map(s=>s.t).slice(0,2).join(' · '):'Contents';
+  $('wsec').textContent=i===0?'Cover':shown.includes(total-1)&&shown.length===1?'Branches & delivery':shown.includes(total-1)?'Branches & delivery':secs.length?secs.map(s=>s.t).slice(0,2).join(' · '):'Contents';
   $('wpg').textContent=`Page ${shown.map(k=>k+1).join('–')} of ${total}`;
   $('prev').disabled=i===0;$('next').disabled=shown[shown.length-1]>=total-1;
   const ids=secs.map(s=>s.id);
@@ -312,13 +352,13 @@ const go=d=>{want=Math.max(-3,Math.min(3,want+d));turn()};
 pf.on('changeState',e=>{if(e.data==='read')setTimeout(turn,30)});
 $('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
 addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
-$('chips').innerHTML=secRows.map(({s})=>`<button data-sec="${s.id}" data-p="${secStart[s.id]}" style="--sb:${s.bg}"><i></i>${esc(s.t)}</button>`).join('');
+$('chips').innerHTML=chipsHTML;
 $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pf.flip(+b.dataset.p-1)});
 
 /* taps: the library swallows clicks on touch, so a short, still press counts as a tap */
 function act(el){
   if(!el)return;
-  if(el.dataset.go){openApp('/?p='+encodeURIComponent(el.dataset.go)+'&from=flyer');return}
+  if(el.dataset.go){el.classList.add('tap');setTimeout(()=>el.classList.remove('tap'),600);openApp('/?p='+encodeURIComponent(el.dataset.go)+'&from=flyer');return}
   if(el.dataset.page){pf.flip(+el.dataset.page-1);return}
   const h=el.dataset.href;if(!h)return;
   if(h.startsWith('https://'))window.open(h,'_blank','noopener');else if(h.startsWith('/'))openApp(h);else location.href=h;
@@ -339,7 +379,7 @@ addEventListener('mouseup',e=>{if(Date.now()-lastTouch>800)stop(e.clientX,e.clie
 book.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const el=e.target.closest('[data-go],[data-page],[data-href]');if(el){e.preventDefault();act(el)}}});
 
 /* countdown + ended state (Gulf time from the data file) */
-$('sub').textContent=`${F.title} · ${range}`;
+$('sub').textContent=`${F.title} · ${range}`;document.title=`Weekly Flyer · ${F.title} | Quick Supermarket Sharjah`;
 function tick(){const l=end-Date.now();
   if(l<=0){document.body.classList.add('is-ended');const c=$('cvc');if(c)c.textContent='This offer has ended.';return}
   const d=Math.floor(l/864e5),h=Math.floor(l/36e5)%24,m=Math.floor(l/6e4)%60;
@@ -347,6 +387,9 @@ function tick(){const l=end-Date.now();
   $('ends').textContent='Ends in '+txt;const c=$('cvc');if(c)c.innerHTML='Offer ends in <b>'+txt+'</b>';
   setTimeout(tick,30000)}
 tick();
+/* the admin published or changed the flyer: show the new one (a moment later, so a burst of edits is one refresh) */
+if(window.QuickFlyer){const sig=()=>{const a=QuickFlyer.active();return a?a.id+':'+a.updatedAt:'base'},s0=sig();let rt;
+  QuickFlyer.on(()=>{clearTimeout(rt);rt=setTimeout(()=>{if(sig()!==s0)location.reload()},1200)})}
 })();
 </script>
 </body>

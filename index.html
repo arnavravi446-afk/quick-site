@@ -627,6 +627,7 @@ body.lock{overflow:hidden}
 
 
 <script src="/flyer/flyer-data.js"></script>
+<script src="/flyer/live.js"></script>
 <script src="/rider/orders.js"></script>
 <script>
 /* product photos: the 250 px 'Medium' cut (about a third of the full file); the product sheet loads the full one */
@@ -718,7 +719,7 @@ $('ess').innerHTML=ess.map(e=>`<div class="ec">${e[0]}<img src="${M(e[1])}" alt=
 /* banners */
 const bans=[["Butter Week","4 – 10 Dec · extra 20% off","Butter","#FFE9A8","#5C4000"],["Weekend Fish Market","Fri – Sun · fresh from the port","Tuna","#CDEBFA","#0B4F78"],["Winter Fruit Fest","Up to 35% off fruit","Mango","#FFD8C2","#7A2806"]];
 const flyerOn=window.FLYER&&Date.now()<new Date(FLYER.validTo).getTime();
-if(flyerOn)bans.unshift(['This week\'s flyer',`${FLYER.title} · ${FLYER.month} ${FLYER.days[0]}–${FLYER.days[FLYER.days.length-1]}`,'/flyer/img/oiltree.webp','#FFD43B','#1A1512','/flyer/']);
+if(flyerOn)bans.unshift(['This week\'s flyer',`${FLYER.title} · ${FLYER.month} ${FLYER.days[0]}–${FLYER.days[FLYER.days.length-1]}`,FLYER.pages&&FLYER.items[0]?FLYER.items[0].img:'/flyer/img/oiltree.webp','#FFD43B','#1A1512','/flyer/']);
 $('banners').innerHTML=bans.map(b=>`<${b[5]?'a href="'+b[5]+'"':'div'} class="bn" style="background:${b[3]};color:${b[4]}"><h3 class="D">${b[0]}</h3><p>${b[1]}</p><span class="go" style="background:${b[4]};color:${b[3]}">${b[5]?'OPEN FLYER':'SHOP NOW'}</span><img src="${b[2].startsWith('/')?b[2]:M(b[2])}" alt=""></${b[5]?'a':'div'}>`).join('');
 $('dots').innerHTML=bans.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('');
 const bEl=$('banners');let bi=0,btouch=0;

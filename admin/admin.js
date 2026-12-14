@@ -14,6 +14,11 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- icons (drawn for this panel, one stroke style) ---------- */
 const P = {
+  flyer: '<path d="M12 6.6C10 5.1 7.1 4.6 3.5 5v13.2c3.6-.4 6.5.1 8.5 1.6 2-1.5 4.9-2 8.5-1.6V5c-3.6-.4-6.5.1-8.5 1.6Z"/><path d="M12 6.6v13.2"/>',
+  upload: '<path d="M12 15.5V4.5m0 0-4 4m4-4 4 4"/><path d="M4.5 15v3a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/>',
+  eye: '<path d="M2.8 12s3.4-6.5 9.2-6.5 9.2 6.5 9.2 6.5-3.4 6.5-9.2 6.5S2.8 12 2.8 12Z"/><circle cx="12" cy="12" r="2.8"/>',
+  back: '<path d="M14.5 5.5 8 12l6.5 6.5"/>',
+  cursor: '<path d="M5 3.5 18.5 10l-6 1.6-2.4 6.4Z"/>',
   overview: '<rect x="3.5" y="3.5" width="7" height="8" rx="2"/><rect x="13.5" y="3.5" width="7" height="5" rx="2"/><rect x="13.5" y="11.5" width="7" height="9" rx="2"/><rect x="3.5" y="14.5" width="7" height="6" rx="2"/>',
   orders: '<path d="M5 8h14l-1.2 10.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
   payments: '<rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h3"/>',
@@ -121,7 +126,7 @@ const mins = t => Math.floor((now() - t) / MIN);
 /* ---------- menu ---------- */
 const NAV = [
   ['Live', [['overview', 'Live operations'], ['orders', 'Orders'], ['payments', 'Payments']]],
-  ['Stores', [['stores', 'Dark stores'], ['inventory', 'Inventory'], ['products', 'Catalog and pricing'], ['categories', 'Categories'], ['offers', 'Promotions']]],
+  ['Stores', [['stores', 'Dark stores'], ['inventory', 'Inventory'], ['products', 'Catalog and pricing'], ['categories', 'Categories'], ['offers', 'Promotions'], ['flyer', 'Weekly flyer']]],
   ['Customers', [['customers', 'Customers'], ['support', 'Support'], ['campaigns', 'Campaigns']]],
   ['Team', [['riders', 'Riders'], ['staff', 'Store staff']]],
   ['Account', [['reports', 'Reports'], ['settings', 'Dispatch and settings']]]
