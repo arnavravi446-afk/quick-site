@@ -24,6 +24,12 @@ function stats(c) {
   c._s = { n, n15, ltv, last, every, seg, basket: n ? ltv / n : 0 };
   return c._s;
 }
+/* when they last ordered: works next to the loyalty groups above, so "VIP who ordered this week" is one click */
+const LAST = [['any', 'Any time', ''], ['today', 'Today', 'Ordered today'], ['week', 'This week', 'Ordered in the last 7 days'], ['month', 'This month', 'Ordered in the last 30 days'], ['quiet30', 'Not in 30 days', 'No order for 30 days or more'], ['quiet90', 'Not in 90 days', 'No order for 90 days or more'], ['never', 'Never ordered', 'Signed up but never ordered']];
+const LASTN = Object.fromEntries(LAST.map(x => [x[0], x[1]]));
+const inLast = (s, w) => { if (w === 'any' || !w) return true; if (w === 'never') return !s.last; if (!s.last) return false; const d = (now() - s.last) / DAY;
+  return w === 'today' ? s.last >= Q.today0 : w === 'week' ? d <= 7 : w === 'month' ? d <= 30 : w === 'quiet30' ? d >= 30 : w === 'quiet90' ? d >= 90 : true; };
+const audName = (seg, w) => (seg === 'all' ? 'All customers' : SEG[seg][0]) + (w && w !== 'any' ? ' · ' + (LAST.find(x => x[0] === w) || [, , ''])[2].toLowerCase() : '');
 const zoneOf = c => Q.pos[c.area].store;
 const C = () => ctx.store === 'all' ? Q.customers : Q.customers.filter(c => zoneOf(c) === ctx.store);
 const segTag = s => tag(SEG[s][1], SEG[s][0]);
@@ -31,17 +37,19 @@ const everyTxt = d => d == null ? 'Not yet' : d < 1.5 ? 'Every day' : 'Every ' +
 
 /* ---------- CUSTOMERS ---------- */
 function customers(v, q) {
-  let seg = q.seg || 'all', text = '';
+  let seg = SEG[q.seg] ? q.seg : 'all', last = LASTN[q.last] ? q.last : 'any', text = '';
   const list = C(), ss = list.map(c => [c, stats(c)]);
-  const cnt = k => k === 'all' ? list.length : ss.filter(x => x[1].seg === k).length;
+  const cnt = k => ss.filter(x => (k === 'all' || x[1].seg === k) && inLast(x[1], last)).length;
+  const cntL = w => ss.filter(x => (seg === 'all' || x[1].seg === seg) && inLast(x[1], w)).length;
   const active = ss.filter(x => x[1].n15 > 0).length;
   const repeat = pct(ss.filter(x => x[1].n >= 2).length, ss.filter(x => x[1].n >= 1).length);
   const avgL = ss.reduce((a, x) => a + x[1].ltv, 0) / Math.max(1, ss.filter(x => x[1].n).length);
-  v.innerHTML = head('Customers', `${scopeName()} · profiles, order history and how often people come back`, `<button class="btn btn-ghost" id="custExp">${I('download')}Export</button><a class="btn btn-pri" href="#campaigns"><span class="shine"></span>${I('campaigns')}New campaign</a>`)
+  v.innerHTML = head('Customers', `${scopeName()} · profiles, order history and how often people come back`, `<button class="btn btn-ghost" id="custExp">${I('download')}Export</button><button class="btn btn-pri" id="custSend" type="button"><span class="shine"></span>${I('send', 2)}<span id="custSendT">Send a campaign</span></button>`)
   + kpis([['Customers', nf.format(list.length), `${nf.format(ss.filter(x => x[1].seg === 'new').length)} joined in the last 30 days`, ''], ['Ordered in 15 days', nf.format(active), pct(active, list.length).toFixed(0) + '% of all customers', ''], ['Come back for more', repeat.toFixed(1) + '%', 'have ordered at least twice', ''], ['Lifetime value', aed(avgL, 0), 'average per customer who ordered', '']])
   + `<section class="grid g-chart mt"><div class="card rise" style="--i:5"><div class="card-h"><h2>How often customers reorder</h2><span class="sub">customers with 2 or more orders in 15 days</span></div><div class="chart" id="cFreq"></div></div>
     <div class="card rise" style="--i:6"><div class="card-h"><h2>Value by segment</h2><span class="sub">average lifetime spend</span></div><div class="hbars" id="cSeg"></div></div></section>
-  <div class="mt"></div>` + tabs('sgTabs', [['all', 'All', cnt('all')], ['vip', 'VIP', cnt('vip')], ['regular', 'Regular', cnt('regular')], ['occasional', 'Occasional', cnt('occasional')], ['new', 'New', cnt('new')], ['risk', 'At risk', cnt('risk')], ['lapsed', 'Lapsed', cnt('lapsed')]], seg)
+  <div class="mt"></div><p class="flt-l rise" style="--i:5">Loyalty</p>` + tabs('sgTabs', [['all', 'All', cnt('all')], ['vip', 'VIP', cnt('vip')], ['regular', 'Regular', cnt('regular')], ['occasional', 'Occasional', cnt('occasional')], ['new', 'New', cnt('new')], ['risk', 'At risk', cnt('risk')], ['lapsed', 'Lapsed', cnt('lapsed')]], seg)
+  + `<p class="flt-l rise" style="--i:5">Recent orders</p>` + tabs('lsTabs', LAST.map(([k, l]) => [k, l, cntL(k)]), last)
   + `<div class="toolbar rise" style="--i:6"><label class="field">${I('search')}<input id="cq" placeholder="Name, phone or area"></label><span class="sp"></span><span class="sub-t">Click a customer to open the profile</span></div><div id="chost" class="rise" style="--i:7"></div>`;
   // reorder frequency
   const b = [['Every 1 to 2 days', 0, 2.5], ['3 to 4 days', 2.5, 4.5], ['5 to 7 days', 4.5, 7.5], ['8 to 10 days', 7.5, 10.5], ['11 days or more', 10.5, 99]];
@@ -50,15 +58,24 @@ function customers(v, q) {
   const sv = ['vip', 'regular', 'occasional', 'new', 'risk', 'lapsed'].map(k => { const l = ss.filter(x => x[1].seg === k); return [k, l.length ? l.reduce((a, x) => a + x[1].ltv, 0) / l.length : 0, l.length]; });
   const mx = Math.max(...sv.map(x => x[1]), 1);
   $('#cSeg').innerHTML = sv.map(([k, a, n], i) => `<div class="hb"><span class="n">${SEG[k][0]} <span class="muted">${nf.format(n)}</span></span><span class="track"><b style="--w:${a / mx * 100}%;animation-delay:${i * 70}ms"></b></span><span class="v num">${short(a)}</span></div>`).join('');
-  const rows = () => ss.filter(([c, s]) => (seg === 'all' || s.seg === seg) && (!text || (c.name + ' ' + c.phone + ' ' + c.area).toLowerCase().includes(text))).map(([c, s]) => ({ id: c.id, c, name: c.name, area: c.area, seg: s.seg, n: s.n, ltv: s.ltv, basket: s.basket, every: s.every == null ? 999 : s.every, last: s.last || 0, pref: c.pref }));
+  const rows = () => ss.filter(([c, s]) => (seg === 'all' || s.seg === seg) && inLast(s, last) && (!text || (c.name + ' ' + c.phone + ' ' + c.area).toLowerCase().includes(text))).map(([c, s]) => ({ id: c.id, c, name: c.name, area: c.area, seg: s.seg, n: s.n, ltv: s.ltv, basket: s.basket, every: s.every == null ? 999 : s.every, last: s.last || 0, pref: c.pref }));
   const api = vtable($('#chost'), {
     cols: [{ label: 'Customer', sort: 'name' }, { label: 'Area', sort: 'area', cls: 'hide-m' }, { label: 'Segment', sort: 'seg' }, { label: 'Orders', sort: 'n', cls: 'right' }, { label: 'Lifetime value', sort: 'ltv', cls: 'right' }, { label: 'Avg basket', sort: 'basket', cls: 'right hide-m' }, { label: 'Reorders', sort: 'every', cls: 'hide-m' }, { label: 'Last order', sort: 'last' }, { label: 'Pays with', sort: 'pref', cls: 'hide-m' }],
     rows: rows(),
     row: r => `<tr class="r" data-id="${r.id}"><td><div class="who"><span class="ini">${r.c.ini}</span><span><b style="color:var(--ink)">${esc(r.name)}</b></span></div></td><td class="hide-m">${r.area}</td><td>${segTag(r.seg)}</td><td class="right num">${r.n}</td><td class="right num strong">${aed(r.ltv, 0)}</td><td class="right num hide-m">${r.n ? aed(r.basket) : 'None'}</td><td class="hide-m">${everyTxt(r.every === 999 ? null : r.every)}</td><td>${r.last ? daysAgo(r.last) : 'Never'}</td><td class="hide-m">${payTag(r.pref)}</td></tr>`,
     onRow: id => openCustomer(id)
   });
-  onTabs('sgTabs', k => { seg = k; api.set(rows()); });
-  $('#custExp').addEventListener('click', () => A.downloadCSV(`quick-customers-${seg}-${new Date().toISOString().slice(0, 10)}.csv`, [['Customer', 'Phone', 'Area', 'Segment', 'Orders', 'Lifetime value AED', 'Last order']].concat(rows().map(r => [r.c.name, r.c.phone, r.c.area, (SEG[r.seg] || [r.seg])[0], r.c._s.n, r.c._s.ltv.toFixed(2), r.c._s.last ? new Date(r.c._s.last).toLocaleDateString('en-GB') : '']))));
+  const counts = () => {   /* each row of tabs counts inside the other's choice */
+    $$('#sgTabs .tab').forEach(b => { const c = $('.c', b); if (c) c.textContent = short(cnt(b.dataset.k)); });
+    $$('#lsTabs .tab').forEach(b => { const c = $('.c', b); if (c) c.textContent = short(cntL(b.dataset.k)); });
+    const n = rows().length; $('#custSendT').textContent = `Send a campaign to ${nf.format(n)}`; $('#custSend').disabled = !n;
+    history.replaceState(null, '', `#customers${seg !== 'all' || last !== 'any' ? `?seg=${seg}&last=${last}` : ''}`);
+  };
+  onTabs('sgTabs', k => { seg = k; api.set(rows()); counts(); });
+  onTabs('lsTabs', k => { last = k; api.set(rows()); counts(); });
+  $('#custSend').addEventListener('click', () => { location.hash = `#campaigns?seg=${seg}&last=${last}`; });
+  counts();
+  $('#custExp').addEventListener('click', () => A.downloadCSV(`quick-customers-${seg}-${last}-${new Date().toISOString().slice(0, 10)}.csv`, [['Customer', 'Phone', 'Area', 'Segment', 'Orders', 'Lifetime value AED', 'Last order']].concat(rows().map(r => [r.c.name, r.c.phone, r.c.area, (SEG[r.seg] || [r.seg])[0], r.c._s.n, r.c._s.ltv.toFixed(2), r.c._s.last ? new Date(r.c._s.last).toLocaleDateString('en-GB') : '']))));
   let tq; $('#cq').addEventListener('input', e => { clearTimeout(tq); tq = setTimeout(() => { text = e.target.value.trim().toLowerCase(); api.set(rows()); }, 120); });
 }
 
@@ -161,13 +178,13 @@ function openTicket(id, keep) {
 
 /* ---------- CAMPAIGNS ---------- */
 function campaigns(v, q) {
-  let tab = q.tab || 'campaigns', composing = !!q.seg, preset = q.seg || 'risk', sentNote = '';
+  let tab = q.tab || 'campaigns', composing = !!q.seg, preset = SEG[q.seg] || q.seg === 'all' ? q.seg : 'risk', presetL = LASTN[q.last] ? q.last : 'any', sentNote = '';
   const ss = () => C().map(c => stats(c));
-  const segSize = k => k === 'all' ? C().length : ss().filter(s => s.seg === k).length;
+  const segSize = (k, w) => ss().filter(s => (k === 'all' || s.seg === k) && inLast(s, w)).length;
   const segOpts = [['all', 'All customers'], ['vip', 'VIP'], ['regular', 'Regular'], ['occasional', 'Occasional'], ['new', 'New'], ['risk', 'At risk'], ['lapsed', 'Lapsed']];
   const draw = () => {
     const live = Q.campaigns.filter(x => x.status === 'Live' || x.status === 'Ended');
-    v.innerHTML = head('Campaigns', `${scopeName()} · push notifications, coupons and win-back offers, aimed at a segment`, `<button class="btn btn-pri" id="newC"><span class="shine"></span>${I('plus', 2)}New campaign</button>`)
+    v.innerHTML = head('Campaigns', `${scopeName()} · push notifications, coupons and win-back offers, aimed at a group of customers`, `<button class="btn btn-pri" id="newC"><span class="shine"></span>${I('plus', 2)}New campaign</button>`)
     + kpis([['Pushes sent', nf.format(Q.campaigns.reduce((a, x) => a + x.sent, 0)), 'last 30 days', ''], ['Opened', (live.reduce((a, x) => a + x.open * x.sent, 0) / Math.max(1, live.reduce((a, x) => a + x.sent, 0))).toFixed(1) + '%', 'of pushes delivered', ''], ['Coupons redeemed', nf.format(Q.coupons.reduce((a, x) => a + x.used, 0)), 'across live codes', ''], ['Revenue from campaigns', aed(Q.campaigns.reduce((a, x) => a + x.rev, 0), 0), 'orders within 48 hours of a push', '']])
     + (sentNote ? `<div class="note-ok mt">${I('check', 2.2)}<span>${sentNote}</span></div>` : '')
     + (composing ? composer() : '')
@@ -183,25 +200,29 @@ function campaigns(v, q) {
     const h = $('#cah');
     if (tab === 'campaigns') h.innerHTML = `<div class="vwrap"><div style="overflow:auto"><table class="tbl"><thead><tr><th>Campaign</th><th>Audience</th><th>Status</th><th class="right">Sent</th><th class="right hide-m">Opened</th><th class="right hide-m">Redeemed</th><th class="right">Revenue</th></tr></thead><tbody>${Q.campaigns.map(x => `<tr><td><div><b style="color:var(--ink)">${esc(x.name)}</b><div class="sku">${x.kind} · ${x.channel}${x.code ? ' · ' + x.code : ''}</div></div></td><td>${x.seg}</td><td>${tag(SC[x.status], x.status === 'Scheduled' && x.when ? 'Scheduled ' + new Date(x.when).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : x.status)}</td><td class="right num">${x.sent ? nf.format(x.sent) : 'None'}</td><td class="right hide-m num">${x.sent ? x.open.toFixed(1) + '%' : ''}</td><td class="right hide-m num">${x.redeem ? x.redeem.toFixed(1) + '%' : ''}</td><td class="right num strong">${x.rev ? aed(x.rev, 0) : ''}</td></tr>`).join('')}</tbody></table></div></div>`;
     else if (tab === 'coupons') { h.innerHTML = `<div class="vwrap"><div style="overflow:auto"><table class="tbl"><thead><tr><th>Code</th><th>Discount</th><th class="right hide-m">Min basket</th><th>Used</th><th class="hide-m">Valid until</th><th class="hide-m">Stores</th><th>On</th></tr></thead><tbody>${Q.coupons.map((x, i) => `<tr data-i="${i}"><td><span class="code">${x.code}</span></td><td>${x.disc}</td><td class="right hide-m num">${x.min ? aed(x.min, 0) : 'None'}</td><td><div class="use"><span class="num">${nf.format(x.used)}${x.limit ? ' of ' + nf.format(x.limit) : ''}</span>${x.limit ? `<span class="share"><b style="width:${Math.min(100, x.used / x.limit * 100)}%"></b></span>` : ''}</div></td><td class="hide-m">${new Date(x.until).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</td><td class="hide-m">${x.stores}</td><td><button class="tog" role="switch" aria-checked="${x.on}" aria-label="${x.code} on"></button></td></tr>`).join('')}</tbody></table></div></div>`; h.onclick = e => { const t = e.target.closest('.tog'); if (!t) return; const x = Q.coupons[+t.closest('tr').dataset.i]; x.on = !x.on; t.setAttribute('aria-checked', x.on); }; }
-    else if (tab === 'segments') { const all = ss(); h.innerHTML = `<section class="grid g4">${['vip', 'regular', 'occasional', 'new', 'risk', 'lapsed'].map(k => { const l = all.filter(s => s.seg === k); const ltv = l.length ? l.reduce((a, s) => a + s.ltv, 0) / l.length : 0; return `<div class="card segc"><div class="card-h">${segTag(k)}<span class="sp"></span><span class="sub">${pct(l.length, all.length).toFixed(0)}%</span></div><div class="big num">${nf.format(l.length)}</div><p class="muted">${{ vip: 'Spent AED 2,500 or more with us', regular: '3 or more orders in 15 days', occasional: '1 or 2 orders in 15 days', new: 'Joined in the last 30 days', risk: 'No order for 16 to 45 days', lapsed: 'No order for over 45 days' }[k]}</p><div class="segm"><span>Avg value <b class="num">${aed(ltv, 0)}</b></span></div><button class="btn btn-ghost btn-sm" data-seg="${k}">${I('send', 2)}Message them</button></div>`; }).join('')}</section>`; h.onclick = e => { const b = e.target.closest('[data-seg]'); if (b) { composing = true; preset = b.dataset.seg; draw(); $('#main').scrollTo({ top: 0, behavior: 'smooth' }); } }; }
+    else if (tab === 'segments') { const all = ss(); h.innerHTML = `<section class="grid g4">${['vip', 'regular', 'occasional', 'new', 'risk', 'lapsed'].map(k => { const l = all.filter(s => s.seg === k); const ltv = l.length ? l.reduce((a, s) => a + s.ltv, 0) / l.length : 0; return `<div class="card segc"><div class="card-h">${segTag(k)}<span class="sp"></span><span class="sub">${pct(l.length, all.length).toFixed(0)}%</span></div><div class="big num">${nf.format(l.length)}</div><p class="muted">${{ vip: 'Spent AED 2,500 or more with us', regular: '3 or more orders in 15 days', occasional: '1 or 2 orders in 15 days', new: 'Joined in the last 30 days', risk: 'No order for 16 to 45 days', lapsed: 'No order for over 45 days' }[k]}</p><div class="segm"><span>Avg value <b class="num">${aed(ltv, 0)}</b></span></div><button class="btn btn-ghost btn-sm" data-seg="${k}">${I('send', 2)}Message them</button></div>`; }).join('')}</section>
+      <div class="card-h mt" style="margin-bottom:10px"><h2>Recent orders</h2><span class="sub">target people by when they last ordered</span></div>
+      <section class="grid g3">${LAST.slice(1).map(([k, l, d]) => { const n = all.filter(s => inLast(s, k)).length; return `<div class="card segc"><div class="card-h"><b>${l}</b><span class="sp"></span><span class="sub">${pct(n, all.length).toFixed(0)}%</span></div><div class="big num">${nf.format(n)}</div><p class="muted">${d}</p><button class="btn btn-ghost btn-sm" data-seg="all" data-last="${k}"${n ? '' : ' disabled'}>${I('send', 2)}Message them</button></div>`; }).join('')}</section>`;
+      h.onclick = e => { const b = e.target.closest('[data-seg]'); if (b) { composing = true; preset = b.dataset.seg; presetL = b.dataset.last || 'any'; draw(); $('#main').scrollTo({ top: 0, behavior: 'smooth' }); } }; }
     else { h.innerHTML = `<div class="card">${Q.automations.map((x, i) => `<div class="set-r" data-i="${i}"><div><b>${x.name}</b><span>${x.seg} · ${x.offer}${x.on ? ` · sent ${x.last} times in 7 days` : ''}</span></div><button class="tog" role="switch" aria-checked="${x.on}" aria-label="${esc(x.name)}"></button></div>`).join('')}</div>`; h.onclick = e => { const t = e.target.closest('.tog'); if (!t) return; const x = Q.automations[+t.closest('[data-i]').dataset.i]; x.on = !x.on; t.setAttribute('aria-checked', x.on); }; }
   };
   const composer = () => `<div class="card mt compose rise"><div class="card-h"><h2>New campaign</h2><span class="sp"></span><button class="icon-btn" id="cX" aria-label="Close composer">${I('x')}</button></div>
     <div class="comp"><div class="form one">
-      <label><span>Audience</span><select id="cSeg">${segOpts.map(([k, l]) => `<option value="${k}" ${k === preset ? 'selected' : ''}>${l}, ${nf.format(segSize(k))} customers</option>`).join('')}</select></label>
-      <label><span>Title</span><input id="cTitle" maxlength="50" value="${preset === 'risk' || preset === 'lapsed' ? 'We miss you' : 'Fresh deals just landed'}"></label>
-      <label><span>Message</span><textarea id="cMsg" rows="3" maxlength="140">${preset === 'risk' || preset === 'lapsed' ? 'Your next basket is 20% off with BACK20. Delivered in 15 minutes.' : 'Fresh fish, fruit and dairy at your nearest Quick store. Delivered in 15 minutes.'}</textarea></label>
-      <label><span>Coupon</span><select id="cCode"><option value="">No coupon</option>${Q.coupons.filter(x => x.on).map(x => `<option ${x.code === 'BACK20' && (preset === 'risk' || preset === 'lapsed') ? 'selected' : ''}>${x.code}</option>`).join('')}</select></label>
+      <div class="np-2"><label><span>Loyalty</span><select id="cSeg">${segOpts.map(([k, l]) => `<option value="${k}" ${k === preset ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label><span>Recent orders</span><select id="cLast">${LAST.map(([k, l]) => `<option value="${k}" ${k === presetL ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
+      <label><span>Title</span><input id="cTitle" maxlength="50" value="${preset === 'risk' || preset === 'lapsed' || /quiet/.test(presetL) ? 'We miss you' : 'Fresh deals just landed'}"></label>
+      <label><span>Message</span><textarea id="cMsg" rows="3" maxlength="140">${preset === 'risk' || preset === 'lapsed' || /quiet/.test(presetL) ? 'Your next basket is 20% off with BACK20. Delivered in 15 minutes.' : 'Fresh fish, fruit and dairy at your nearest Quick store. Delivered in 15 minutes.'}</textarea></label>
+      <label><span>Coupon</span><select id="cCode"><option value="">No coupon</option>${Q.coupons.filter(x => x.on).map(x => `<option ${x.code === 'BACK20' && (preset === 'risk' || preset === 'lapsed' || /quiet/.test(presetL)) ? 'selected' : ''}>${x.code}</option>`).join('')}</select></label>
       <fieldset><span>When</span><div class="zchips" id="cWhen"><button class="zc" aria-pressed="true" data-w="now">Send now</button><button class="zc" aria-pressed="false" data-w="later">Tomorrow 10:00</button></div></fieldset>
     </div>
     <div class="phone" aria-hidden="true"><div class="ph-time">${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</div><div class="ph-n"><div class="ph-h"><span class="ph-ic">Q</span>QUICK<span class="sp"></span>now</div><b id="pvT"></b><p id="pvM"></p></div></div></div>
     <div class="confirm-f"><span class="muted" id="cAud"></span><button class="btn btn-pri btn-sm" id="cGo"><span class="shine"></span>${I('send', 2)}Send</button></div></div>`;
   const bindComposer = () => {
-    const sync = () => { $('#pvT').textContent = $('#cTitle').value || 'Title'; $('#pvM').textContent = $('#cMsg').value || 'Message'; const later = $('#cWhen [data-w="later"]').getAttribute('aria-pressed') === 'true'; $('#cAud').textContent = `${nf.format(segSize($('#cSeg').value))} customers get this ${later ? 'tomorrow at 10:00' : 'now'}`; $('#cGo').lastChild.textContent = later ? 'Schedule' : 'Send'; };
-    ['cTitle', 'cMsg', 'cSeg'].forEach(id => $('#' + id).addEventListener('input', sync));
+    const sync = () => { $('#pvT').textContent = $('#cTitle').value || 'Title'; $('#pvM').textContent = $('#cMsg').value || 'Message'; const later = $('#cWhen [data-w="later"]').getAttribute('aria-pressed') === 'true'; const n = segSize($('#cSeg').value, $('#cLast').value); $('#cAud').textContent = n ? `${nf.format(n)} customers get this ${later ? 'tomorrow at 10:00' : 'now'}` : 'No customers match. Pick a wider group.'; $('#cGo').disabled = !n; $('#cGo').lastChild.textContent = later ? 'Schedule' : 'Send'; };
+    ['cTitle', 'cMsg', 'cSeg', 'cLast'].forEach(id => { $('#' + id).addEventListener('input', sync); $('#' + id).addEventListener('change', sync); });
     $('#cWhen').addEventListener('click', e => { const b = e.target.closest('.zc'); if (!b) return; $$('#cWhen .zc').forEach(x => x.setAttribute('aria-pressed', x === b)); sync(); });
     $('#cX').addEventListener('click', () => { composing = false; draw(); });
-    $('#cGo').addEventListener('click', () => { const k = $('#cSeg').value, later = $('#cWhen [data-w="later"]').getAttribute('aria-pressed') === 'true', n = segSize(k), code = $('#cCode').value; Q.campaigns.unshift({ id: 'CA' + (Q.campaigns.length + 1), name: $('#cTitle').value.trim() || 'Campaign', kind: code ? 'Push + coupon' : 'Push notification', seg: segOpts.find(x => x[0] === k)[1], channel: code ? 'Push + coupon' : 'Push', status: later ? 'Scheduled' : 'Live', sent: later ? 0 : n, open: 0, redeem: 0, rev: 0, code, when: later ? Q.today0 + DAY + 10 * 36e5 : 0 }); composing = false; sentNote = later ? `Scheduled for tomorrow at 10:00, ${nf.format(n)} customers.` : `Sent to ${nf.format(n)} customers.`; tab = 'campaigns'; draw(); });
+    $('#cGo').addEventListener('click', () => { const k = $('#cSeg').value, w = $('#cLast').value, later = $('#cWhen [data-w="later"]').getAttribute('aria-pressed') === 'true', n = segSize(k, w), code = $('#cCode').value; if (!n) return; Q.campaigns.unshift({ id: 'CA' + (Q.campaigns.length + 1), name: $('#cTitle').value.trim() || 'Campaign', kind: code ? 'Push + coupon' : 'Push notification', seg: audName(k, w), channel: code ? 'Push + coupon' : 'Push', status: later ? 'Scheduled' : 'Live', sent: later ? 0 : n, open: 0, redeem: 0, rev: 0, code, when: later ? Q.today0 + DAY + 10 * 36e5 : 0 }); composing = false; sentNote = later ? `Scheduled for tomorrow at 10:00, ${nf.format(n)} customers.` : `Sent to ${nf.format(n)} customers.`; tab = 'campaigns'; draw(); });
     sync();
   };
   draw();

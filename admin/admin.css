@@ -1039,3 +1039,9 @@ tr.fresh>td{animation:rowFresh 2.4s ease-out}
 .notif-e{padding:6px 16px 18px;margin:0;font-size:13px;color:var(--ink-3)}
 @media (prefers-reduced-motion:reduce){.notif{transition:none}}
 .np [hidden],.form [hidden]{display:none!important}
+/* customers: loyalty groups and recent-order groups, two separate rows */
+.flt-l{margin:12px 0 6px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3)}
+.flt-l+.toolbar{margin-top:0}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:900px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.g3{grid-template-columns:minmax(0,1fr)}}
