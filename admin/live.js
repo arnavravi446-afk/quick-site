@@ -16,10 +16,13 @@
   dock.innerHTML = `<header class="ld-h"><span class="ld-dot"></span><b>Live from the app</b><span class="ld-n" id="ldN">0</span><span class="ld-sp"></span>
     <button class="ld-reset" id="ldReset" type="button">Reset demo</button>
     <button class="ld-fold" id="ldFold" type="button" aria-label="Fold live orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button></header>
+    <div class="ld-auto"><button class="switch" id="ldAuto" role="switch" aria-checked="false" aria-label="Auto-accept orders"></button><span><b>Auto-accept orders</b><small id="ldAutoT"></small></span></div>
     <div class="ld-riders" id="ldRiders"></div><div class="ld-list" id="ldList"></div>`;
   document.body.append(dock);
   const list = dock.querySelector('#ldList');
 
+  const autoSw = dock.querySelector('#ldAuto');
+  autoSw.onclick = () => Q.setAuto(autoSw.getAttribute('aria-checked') !== 'true');
   dock.querySelector('#ldFold').onclick = () => dock.classList.toggle('fold');
   dock.querySelector('#ldReset').onclick = () => { if (confirm('Clear all demo orders on this laptop?')) Q.reset() };
   list.addEventListener('click', async e => {
@@ -33,7 +36,7 @@
   const STEP = { placed: 0, assigned: 2, at_store: 2, picked_up: 3, delivered: 4 };
   function chip(o) {
     const r = o.rider ? esc(o.rider.name.split(' ')[0]) : '';
-    if (o.status === 'placed') return o.adminOk ? ['t-warn', 'Finding a rider'] : ['t-bad', 'Needs accepting'];
+    if (o.status === 'placed') return o.adminOk ? ['t-warn', 'Finding a rider'] : o.heldBig ? ['t-bad', 'Big order · check it'] : ['t-bad', 'Needs accepting'];
     return { assigned: ['t-info', r + ' heading to store'], at_store: ['t-info', r + ' at the counter'], picked_up: ['t-info', 'Out for delivery'], delivered: ['t-ok', 'Delivered'] }[o.status] || ['', o.status];
   }
   function card(o, fresh) {
@@ -53,7 +56,7 @@
       <div class="ld-cu"><b>${esc(o.customer.name)}</b> · ${esc(o.customer.address)}</div>
       <div class="ld-its">${o.items.map(i => `<span>${i.c} × ${esc(i.n)}</span>`).join('')}</div>
       <div class="ld-r2"><span>${n} item${n > 1 ? 's' : ''} · ${esc(o.payment)}</span><b>AED ${o.total.toFixed(2)}</b></div>
-      ${act}<div class="ld-t">Placed ${hm(o.createdAt)} · <span data-ago="${o.createdAt}">${ago(o.createdAt)}</span></div></article>`;
+      ${act}<div class="ld-t">${o.autoAccepted ? '<span class="ld-aa">Auto-accepted</span>' : o.heldBig ? `<span class="ld-aa hold">Held: over AED ${Q.auto().limit}</span>` : ''}Placed ${hm(o.createdAt)} · <span data-ago="${o.createdAt}">${ago(o.createdAt)}</span></div></article>`;
   }
 
   /* chime for a new order: only when the admin is its own window (the demo page rings for it when framed) */
@@ -71,6 +74,7 @@
     fresh.forEach(o => seen.add(o.id));
     if (fresh.length) { chime(); dock.classList.remove('fold'); dock.classList.add('ping'); setTimeout(() => dock.classList.remove('ping'), 1200) }
     dock.querySelector('#ldN').textContent = all.filter(o => o.status !== 'delivered').length;
+    const au = Q.auto(); autoSw.setAttribute('aria-checked', au.on); dock.querySelector('#ldAutoT').textContent = au.on ? `On · orders over AED ${au.limit} still wait for you` : 'Off · you accept every order';
     const rs = Q.riders();
     const rh = rs.length ? rs.map(r => `<span class="ld-pr ${r.online ? (r.busy ? 'busy' : 'on') : ''}"><i></i>${esc(r.name)} · ${r.online ? (r.busy ? 'on a trip' : 'online') : 'offline'}</span>`).join('') : '<span class="ld-pr"><i></i>Rider app closed</span>';
     if (rh !== lastR) { dock.querySelector('#ldRiders').innerHTML = rh; lastR = rh }

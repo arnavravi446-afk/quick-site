@@ -7,7 +7,7 @@
    heartbeat / riders) and back it with a shared database plus realtime (Supabase Realtime,
    Neon, Firebase...). planOffer() is a pure function so the server can run the same dispatch rules. */
 (function () {
-  const OKEY = 'quick.orders.v1', RKEY = 'quick.riders.v1';
+  const OKEY = 'quick.orders.v1', RKEY = 'quick.riders.v1', AKEY = 'quick.autoaccept.v1';
   /* STAGE: the laptop demo at /demo/, where the customer and rider apps sit in phone frames beside the admin.
      There the store must accept an order before riders hear it, and offers wait longer while the presenter talks. */
   const STAGE = (() => { try { return self !== top || /[?&]demo\b/.test(location.search) } catch (e) { return true } })();
@@ -50,6 +50,9 @@
 
   const api = {
     STORE, RULES, PAY, STEPS, km, STAGE,
+    /* store rule: accept orders automatically, but hold big ones (over limit AED) for a manager */
+    auto() { const a = read(AKEY); return { on: !!a.on, limit: +a.limit || 200 } },
+    setAuto(on) { write(AKEY, Object.assign(api.auto(), { on: !!on })); emit({ type: 'auto' }) },
     list() { return Object.values(read(OKEY)).sort((a, b) => b.createdAt - a.createdAt) },
     get(id) { return read(OKEY)[id] || null },
     on(fn) { subs.add(fn); return () => subs.delete(fn) },
@@ -60,13 +63,16 @@
         const all = read(OKEY), id = uid('Q');
         const drop = o.drop && o.drop.lat ? o.drop : Object.assign({ demo: true }, demoDrop());
         const dist = km(STORE, drop);
+        const rule = api.auto(), big = (+o.total || 0) > rule.limit;
+        const held = !!o.hold && !(rule.on && !big);
         const order = {
+          autoAccepted: !!o.hold && !held, heldBig: held && rule.on && big, acceptedByStoreAt: !!o.hold && !held ? Date.now() : undefined,
           id, status: 'placed', createdAt: Date.now(), store: STORE,
           items: o.items || [], itemsTotal: +o.itemsTotal || 0, fee: +o.fee || 0, total: +o.total || 0,
           payment: o.payment || 'Cash on delivery',
           customer: { name: o.name || 'Customer', phone: o.phone || '', address: o.address || 'Sharjah', drop },
           distanceKm: +dist.toFixed(2), payout: +(PAY.base + PAY.perKm * dist).toFixed(2),
-          adminOk: !o.hold, otp: code4(), declined: [], offer: null, riderId: null, history: [{ s: 'placed', t: Date.now() }]
+          adminOk: !held, otp: code4(), declined: [], offer: null, riderId: null, history: [{ s: 'placed', t: Date.now() }]
         };
         all[id] = order; write(OKEY, all); emit({ type: 'order', id, order });
         return order;
