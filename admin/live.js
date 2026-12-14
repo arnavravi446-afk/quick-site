@@ -63,6 +63,7 @@
     [0, .16].forEach((d, i) => { const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = [988, 1319][i]; g.gain.setValueAtTime(.0001, actx.currentTime + d); g.gain.exponentialRampToValueAtTime(.2, actx.currentTime + d + .02); g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime + d + .5); o.connect(g).connect(actx.destination); o.start(actx.currentTime + d); o.stop(actx.currentTime + d + .55) });
   }
 
+  let lastR = '', lastL = '';
   let seen = new Set(Q.list().map(o => o.id));
   function draw() {
     const all = Q.list().filter(o => Date.now() - o.createdAt < 6 * 3600e3);
@@ -71,8 +72,10 @@
     if (fresh.length) { chime(); dock.classList.remove('fold'); dock.classList.add('ping'); setTimeout(() => dock.classList.remove('ping'), 1200) }
     dock.querySelector('#ldN').textContent = all.filter(o => o.status !== 'delivered').length;
     const rs = Q.riders();
-    dock.querySelector('#ldRiders').innerHTML = rs.length ? rs.map(r => `<span class="ld-pr ${r.online ? (r.busy ? 'busy' : 'on') : ''}"><i></i>${esc(r.name)} · ${r.online ? (r.busy ? 'on a trip' : 'online') : 'offline'}</span>`).join('') : '<span class="ld-pr"><i></i>Rider app closed</span>';
-    list.innerHTML = all.length ? all.map(o => card(o, fresh.includes(o))).join('') : `<div class="ld-empty"><b>No app orders yet</b>Place an order on the customer phone. It lands here first, then you accept it and the rider's phone rings.</div>`;
+    const rh = rs.length ? rs.map(r => `<span class="ld-pr ${r.online ? (r.busy ? 'busy' : 'on') : ''}"><i></i>${esc(r.name)} · ${r.online ? (r.busy ? 'on a trip' : 'online') : 'offline'}</span>`).join('') : '<span class="ld-pr"><i></i>Rider app closed</span>';
+    if (rh !== lastR) { dock.querySelector('#ldRiders').innerHTML = rh; lastR = rh }
+    const lh = all.length ? all.map(o => card(o, fresh.includes(o))).join('') : `<div class="ld-empty"><b>No app orders yet</b>Place an order on the customer phone. It lands here first, then you accept it and the rider's phone rings.</div>`;
+    if (lh !== lastL) { list.innerHTML = lh; lastL = lh }   /* redraw only when something changed */
   }
   setInterval(() => {
     document.querySelectorAll('[data-sla]').forEach(el => { const o = Q.get(el.dataset.sla); if (!o || o.status === 'delivered') return; const l = o.createdAt + Q.RULES.SLA_MIN * 60000 - Date.now(); el.textContent = mmss(l); el.className = 'ld-sla ' + (l < 0 ? 'c-bad' : l < 5 * 60000 ? 'c-warn' : '') });

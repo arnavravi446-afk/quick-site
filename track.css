@@ -28,6 +28,7 @@
 .tk-body{padding:0 14px}
 .tk-card{background:#fff;border-radius:20px;padding:14px 16px;margin-top:12px;animation:tkCard .5s var(--out) both}
 @keyframes tkCard{from{transform:translateY(10px);opacity:0}}
+.tk-body.settled .tk-card{animation:none}
 .tk-card h5{font-family:var(--display);font-size:14px;font-weight:700;margin-bottom:8px}
 .tk-rider{display:flex;align-items:center;gap:12px}
 .tk-av{width:46px;height:46px;border-radius:14px;background:var(--g-l);color:var(--g-d);font-family:var(--display);font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;flex:none}

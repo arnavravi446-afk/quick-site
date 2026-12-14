@@ -65,7 +65,7 @@
     else if (e.target.closest('[data-tk=again]')) { tid = null; try { localStorage.removeItem(TKEY) } catch (er) { } close(); sync() }
   });
 
-  let lastSt = -1, lastH = '';
+  let lastSt = -1, lastH = '', lastBody = '';
   function draw(o, fresh) {
     const s = stage(o), [h, p] = words(o), n = o.items.reduce((a, i) => a + i.c, 0), done = s === 4;
     const eta = o.createdAt + 20 * 60000;
@@ -75,7 +75,7 @@
           <div class="tk-h"><h2 id="tkH"></h2></div><p id="tkP"></p>
           <div class="tk-seg">${STEPS.map(() => '<i><b></b></i>').join('')}</div></div>
         <div class="tk-body" id="tkBody"></div></div>`;
-      lastSt = -1; lastH = '';
+      lastSt = -1; lastH = ''; lastBody = '';
     }
     el.classList.toggle('done', done);
     $('tkEta').textContent = done ? 'Delivered ' + hm(hist(o, 'delivered')) : 'Arrives by ' + hm(eta);
@@ -91,7 +91,9 @@
     const steps = `<div class="tk-card"><h5>Order status</h5><ol class="tk-steps">${STEPS.map(([label, at], i) => { const t = at(o); return `<li class="${i <= s ? 'ok' : i === s + 1 ? 'now' : ''}"><span class="d"></span><b>${label}</b><em>${i <= s && t ? hm(t) : ''}</em></li>` }).join('')}</ol></div>`;
     const items = `<div class="tk-card"><h5>${n} item${n > 1 ? 's' : ''} · AED ${o.total.toFixed(2)}</h5>${o.items.map(i => `<div class="tk-it"><span>${i.c} × ${esc(i.n)}</span><span>AED ${i.p.toFixed(2)}</span></div>`).join('')}<div class="tk-it tk-sub"><span>${esc(o.payment)}</span><span>${o.fee ? 'Delivery AED ' + o.fee.toFixed(2) : 'Free delivery'}</span></div></div>`;
     const top = done ? `<div class="tk-card tk-done"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg><div><b>Thanks for ordering with Quick</b><span>Delivered to ${esc(o.customer.address)}</span></div></div>` : '';
-    $('tkBody').innerHTML = top + rider + code + steps + items + (done ? '<button class="waorder tk-again" data-tk="again" type="button"><span>Back to shopping</span><span>›</span></button>' : '');
+    const html = top + rider + code + steps + items + (done ? '<button class="waorder tk-again" data-tk="again" type="button"><span>Back to shopping</span><span>›</span></button>' : '');
+    const body = $('tkBody');
+    if (html !== lastBody) { body.classList.toggle('settled', lastBody !== ''); body.innerHTML = html; lastBody = html }   /* redraw only when the order changed */
     if (s !== lastSt && lastSt >= 0 && navigator.vibrate) navigator.vibrate(40);
     lastSt = s;
   }
@@ -108,7 +110,7 @@
     if (el.classList.contains('show')) draw(o);
     else { pillText(o); pill.classList.toggle('show', o.status !== 'delivered'); pill.classList.toggle('up', $('cartpill').classList.contains('show')) }
   }
-  Q.on(m => { if (m.type === 'reset') { try { localStorage.removeItem(TKEY) } catch (e) { } tid = null; document.body.classList.remove('lock') } sync() });
+  Q.on(m => { if (m.type === 'reset') { try { localStorage.removeItem(TKEY) } catch (e) { } tid = null; document.body.classList.remove('lock') } if (m.type !== 'rider') sync() });
   new MutationObserver(sync).observe($('cartpill'), { attributes: true, attributeFilter: ['class'] });
   sync();
 })();
