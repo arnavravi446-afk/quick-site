@@ -49,8 +49,7 @@ function customers(v, q) {
   + `<section class="grid g-chart mt"><div class="card rise" style="--i:5"><div class="card-h"><h2>How often customers reorder</h2><span class="sub">customers with 2 or more orders in 15 days</span></div><div class="chart" id="cFreq"></div></div>
     <div class="card rise" style="--i:6"><div class="card-h"><h2>Value by segment</h2><span class="sub">average lifetime spend</span></div><div class="hbars" id="cSeg"></div></div></section>
   <div class="mt"></div><p class="flt-l rise" style="--i:5">Loyalty</p>` + tabs('sgTabs', [['all', 'All', cnt('all')], ['vip', 'VIP', cnt('vip')], ['regular', 'Regular', cnt('regular')], ['occasional', 'Occasional', cnt('occasional')], ['new', 'New', cnt('new')], ['risk', 'At risk', cnt('risk')], ['lapsed', 'Lapsed', cnt('lapsed')]], seg)
-  + `<p class="flt-l rise" style="--i:5">Recent orders <span class="flt-h">pick one to list those customers below</span></p>
-  <section class="grid g6 rise" style="--i:5" id="rCards">${LAST.slice(1).map(([k, l, d]) => `<button type="button" class="card rc" data-last="${k}" aria-pressed="${k === last}"><span class="rc-l">${l}</span><b class="num" data-n></b><span class="rc-d">${d}</span></button>`).join('')}</section>`
+  + `<p class="flt-l rise" style="--i:5">Recent orders</p>` + tabs('lsTabs', LAST.map(([k, l]) => [k, l, cntL(k)]), last)
   + `<div class="toolbar rise" style="--i:6"><label class="field">${I('search')}<input id="cq" placeholder="Name, phone or area"></label><span class="sp"></span><span class="sub-t">Click a customer to open the profile</span></div><div id="chost" class="rise" style="--i:7"></div>`;
   // reorder frequency
   const b = [['Every 1 to 2 days', 0, 2.5], ['3 to 4 days', 2.5, 4.5], ['5 to 7 days', 4.5, 7.5], ['8 to 10 days', 7.5, 10.5], ['11 days or more', 10.5, 99]];
@@ -69,15 +68,11 @@ function customers(v, q) {
   const counts = () => {   /* each row of tabs counts inside the other's choice */
     $$('#sgTabs .tab').forEach(b => { const c = $('.c', b); if (c) c.textContent = short(cnt(b.dataset.k)); });
     $$('#lsTabs .tab').forEach(b => { const c = $('.c', b); if (c) c.textContent = short(cntL(b.dataset.k)); });
-    $$('#rCards .rc').forEach(b => { $('[data-n]', b).textContent = nf.format(cntL(b.dataset.last)); b.setAttribute('aria-pressed', b.dataset.last === last); });
     const n = rows().length; $('#custSendT').textContent = `Send a campaign to ${nf.format(n)}`; $('#custSend').disabled = !n;
     history.replaceState(null, '', `#customers${seg !== 'all' || last !== 'any' ? `?seg=${seg}&last=${last}` : ''}`);
   };
   onTabs('sgTabs', k => { seg = k; api.set(rows()); counts(); });
-  $('#rCards').addEventListener('click', e => { const b = e.target.closest('.rc'); if (!b) return;
-    last = b.dataset.last === last ? 'any' : b.dataset.last;   /* a second click clears it */
-    api.set(rows()); counts();
-    $('#main').scrollTo({ top: $('#sgTabs').getBoundingClientRect().top - $('#main').getBoundingClientRect().top + $('#main').scrollTop - 90, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
+  onTabs('lsTabs', k => { last = k; api.set(rows()); counts(); });
   $('#custSend').addEventListener('click', () => { location.hash = `#campaigns?seg=${seg}&last=${last}`; });
   counts();
   $('#custExp').addEventListener('click', () => A.downloadCSV(`quick-customers-${seg}-${last}-${new Date().toISOString().slice(0, 10)}.csv`, [['Customer', 'Phone', 'Area', 'Segment', 'Orders', 'Lifetime value AED', 'Last order']].concat(rows().map(r => [r.c.name, r.c.phone, r.c.area, (SEG[r.seg] || [r.seg])[0], r.c._s.n, r.c._s.ltv.toFixed(2), r.c._s.last ? new Date(r.c._s.last).toLocaleDateString('en-GB') : '']))));
