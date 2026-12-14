@@ -228,6 +228,11 @@ svg{display:block}
 .tr.total{border-top:1px dashed #CBD3CD;margin-top:8px;padding-top:12px;color:var(--ink);font-weight:800;align-items:baseline}
 .tr.total b{font:900 22px var(--display);color:var(--g-d)}
 .done .bonus{text-align:left}
+.collect .tipnote{display:block;font-size:11.5px;font-weight:600;color:#8A6A00;margin-top:2px}
+.tr.tipr{padding-top:10px}
+.rated{display:flex;align-items:center;gap:8px;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--g-l);font-size:13px;font-weight:600;color:var(--g-dd);line-height:1.3}
+.rated .st{color:#F5B800;font-size:15px;letter-spacing:1px;white-space:nowrap;flex:none}
+.rated .st i{font-style:normal;color:#CFD6D0}
 .ghost.w{border-color:#5FAF79}
 
 /* earnings */
@@ -442,7 +447,7 @@ function vAlert(o) {
     <div class="route">
       <div class="stop"><i></i><div><small>PICK UP · ${toStore.toFixed(1)} KM</small><b>${esc(S.name)}</b><p>Near Nahda Park, Al Safa Tower</p></div></div>
       <div class="stop drop"><i></i><div><small>DROP · ${o.distanceKm.toFixed(1)} KM FROM STORE</small><b>${esc(o.customer.address.replace(/^Flat \d+,\s*/, ''))}</b><p>${esc((o.customer.address.match(/^Flat \d+/) || ['Address'])[0])} · details after you accept</p></div></div>
-      <div class="chips"><span>${n} item${n > 1 ? 's' : ''} · 1 bag</span><span class="y">${cod ? 'Collect ' + aed2(o.total) : 'Paid online'}</span></div>
+      <div class="chips"><span>${n} item${n > 1 ? 's' : ''} · 1 bag</span><span class="y">${cod ? 'Collect ' + aed2(o.total + (+o.tip || 0)) : 'Paid online'}</span>${o.tip ? `<span>Tip ${aed2(o.tip)}</span>` : ''}</div>
     </div>
     <div class="grow"></div>
     ${sliderHTML('acceptSl', 'Slide to accept')}
@@ -480,7 +485,7 @@ function vJob(o) {
         <button class="round" data-act="call" data-who="${esc(c.name)}" aria-label="Call ${esc(c.name)}">${ic('phone')}</button><button class="round" data-act="msg" aria-label="Message ${esc(c.name)}">${ic('chat')}</button></div>
       ${o.note ? `<div class="note"><b>Note:</b> ${esc(o.note)}</div>` : ''}
       <a class="navbtn mt" href="${gmaps(c.drop)}" target="_blank" rel="noopener">${ic('nav')}Navigate in Google Maps</a>
-      <div class="collect"><small>${cod ? 'Collect cash or card' : 'Paid online · nothing to collect'}</small><b>${cod ? aed2(o.total) : ''}</b></div>
+      <div class="collect"><small>${cod ? 'Collect cash or card' : 'Paid online · nothing to collect'}${o.tip ? `<span class="tipnote">Includes your ${aed2(o.tip)} tip</span>` : ''}</small><b>${cod ? aed2(o.total + (+o.tip || 0)) : ''}</b></div>
       <div class="otp-l">Ask ${esc(c.name)} for their 4-digit delivery code</div>
       <label class="otp" id="otp">${[0, 1, 2, 3].map(i => `<span class="${code[i] ? 'f' : i === code.length ? 'cur' : ''}">${code[i] || ''}</span>`).join('')}<input id="otpIn" inputmode="numeric" autocomplete="one-time-code" maxlength="4" value="${code}" aria-label="Delivery code"></label>
       ${DEMO ? `<div class="hint">Demo: the customer's code for this order is ${o.otp}.</div>` : ''}
@@ -488,14 +493,16 @@ function vJob(o) {
 }
 
 function vDone(t) {
-  const n = todays().length, left = Math.max(0, BONUS.trips - n), inside = Q.RULES.SLA_MIN - t.mins;
+  const n = todays().length, left = Math.max(0, BONUS.trips - n), inside = Q.RULES.SLA_MIN - t.mins, o = Q.get(t.id), rate = o && o.rating;
   return `<div class="layer slide"><div class="done"><div class="tick">${ic('check', 3)}</div>
     <h1>Delivered in ${t.mins} min</h1><p>Order #${esc(t.id)} to ${esc(t.name)} · ${inside >= 0 ? `${inside} min inside the 15-minute promise` : `${-inside} min past the 15-minute promise`}</p>
     <div class="trip"><h3>This trip</h3>
       <div class="tr"><span>Trip pay · ${t.km.toFixed(1)} km</span><b>${aed2(t.pay)}</b></div>
       ${t.bonus ? `<div class="tr"><span>On-time bonus</span><b class="g">+ ${aed2(t.bonus)}</b></div>` : ''}
-      ${t.cash ? `<div class="tr"><span>Cash collected</span><b>${aed2(t.cash)}</b></div>` : ''}
-      <div class="tr total"><span>You earned</span><b>${aed2(t.pay + t.bonus)}</b></div></div>
+      ${t.cash ? `<div class="tr"><span>${t.tip ? 'Cash for the store' : 'Cash collected'}</span><b>${aed2(t.cash)}</b></div>` : ''}
+      <div class="tr total"><span>You earned</span><b>${aed2(t.pay + t.bonus)}</b></div>
+      ${t.tip ? `<div class="tr tipr"><span>Tip from ${esc(t.name.split(' ')[0])} · all yours</span><b class="g">+ ${aed2(t.tip)}</b></div>` : ''}
+      ${rate ? `<div class="rated"><span class="st">${'★'.repeat(rate.stars)}<i>${'★'.repeat(5 - rate.stars)}</i></span><span>${esc(t.name.split(' ')[0])} rated you ${rate.stars}/5${rate.tags && rate.tags.length ? ' · ' + rate.tags.map(esc).join(', ') : ''}</span></div>` : ''}</div>
     <div class="bonus"><div class="row"><b>${left ? `${left} more trip${left > 1 ? 's' : ''} for the AED ${BONUS.amount} bonus` : `AED ${BONUS.amount} bonus unlocked today`}</b><span>${Math.min(n, BONUS.trips)} / ${BONUS.trips}</span></div><div class="bar"><i style="width:${Math.min(100, n / BONUS.trips * 100)}%"></i></div></div>
     <div class="grow"></div>
     <button class="bigbtn y" data-act="again">Back online for the next order</button>
@@ -578,7 +585,7 @@ async function markDelivered() {
   if (st.otp !== o.otp) { const el = $('otp'); el.classList.remove('bad'); void el.offsetWidth; el.classList.add('bad'); toast("That code doesn't match. Ask the customer again."); return }
   const now = Date.now(), mins = Math.max(1, Math.round((now - o.createdAt) / 60000));
   await Q.update(o.id, { status: 'delivered', deliveredAt: now }, 'picked_up');
-  const t = { id: o.id, name: o.customer.name, area: area(o.customer.address), t: now, km: o.tripKm || o.distanceKm, pay: o.ridePay || o.payout, bonus: mins <= Q.RULES.SLA_MIN ? ON_TIME_BONUS : 0, mins, cash: /cash/i.test(o.payment) ? o.total : 0, handedIn: false };
+  const t = { id: o.id, name: o.customer.name, area: area(o.customer.address), t: now, km: o.tripKm || o.distanceKm, pay: o.ridePay || o.payout, bonus: mins <= Q.RULES.SLA_MIN ? ON_TIME_BONUS : 0, mins, cash: /cash/i.test(o.payment) ? o.total : 0, tip: +o.tip || 0, handedIn: false };
   trips.push(t); save(TRIPKEY, trips);
   me.lat = o.customer.drop.lat; me.lng = o.customer.drop.lng; save(MEKEY, me);
   const ck = load(CHECKKEY, {}); delete ck[o.id]; save(CHECKKEY, ck);

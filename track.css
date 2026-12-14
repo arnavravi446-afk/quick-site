@@ -61,7 +61,7 @@
 @keyframes tkTick{to{stroke-dashoffset:0}}
 .tk-done b{display:block;font-size:15px}
 .tk-done span{font-size:12.5px;color:var(--mute)}
-.tk-again{width:calc(100% - 4px);margin:16px 2px 0;border:0;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.tk-again{z-index:2;width:calc(100% - 4px);margin:16px 2px 0;border:0;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
 
 .trkpill{position:fixed;left:50%;bottom:96px;z-index:40;display:flex;align-items:center;gap:10px;min-width:250px;border:0;font:inherit;color:#fff;text-align:left;background:var(--g-dd);border-radius:18px;padding:10px 14px;box-shadow:0 10px 24px -8px rgba(6,59,24,.6);transform:translate(-50%,30px);opacity:0;pointer-events:none;transition:transform .45s var(--out),opacity .3s,bottom .45s var(--out);cursor:pointer}
 .trkpill.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
@@ -71,3 +71,63 @@
 .trkpill svg{margin-left:auto}
 .tp-dot{width:10px;height:10px;border-radius:50%;background:var(--lemon);flex:none;animation:tkRing 1.5s ease-out infinite}
 @media (prefers-reduced-motion:reduce){.tk-seg i.now b,.tk-steps li.now .d,.tp-dot{animation:none}}
+
+/* rider tip (on the way) and rating (after delivery) */
+.tk-tip{position:relative}
+.tk-tiph{display:flex;align-items:flex-start;gap:12px}
+.tk-tiph b,.tk-tipped b{display:block;font-family:var(--display);font-size:15px;font-weight:700}
+.tk-tiph div>span,.tk-tipped div>span{display:block;font-size:12.5px;color:var(--mute);margin-top:2px;line-height:1.35}
+.tk-tipic{width:40px;height:40px;border-radius:12px;background:#FFF4CC;display:flex;align-items:center;justify-content:center;flex:none;margin-left:auto}
+.tk-tipic svg{fill:#E8A400}
+.tk-chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:18px}
+.tk-chip{position:relative;height:42px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font:inherit;font-size:13.5px;font-weight:700;color:var(--ink);cursor:pointer;white-space:nowrap;transition:border-color .2s,background .2s,transform .15s}
+.tk-chip:active{transform:scale(.96)}
+.tk-chip.on{border-color:var(--g);background:var(--g-l);color:var(--g-d)}
+.tk-chip small{position:absolute;left:50%;top:-9px;transform:translateX(-50%);background:var(--lemon);color:var(--g-dd);font-size:9.5px;font-weight:800;line-height:1;padding:3px 6px;border-radius:6px;letter-spacing:.01em;white-space:nowrap}
+.tk-other{display:flex;align-items:center;gap:8px;margin-top:10px;height:46px;border-radius:12px;border:1.5px solid var(--g);padding:0 12px;cursor:text}
+.tk-other span{font-weight:700;font-size:14px;color:var(--mute)}
+.tk-other input{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;font-size:16px;font-weight:700;color:var(--ink)}
+.tk-other small{font-size:11.5px;color:var(--mute);white-space:nowrap}
+.tk-tipgo,.tk-send{width:100%;height:46px;margin-top:12px;border:0;border-radius:14px;background:var(--g);color:#fff;font:inherit;font-weight:700;font-size:14.5px;cursor:pointer;transition:background .2s,transform .15s}
+.tk-tipgo:active,.tk-send:active{transform:scale(.98)}
+.tk-tipgo:disabled,.tk-send:disabled{background:#C9D3CB;cursor:default;transform:none}
+.tk-tipfoot{display:flex;justify-content:space-between;margin-top:8px}
+.tk-link{border:0;background:none;font:inherit;font-size:13px;font-weight:700;color:var(--g);cursor:pointer;padding:6px 2px;white-space:nowrap}
+.tk-link.red{color:var(--red-d)}
+.tk-tipped{display:flex;align-items:center;gap:12px}
+.tk-tipped .tk-tipic{margin-left:0}
+.tk-tipped>div{flex:1;min-width:0}
+.tk-tipline{color:#8A6A00}
+
+.tk-rate{text-align:center}
+.tk-rh{display:flex;align-items:center;gap:12px;text-align:left}
+.tk-rh b{display:block;font-family:var(--display);font-size:16px;font-weight:800}
+.tk-rh span{display:block;font-size:12.5px;color:var(--mute)}
+.tk-stars{display:flex;justify-content:center;gap:6px;margin-top:16px}
+.tk-stars button{width:48px;height:48px;border:0;background:none;padding:4px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tk-stars svg{width:100%;height:100%;fill:#E3E8E4;transition:fill .2s,transform .3s var(--out)}
+.tk-stars button.on svg{fill:#F5B800;transform:scale(1.06)}
+.tk-stars button:active svg{transform:scale(.86)}
+.tk-stars button:focus-visible{outline:2px solid var(--g);outline-offset:2px;border-radius:10px}
+.tk-rlbl{margin-top:4px;font-size:13.5px;font-weight:700;color:var(--mute);min-height:20px}
+.tk-rlbl.s1,.tk-rlbl.s2{color:var(--red-d)}
+.tk-rlbl.s3{color:#B07D00}
+.tk-rlbl.s4,.tk-rlbl.s5{color:var(--g-d)}
+.tk-rate h6{font-family:var(--display);font-size:14px;font-weight:700;margin-top:14px;text-align:left}
+.tk-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.tk-tag{height:34px;padding:0 12px;border-radius:17px;border:1.5px solid var(--line);background:#fff;font:inherit;font-size:12.5px;font-weight:600;color:#3D4740;cursor:pointer;transition:border-color .2s,background .2s,color .2s}
+.tk-tag.on{border-color:var(--g);background:var(--g-l);color:var(--g-d)}
+.tk-rate textarea{display:block;width:100%;margin-top:12px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:14px;color:var(--ink);resize:none;outline:0;background:var(--bg)}
+.tk-rate textarea:focus{border-color:var(--g);background:#fff}
+.tk-rated{display:flex;align-items:center;gap:12px}
+.tk-rated>div:nth-child(2){flex:1;min-width:0}
+.tk-rated b{display:block;font-size:15px}
+.tk-mini{display:flex;gap:2px;margin-top:3px}
+.tk-mini i{width:16px;height:16px;display:block}
+.tk-mini svg{width:100%;height:100%;fill:#E3E8E4}
+.tk-mini i.on svg{fill:#F5B800}
+.tk-said{display:block;font-size:12px;color:var(--mute);margin-top:3px}
+.tk-thx{align-self:flex-start;font-size:11.5px;font-weight:800;color:var(--g-d);background:var(--g-l);padding:4px 9px;border-radius:10px;white-space:nowrap}
+.trkpill.rate .tp-dot{width:22px;height:22px;display:flex;align-items:center;justify-content:center;background:none;animation:none}
+.trkpill.rate .tp-dot svg{width:22px;height:22px;fill:var(--lemon)}
+.tk-body.ticked .tk-done path{animation:none;stroke-dashoffset:0}   /* draw the tick once, not on every star tap */
