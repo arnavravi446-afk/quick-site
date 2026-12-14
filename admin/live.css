@@ -60,3 +60,9 @@
 
 /* Reports is not built yet: keep it out of the client demo */
 html.stage a[href="#reports"]{display:none}
+
+/* tip + rating from the customer app */
+.qlv-r3{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.qlv-tip{font-size:11.5px;font-weight:700;color:#8A6A00;background:#FFF1BF;padding:2px 8px;border-radius:7px}
+.qlv-rt{font-size:11.5px;font-weight:600;color:var(--ink-2);background:rgba(255,255,255,.7);padding:2px 8px;border-radius:7px}
+.qlv-rt{color:#F5B800;letter-spacing:.5px}.qlv-rt i{font-style:normal;color:#CFD6D0}

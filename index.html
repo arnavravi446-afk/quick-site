@@ -529,8 +529,8 @@ body.lock{overflow:hidden}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
 </style>
-<link rel="stylesheet" href="/track.css">
-<link rel="stylesheet" href="/more.css">
+<link rel="stylesheet" href="/track.css?v=3">
+<link rel="stylesheet" href="/more.css?v=2">
 </head>
 <body>
 <div class="app" id="app">
@@ -627,7 +627,7 @@ body.lock{overflow:hidden}
 
 
 <script src="/flyer/flyer-data.js"></script>
-<script src="/flyer/live.js"></script>
+<script src="/flyer/live.js?v=2"></script>
 <script src="/rider/orders.js"></script>
 <script>
 /* product photos: the 250 px 'Medium' cut (about a third of the full file); the product sheet loads the full one */
@@ -860,7 +860,7 @@ $('toflyer').addEventListener('click',e=>{
   if(o){e.preventDefault();o.focus();window.close();setTimeout(()=>{location.href='/flyer/'},400);return}
   if(document.referrer.includes('/flyer')&&history.length>1){e.preventDefault();history.back()}});
 </script>
-<script src="/more.js"></script>
-<script src="/track.js"></script>
+<script src="/more.js?v=2"></script>
+<script src="/track.js?v=3"></script>
 </body>
 </html>

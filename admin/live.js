@@ -57,6 +57,7 @@
       <div class="qlv-cu"><b>${esc(o.customer.name)}</b> · ${esc(o.customer.address)}</div>
       <div class="qlv-its">${o.items.map(i => `<span>${i.c} × ${esc(i.n)}</span>`).join('')}</div>
       <div class="qlv-r2"><span>${n} item${n > 1 ? 's' : ''} · ${esc(o.payment)}</span><b>AED ${o.total.toFixed(2)}</b></div>
+      ${o.tip || o.rating ? `<div class="qlv-r3">${o.tip ? `<span class="qlv-tip">+ AED ${(+o.tip).toFixed(2)} tip for the rider</span>` : ''}${o.rating ? `<span class="qlv-rt">${'★'.repeat(o.rating.stars)}<i>${'★'.repeat(5 - o.rating.stars)}</i>${o.rating.tags && o.rating.tags.length ? ' ' + esc(o.rating.tags.slice(0, 2).join(', ')) : ''}</span>` : ''}</div>` : ''}
       ${act}<div class="qlv-t">${o.autoAccepted ? '<span class="qlv-aa">Auto-accepted</span>' : o.heldBig ? `<span class="qlv-aa hold">Held: over AED ${Q.auto().limit}</span>` : ''}Placed ${hm(o.createdAt)} · <span data-ago="${o.createdAt}">${ago(o.createdAt)}</span></div></article>`;
   }
 
