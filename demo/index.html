@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quick · live demo</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/img/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#14873A;--g-d:#0C6A2C;--g-dd:#063B18;--g-l:#E5F4E8;--lemon:#F5D90A;--ink:#111B14;--mute:#5E6A62;--bg:#E9EBE5;
+  --display:'Outfit',system-ui,sans-serif;--text:'Figtree',system-ui,sans-serif;--out:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--text);color:var(--ink);background:var(--bg);background-image:radial-gradient(60% 50% at 85% 0%,rgba(245,217,10,.16),transparent 70%),radial-gradient(50% 60% at 0% 100%,rgba(20,135,58,.1),transparent 70%)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+
+.bar{height:58px;display:flex;align-items:center;gap:14px;padding:0 18px}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:17px;white-space:nowrap}
+.brand img{height:32px;width:auto;border-radius:8px}
+.brand small{font-family:var(--text);font-weight:600;font-size:12px;color:var(--mute);margin-left:2px}
+.steps{display:flex;gap:6px;margin:0 auto;list-style:none;min-width:0}
+.steps li{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--mute);padding:6px 11px 6px 6px;border-radius:20px;white-space:nowrap;transition:background .4s,color .4s}
+.steps li i{width:20px;height:20px;border-radius:50%;font-style:normal;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;background:rgba(17,27,20,.08);transition:background .4s,color .4s}
+.steps li.now{background:#fff;color:var(--ink);box-shadow:0 6px 16px -10px rgba(6,59,24,.5)}
+.steps li.now i{background:var(--lemon);color:var(--g-dd)}
+.steps li.ok{color:var(--g-d)}
+.steps li.ok i{background:var(--g);color:#fff}
+.tools{display:flex;gap:6px}
+.tools button{height:34px;padding:0 12px;border-radius:10px;font-size:13px;font-weight:600;color:#36423A;background:rgba(17,27,20,.06);white-space:nowrap}
+.tools button:hover{background:rgba(17,27,20,.11)}
+
+.stage{position:absolute;top:58px;left:0;right:0;bottom:0;padding:6px 18px 18px;display:flex;gap:20px;align-items:flex-start}
+.pane{flex:none;display:flex;flex-direction:column;gap:8px}
+.lbl{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#36423A;letter-spacing:.02em;height:18px}
+.lbl span{font-weight:500;color:var(--mute)}
+.lbl .dot{width:8px;height:8px;border-radius:50%;background:var(--g)}
+.admin-box{border-radius:20px;overflow:hidden;box-shadow:0 0 0 1px rgba(17,27,20,.08),0 30px 60px -36px rgba(6,59,24,.6);background:#DADDD8;position:relative}
+.admin-box iframe{border:0;display:block;transform-origin:0 0}
+
+/* phone: 390 x 844 screen, a status bar drawn above the app */
+.phone{width:414px;height:868px;padding:12px;border-radius:62px;background:#121614;box-shadow:inset 0 0 0 2px #2A302C,inset 0 0 0 5px #0A0C0B,0 40px 60px -30px rgba(6,20,10,.55);transform-origin:0 0;position:relative}
+.phone::before,.phone::after{content:"";position:absolute;width:4px;border-radius:2px;background:#2A302C}
+.phone::before{left:-3px;top:170px;height:64px}
+.phone::after{right:-3px;top:210px;height:96px}
+.screen{width:390px;height:844px;border-radius:50px;overflow:hidden;background:#fff;display:flex;flex-direction:column;position:relative}
+.sb{height:50px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:6px 34px 0 40px;font-weight:700;font-size:15px;position:relative}
+.sb.green{background:#14873A;color:#fff}
+.sb.light{background:#fff;color:#111}
+.sb .isl{position:absolute;left:50%;top:11px;width:118px;height:34px;border-radius:20px;background:#000;transform:translateX(-50%)}
+.sb svg{height:12px;fill:currentColor}
+.screen iframe{border:0;width:390px;flex:1;display:block}
+.home-ind{position:absolute;left:50%;bottom:8px;width:134px;height:5px;border-radius:3px;background:rgba(0,0,0,.75);transform:translateX(-50%);pointer-events:none;z-index:2}
+
+/* start screen: one click unlocks sound for the admin chime */
+.start{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:rgba(233,235,229,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transition:opacity .5s,visibility .5s}
+.start.gone{opacity:0;visibility:hidden}
+.start-card{width:min(520px,calc(100% - 40px));background:#fff;border-radius:28px;padding:30px 30px 26px;box-shadow:0 40px 80px -40px rgba(6,59,24,.55)}
+.start-card img{height:48px;width:auto;border-radius:10px}
+.start-card h1{font-family:var(--display);font-size:30px;line-height:1.1;font-weight:800;margin:16px 0 8px}
+.start-card p{color:var(--mute);font-size:14.5px;line-height:1.5}
+.start-card ol{margin:16px 0 22px 0;list-style:none;display:grid;gap:8px;counter-reset:s}
+.start-card li{display:flex;gap:10px;font-size:14px;line-height:1.4;counter-increment:s}
+.start-card li::before{content:counter(s);flex:none;width:22px;height:22px;border-radius:50%;background:var(--g-l);color:var(--g-d);font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center}
+.go{width:100%;height:54px;border-radius:16px;background:var(--g);color:#fff;font-weight:700;font-size:16px;box-shadow:0 12px 24px -12px rgba(12,106,44,.8);transition:background .2s}
+.go:hover{background:var(--g-d)}
+.start-card small{display:block;margin-top:12px;font-size:12px;color:var(--mute);text-align:center}
+@media (max-width:1250px){.steps li span{display:none}.steps li{padding:6px}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="brand"><img src="/img/logo.jpg" alt="Quick Supermarket"><small>Live demo</small></div>
+  <ol class="steps" id="steps">
+    <li data-s="0"><i>1</i><span>Rider goes online</span></li>
+    <li data-s="1"><i>2</i><span>Customer orders</span></li>
+    <li data-s="2"><i>3</i><span>Store accepts</span></li>
+    <li data-s="3"><i>4</i><span>Rider accepts</span></li>
+    <li data-s="4"><i>5</i><span>Picks up and delivers</span></li>
+  </ol>
+  <div class="tools">
+    <button id="full" type="button">Full screen</button>
+    <button id="pop" type="button" title="Open the admin in its own window">Admin window</button>
+    <button id="reset" type="button">Reset demo</button>
+  </div>
+</header>
+
+<main class="stage" id="stage">
+  <section class="pane" id="adminPane">
+    <div class="lbl"><i class="dot"></i>Store admin <span>· laptop</span></div>
+    <div class="admin-box" id="adminBox"><iframe id="admin" title="Quick admin" src="/admin/?demo=1"></iframe></div>
+  </section>
+  <section class="pane" id="custPane">
+    <div class="lbl"><i class="dot"></i>Customer app <span>· Mariam's phone</span></div>
+    <div class="phone" id="p1"><div class="screen"><div class="sb green"><span id="clock1">9:41</span><i class="isl"></i><svg viewBox="0 0 64 12"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><rect x="38" y="1" width="22" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="40" y="3" width="15" height="6" rx="1.5"/></svg></div><iframe id="cust" title="Customer app" src="/?demo=1"></iframe><i class="home-ind"></i></div></div>
+  </section>
+  <section class="pane" id="riderPane">
+    <div class="lbl"><i class="dot"></i>Rider app <span>· Ahmed's phone</span></div>
+    <div class="phone" id="p2"><div class="screen"><div class="sb light"><span id="clock2">9:41</span><i class="isl"></i><svg viewBox="0 0 64 12"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2.5" width="3" height="9.5" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><rect x="38" y="1" width="22" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="40" y="3" width="15" height="6" rx="1.5"/></svg></div><iframe id="rider" title="Rider app" src="/rider/?demo=1"></iframe><i class="home-ind"></i></div></div>
+  </section>
+</main>
+
+<div class="start" id="start">
+  <div class="start-card">
+    <img src="/img/logo.jpg" alt="">
+    <h1>One order, from tap to doorstep</h1>
+    <p>The customer phone, the store admin and the rider phone are all live and linked on this laptop.</p>
+    <ol>
+      <li>On the rider phone, tap "You are offline" to go online.</li>
+      <li>On the customer phone, add a few items, open the cart and tap Place order.</li>
+      <li>In the admin, the order lands bottom right. Tap Accept.</li>
+      <li>The rider phone rings. Accept, pick up, and type the delivery code shown on the customer phone.</li>
+    </ol>
+    <button class="go" id="go" type="button">Start the demo</button>
+    <small>Turn the sound on. The admin and rider play a chime for new orders.</small>
+  </div>
+</div>
+
+<script src="/rider/orders.js"></script>
+<script>
+(function () {
+  const Q = window.QuickOrders, $ = id => document.getElementById(id);
+
+  /* ---------- fit: two phones at a shared scale, the admin takes the rest ---------- */
+  const ADMIN_W = 1180;
+  function fit() {
+    const W = innerWidth - 36, H = innerHeight - 58 - 24 - 26;
+    let ps = Math.min(1, H / 868);
+    let adminW = W - 2 * 414 * ps - 40;
+    if (adminW < 560) { ps = Math.max(.55, (W - 40 - 560) / 828); adminW = W - 2 * 414 * ps - 40 }
+    [['p1', 'custPane'], ['p2', 'riderPane']].forEach(([p, pane]) => { $(p).style.transform = `scale(${ps})`; $(pane).style.width = 414 * ps + 'px'; $(pane).style.height = 868 * ps + 26 + 'px' });
+    const as = Math.min(1, adminW / ADMIN_W), f = $('admin');
+    f.style.width = ADMIN_W + 'px'; f.style.height = H / as + 'px'; f.style.transform = `scale(${as})`;
+    $('adminBox').style.width = adminW + 'px'; $('adminBox').style.height = H + 'px';
+    $('adminPane').style.width = adminW + 'px';
+  }
+  addEventListener('resize', fit); fit();
+
+  const tick = () => { const t = new Date().toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit' }); $('clock1').textContent = $('clock2').textContent = t };
+  tick(); setInterval(tick, 10000);
+
+  /* ---------- the step guide follows the live order ---------- */
+  function stepNow() {
+    const rider = Q.riders().some(r => r.online), o = Q.list()[0];
+    if (!rider && (!o || o.status === 'delivered')) return 0;
+    if (!o || o.status === 'delivered' && Date.now() - o.createdAt > 3 * 60000) return rider ? 1 : 0;
+    if (o.status === 'delivered') return 5;
+    if (o.status === 'placed') return o.adminOk ? 3 : 2;
+    return 4;
+  }
+  function guide() {
+    const s = stepNow();
+    document.querySelectorAll('#steps li').forEach(li => { const i = +li.dataset.s; li.className = i < s ? 'ok' : i === s ? 'now' : '' });
+  }
+
+  /* ---------- admin chime (the admin is framed, so this page rings for it) ---------- */
+  let actx, known = new Set(Q.list().map(o => o.id));
+  function chime() {
+    if (!actx) return;
+    [0, .16].forEach((d, i) => { const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = [988, 1319][i]; g.gain.setValueAtTime(.0001, actx.currentTime + d); g.gain.exponentialRampToValueAtTime(.2, actx.currentTime + d + .02); g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime + d + .5); o.connect(g).connect(actx.destination); o.start(actx.currentTime + d); o.stop(actx.currentTime + d + .55) });
+  }
+  Q.on(m => {
+    if (m.type === 'reset') known = new Set();
+    Q.list().forEach(o => { if (!known.has(o.id)) { known.add(o.id); chime() } });
+    guide();
+  });
+  setInterval(guide, 3000); guide();
+
+  $('go').onclick = () => {
+    try { actx = new (window.AudioContext || window.webkitAudioContext)(); actx.resume() } catch (e) { }
+    $('start').classList.add('gone');
+  };
+  $('full').onclick = () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => { }) };
+  $('pop').onclick = () => window.open('/admin/?demo=1', 'quick-admin');
+  $('reset').onclick = () => {
+    if (!confirm('Start over? This clears the demo order on all three screens.')) return;
+    Q.reset();
+    try { ['quick.cart.v1', 'quick.track.v1'].forEach(k => localStorage.removeItem(k)) } catch (e) { }
+    ['cust', 'rider', 'admin'].forEach(id => $(id).contentWindow.location.reload());
+    guide();
+  };
+})();
+</script>
+</body>
+</html>

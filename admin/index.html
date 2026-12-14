@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Quick admin</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#DADDD8">
+<link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
+<script>try{var r=localStorage.getItem('qa-rail');if(r)document.documentElement.dataset.rail=r}catch(e){}</script>
+<link rel="stylesheet" href="admin.css?v=22">
+<link rel="stylesheet" href="live.css?v=1">
+</head>
+<body>
+<!-- what the glass looks through: Quick greens, mint and butter on off-white -->
+<div class="sky" aria-hidden="true">
+</div>
+<!-- liquid glass lenses: bend what is behind near the edges, clear in the middle (Chromium) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="lg" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feImage href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27100%27 height=%27100%27 preserveAspectRatio=%27none%27%3E%3ClinearGradient id=%27g%27%3E%3Cstop offset=%270%27 stop-color=%27rgb%28255,0,0%29%27/%3E%3Cstop offset=%27.07%27 stop-color=%27rgb%28128,0,0%29%27/%3E%3Cstop offset=%27.93%27 stop-color=%27rgb%28128,0,0%29%27/%3E%3Cstop offset=%271%27 stop-color=%27rgb%280,0,0%29%27/%3E%3C/linearGradient%3E%3Crect width=%27100%27 height=%27100%27 fill=%27url%28%23g%29%27/%3E%3C/svg%3E" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="h"/>
+    <feImage href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27100%27 height=%27100%27 preserveAspectRatio=%27none%27%3E%3ClinearGradient id=%27g%27 x2=%270%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27rgb%280,255,0%29%27/%3E%3Cstop offset=%27.12%27 stop-color=%27rgb%280,128,0%29%27/%3E%3Cstop offset=%27.88%27 stop-color=%27rgb%280,128,0%29%27/%3E%3Cstop offset=%271%27 stop-color=%27rgb%280,0,0%29%27/%3E%3C/linearGradient%3E%3Crect width=%27100%27 height=%27100%27 fill=%27url%28%23g%29%27/%3E%3C/svg%3E" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="v"/>
+    <feComposite in="h" in2="v" operator="arithmetic" k2="1" k3="1" result="map"/>
+    <feDisplacementMap in="SourceGraphic" in2="map" scale="46" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="lgs" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feImage href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27100%27 height=%27100%27 preserveAspectRatio=%27none%27%3E%3ClinearGradient id=%27g%27%3E%3Cstop offset=%270%27 stop-color=%27rgb%28255,0,0%29%27/%3E%3Cstop offset=%27.07%27 stop-color=%27rgb%28128,0,0%29%27/%3E%3Cstop offset=%27.93%27 stop-color=%27rgb%28128,0,0%29%27/%3E%3Cstop offset=%271%27 stop-color=%27rgb%280,0,0%29%27/%3E%3C/linearGradient%3E%3Crect width=%27100%27 height=%27100%27 fill=%27url%28%23g%29%27/%3E%3C/svg%3E" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="h"/>
+    <feImage href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27100%27 height=%27100%27 preserveAspectRatio=%27none%27%3E%3ClinearGradient id=%27g%27 x2=%270%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27rgb%280,255,0%29%27/%3E%3Cstop offset=%27.12%27 stop-color=%27rgb%280,128,0%29%27/%3E%3Cstop offset=%27.88%27 stop-color=%27rgb%280,128,0%29%27/%3E%3Cstop offset=%271%27 stop-color=%27rgb%280,0,0%29%27/%3E%3C/linearGradient%3E%3Crect width=%27100%27 height=%27100%27 fill=%27url%28%23g%29%27/%3E%3C/svg%3E" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="v"/>
+    <feComposite in="h" in2="v" operator="arithmetic" k2="1" k3="1" result="map"/>
+    <feDisplacementMap in="SourceGraphic" in2="map" scale="22" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+
+<div class="app">
+  <div class="win" id="win">
+    <div class="brand">
+      <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="#fff" stroke-width="2.4"/><path d="M11 7.5V11l2.4 1.6" stroke="#F5D90A" stroke-width="2.2" stroke-linecap="round"/><path d="M15.6 15.6 19.5 19.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></div>
+      <div class="brand-name">Quick<small>Admin</small></div>
+    </div>
+    <header class="top">
+      <button class="search" id="openPal" aria-label="Search orders, customers, pages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>Search orders, customers, products</span><kbd>Ctrl K</kbd></button>
+      <div class="top-sp"></div>
+      <div class="store-sw"><button class="branch" id="storeSw" aria-haspopup="listbox" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></svg><span id="storeName">All stores</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button><div class="store-menu" id="storeMenu" role="listbox" aria-label="Choose a dark store"></div></div>
+      <div class="live" id="live" data-on="1"><span class="dot"></span><span class="lbl">Accepting orders</span><button class="switch" id="liveSw" role="switch" aria-checked="true" aria-label="Accepting orders"></button></div>
+      <button class="icon-btn" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15Z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><span class="badge"></span></button>
+      <a class="btn btn-pri hide-m" href="#offers"><span class="shine"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New offer</a>
+      <div class="avatar" title="Store manager">SM</div>
+    </header>
+    <aside class="rail" id="rail" aria-label="Main menu">
+      <nav class="nav" id="nav"><span class="pill" id="pill"></span></nav>
+      <div class="rail-foot">
+        <div class="rail-card"><b>Flash sale ends 9 pm</b>Fresh fish 30% off, 212 sold today</div>
+        <button class="fold" id="fold" aria-label="Fold menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9 4.5v15M15.5 10 13.5 12l2 2"/></svg><span>Fold menu</span><kbd style="margin-left:auto">Ctrl B</kbd></button>
+      </div>
+    </aside>
+    <main class="main" id="main"><div class="view" id="view"></div></main>
+  </div>
+</div>
+
+<nav class="tabbar" id="tabbar" aria-label="Main menu"></nav>
+<div class="tip" id="tip"></div>
+<div class="scrim" id="scrim"></div>
+<aside class="sheet" id="sheet" aria-modal="true" role="dialog" aria-label="Order details"></aside>
+<div class="pal" id="pal" role="dialog" aria-label="Search">
+  <div class="pal-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input id="palIn" placeholder="QK-53190, Fatima, Basmati rice, payments" autocomplete="off"><kbd>Esc</kbd></div>
+  <div class="pal-list" id="palList" role="listbox"></div>
+</div>
+
+<script src="/rider/orders.js"></script>
+<script defer src="data.js?v=22"></script>
+<script defer src="admin.js?v=22"></script>
+  <script defer src="ops.js?v=22"></script>
+  <script defer src="crm.js?v=22"></script>
+  <script defer src="live.js?v=1"></script>
+</body>
+</html>

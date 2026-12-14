@@ -1,0 +1,53 @@
+/* Live orders dock (laptop demo only, see live.js) */
+.ld{position:fixed;right:18px;bottom:18px;z-index:60;width:356px;max-height:calc(100vh - 110px);display:flex;flex-direction:column;border-radius:var(--r-panel);
+  background-color:rgba(255,255,255,.62);background-image:var(--sheen);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);
+  box-shadow:var(--rim),0 30px 60px -28px rgba(6,59,24,.55);transition:transform .5s var(--spring),box-shadow .4s}
+.ld.ping{box-shadow:var(--rim),0 0 0 3px rgba(20,135,58,.35),0 30px 60px -28px rgba(6,59,24,.55)}
+.ld-h{display:flex;align-items:center;gap:8px;padding:12px 12px 8px 16px}
+.ld-h b{font-family:var(--display);font-size:15px;font-weight:700}
+.ld-dot{width:9px;height:9px;border-radius:50%;background:var(--g);animation:ldPulse 1.6s ease-out infinite}
+@keyframes ldPulse{0%{box-shadow:0 0 0 0 rgba(20,135,58,.45)}100%{box-shadow:0 0 0 8px rgba(20,135,58,0)}}
+.ld-n{min-width:22px;height:20px;padding:0 6px;border-radius:10px;background:var(--g);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.ld-sp{flex:1}
+.ld-reset{border:0;background:none;font-size:12.5px;font-weight:600;color:var(--ink-3);padding:6px 8px;border-radius:8px;cursor:pointer}
+.ld-reset:hover{background:rgba(17,27,20,.06);color:var(--ink)}
+.ld-fold{width:30px;height:30px;border:0;border-radius:9px;background:rgba(17,27,20,.06);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.ld-fold svg{width:16px;height:16px;transition:transform .4s var(--spring)}
+.ld.fold .ld-fold svg{transform:rotate(180deg)}
+.ld.fold .ld-riders,.ld.fold .ld-list{display:none}
+.ld-riders{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 10px}
+.ld-pr{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-3);background:rgba(17,27,20,.05);padding:4px 9px;border-radius:20px}
+.ld-pr i{width:7px;height:7px;border-radius:50%;background:var(--s-muted)}
+.ld-pr.on i{background:var(--g)} .ld-pr.busy i{background:var(--s2)}
+.ld-list{overflow:auto;padding:0 10px 10px;display:flex;flex-direction:column;gap:8px}
+.ld-empty{font-size:13px;color:var(--ink-3);padding:6px 6px 10px}
+.ld-empty b{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}
+.ld-c{background:rgba(255,255,255,.85);border-radius:var(--r-card);padding:12px 13px;box-shadow:0 0 0 1px var(--line)}
+.ld-new{animation:ldIn .7s var(--spring) both}
+@keyframes ldIn{from{transform:translateY(-14px) scale(.97);opacity:0;box-shadow:0 0 0 2px var(--g)}}
+.ld-done{opacity:.72}
+.ld-r1{display:flex;align-items:center;gap:8px}
+.ld-r1 b{font-family:var(--display);font-size:15px}
+.ld-r1 .tag{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:8px}
+.ld-sla{margin-left:auto;font-size:12.5px;font-weight:600;color:var(--ink-3)}
+.ld-seg{display:flex;gap:4px;margin:9px 0 8px}
+.ld-seg i{flex:1;height:4px;border-radius:4px;background:rgba(17,27,20,.1)}
+.ld-seg i.on{background:var(--g)}
+.ld-seg i.now{background:linear-gradient(90deg,var(--g) 0 40%,rgba(17,27,20,.1) 40%);background-size:200% 100%;animation:ldRun 1.4s linear infinite}
+@keyframes ldRun{from{background-position:100% 0}to{background-position:-100% 0}}
+.ld-cu{font-size:12.5px;color:var(--ink-3)}
+.ld-cu b{color:var(--ink)}
+.ld-its{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+.ld-its span{font-size:12px;background:var(--g-l);color:var(--g-dd);padding:2px 8px;border-radius:7px}
+.ld-r2{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px;font-size:12.5px;color:var(--ink-3)}
+.ld-r2 b{font-family:var(--display);font-size:16px;color:var(--ink)}
+.ld-go{width:100%;margin-top:10px}
+.ld-as{width:100%;margin-top:6px;background:rgba(17,27,20,.06);height:36px;font-size:13px}
+.ld-as:hover{background:rgba(17,27,20,.1)}
+.ld-wait{margin-top:10px;font-size:12.5px;font-weight:600;color:var(--warn)}
+.ld-rd{display:flex;align-items:center;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.ld-rd b{display:block;font-size:13.5px}
+.ld-rd small{font-size:12px;color:var(--ink-3)}
+.ld-av{width:34px;height:34px;border-radius:10px;background:var(--g);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none}
+.ld-t{margin-top:8px;font-size:11.5px;color:var(--ink-3)}
+@media (prefers-reduced-motion:reduce){.ld-dot,.ld-seg i.now,.ld-new{animation:none}}
