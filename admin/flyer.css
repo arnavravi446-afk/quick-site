@@ -89,3 +89,9 @@
 .miss{background:repeating-linear-gradient(45deg,#f3f3f0 0 8px,#ebebe6 8px 16px)}
 .fy-prog[hidden]{display:none}
 .fy-side{overflow-x:hidden}.fy-f{min-width:0}.fy-f input{width:100%;min-width:0}
+/* card actions: never spill past the card */
+.fy-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr))}
+.fy-card{min-width:0;overflow:hidden}
+.fy-act{flex-wrap:wrap;row-gap:6px}
+.fy-act .btn{flex:none}
+.fy-act .btn svg{width:15px;height:15px}
