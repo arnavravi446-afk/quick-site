@@ -867,7 +867,7 @@ function importSheet(done) {
       const f = e.target.files[0]; if (!f) return;
       const rows = parseCSV(await f.text()); if (rows.length && /name/i.test(rows[0][0])) rows.shift();
       const seen = new Set(Q.products.map(p => p.name.toLowerCase()));
-      const res = rows.map(r => { const [name, cat, pr, stk] = r, price = +String(pr || '').replace(/[^\d.]/g, ''), stock = stk === undefined || stk === '' ? 0 : +stk;
+      const res = rows.map(r => { const name = Q.cleanName(r[0]), cat = Q.cleanName(r[1]), pr = r[2], stk = r[3], price = +String(pr || '').replace(/[^\d.]/g, ''), stock = stk === undefined || stk === '' ? 0 : +stk;
         const why = !name ? 'no name' : seen.has(name.toLowerCase()) ? 'already in the catalog' : !cat ? 'no category' : !(price > 0) ? 'no price' : !(stock >= 0) || !Number.isInteger(stock) ? 'stock is not a whole number' : '';
         if (!why) seen.add(name.toLowerCase()); return { name, cat, price, stock, why }; });
       good = res.filter(r => !r.why);
@@ -906,8 +906,8 @@ function productSheet(done) {
     });
     $$('#npN,#npP,#npS,#npCn').forEach(i => i.addEventListener('input', () => fieldErr(i, '')));
     $('#npGo').addEventListener('click', () => {
-      const name = $('#npN').value.trim().replace(/\s+/g, ' '), price = +$('#npP').value, stock = $('#npS').value === '' ? 0 : +$('#npS').value;
-      let cat = $('#npC').value; const nw = cat === '__new'; if (nw) cat = $('#npCn').value.trim().replace(/\s+/g, ' ');
+      const name = Q.cleanName($('#npN').value), price = +$('#npP').value, stock = $('#npS').value === '' ? 0 : +$('#npS').value;
+      let cat = $('#npC').value; const nw = cat === '__new'; if (nw) cat = Q.cleanName($('#npCn').value);
       let ok = fieldErr($('#npN'), !name ? 'Give the product a name' : Q.products.some(p => p.name.toLowerCase() === name.toLowerCase()) ? 'A product with this name already exists' : '');
       if (nw) ok = fieldErr($('#npCn'), !cat ? 'Name the new category' : '') && ok;
       ok = fieldErr($('#npP'), !$('#npP').value ? 'Enter a price' : !(price > 0) ? 'The price must be more than 0' : price > 10000 ? 'That price looks too high' : '') && ok;

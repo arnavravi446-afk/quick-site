@@ -68,14 +68,18 @@
   const AKEY = 'quick.admin.added.v1';
   const added = (() => { try { const a = JSON.parse(localStorage.getItem(AKEY)); return a && Array.isArray(a.products) ? a : { products: [], cats: [] } } catch (e) { return { products: [], cats: [] } } })();
   const saveAdded = () => { try { localStorage.setItem(AKEY, JSON.stringify(added)); return true } catch (e) { return false } };
+  const clean = t => String(t == null ? '' : t).replace(/[<>"'&`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  const safeImg = u => typeof u === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(u) ? u : '';
   const mkProd = d => {
     const per = perishable.has(d.cat), st = {};
     stores.forEach(x => { st[x.id] = d.only && d.only !== x.id ? 0 : Math.max(0, Math.round(+d.stock || 0)); });
     const exp = {}; if (per) stores.forEach(x => { exp[x.id] = [] });
-    return liveProd({ id: products.length, name: d.name, cat: d.cat, base: +d.base, img: d.img || '', bg: d.bg || '#E9F4EC', sku: d.sku || 'QK' + String(10300 + products.length * 7), st, px: {}, rop: per ? 18 : 12, par: per ? 60 : 90, on: d.on !== false, per, exp, supplier: suppliers[d.cat] || 'Not set', onOrder: {}, added: true });
+    d = Object.assign({}, d, { name: clean(d.name), cat: clean(d.cat) || 'Other', sku: d.sku ? clean(d.sku) : '' });
+    return liveProd({ id: products.length, name: d.name, cat: d.cat, base: +d.base || 0, img: safeImg(d.img), bg: d.bg || '#E9F4EC', sku: d.sku || 'QK' + String(10300 + products.length * 7), st, px: {}, rop: per ? 18 : 12, par: per ? 60 : 90, on: d.on !== false, per, exp, supplier: suppliers[d.cat] || 'Not set', onOrder: {}, added: true });
   };
   const addProduct = d => { const p = mkProd(d); products.push(p); added.products.push({ name: p.name, cat: p.cat, base: p.base, img: p.img, sku: p.sku, stock: d.stock, only: d.only || null, on: p.on }); return { p, saved: saveAdded() }; };
-  const addCategory = n => { if (!added.cats.includes(n)) added.cats.push(n); return saveAdded(); };
+  const addCategory = n => { n = clean(n); if (n && !added.cats.includes(n)) added.cats.push(n); return saveAdded(); };
+  added.cats = added.cats.map(clean).filter(Boolean);
   const priceAt = (p, sid) => p.px[sid] != null ? p.px[sid] : p.base;
 
   /* ---------- people ---------- */
@@ -267,7 +271,7 @@
 
   added.products.forEach(d => products.push(mkProd(d)));   /* after the sample orders, so they stay the same */
   window.QD = { products, orders, riders, applicants, staff, staffApplicants, customers, custById, tickets, promos, campaigns, coupons, automations,
-    stores, storeById, areas, pos, areaKm, priceAt, ctx, addProduct, addCategory, addedCats: added.cats, methods, now, today0, rnd, pick, statusAt, zoneCust,
+    stores, storeById, areas, pos, areaKm, priceAt, ctx, addProduct, addCategory, cleanName: clean, get addedCats() { return added.cats }, methods, now, today0, rnd, pick, statusAt, zoneCust,
     mkOrder: (t, st, o2) => { const o = mkOrder(t, st, Object.assign({ live: true }, o2 || {})); custById[o.cid].orders.unshift(o); return o; },
     TARGET: 15, stageStd: { new: 1, accepted: 3, packing: 1, out: 10 }, overload: 85,
     methodName: { card: 'Card', apple: 'Apple Pay', cod: 'Cash on delivery', wallet: 'Quick wallet' },

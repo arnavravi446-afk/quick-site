@@ -242,7 +242,7 @@ function categories(v) {
     $('#ncOn').addEventListener('click', e => { const t = e.currentTarget; t.setAttribute('aria-checked', t.getAttribute('aria-checked') !== 'true'); });
     n.addEventListener('input', () => fieldErr(n, ''));
     const go = () => {
-      const name = n.value.trim().replace(/\s+/g, ' ');
+      const name = Q.cleanName(n.value);
       if (!fieldErr(n, !name ? 'Give the category a name' : Q.catOrder.some(c => c.n.toLowerCase() === name.toLowerCase()) ? 'This category already exists' : '')) return n.focus();
       const saved = Q.addCategory(name); Q.catOrder.push({ n: name, on: $('#ncOn').getAttribute('aria-checked') === 'true' }); fresh = Q.catOrder.length - 1;
       closeSheet(); draw(); const r = $(`#catL tr[data-i="${fresh}"]`); if (r) { r.classList.add('fresh'); r.scrollIntoView({ block: 'center' }); }
