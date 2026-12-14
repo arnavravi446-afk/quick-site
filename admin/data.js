@@ -78,6 +78,14 @@
     return liveProd({ id: products.length, name: d.name, cat: d.cat, base: +d.base || 0, img: safeImg(d.img), bg: d.bg || '#E9F4EC', sku: d.sku || 'QK' + String(10300 + products.length * 7), st, px: {}, rop: per ? 18 : 12, par: per ? 60 : 90, on: d.on !== false, per, exp, supplier: suppliers[d.cat] || 'Not set', onOrder: {}, added: true });
   };
   const addProduct = d => { const p = mkProd(d); products.push(p); added.products.push({ name: p.name, cat: p.cat, base: p.base, img: p.img, sku: p.sku, stock: d.stock, only: d.only || null, on: p.on }); return { p, saved: saveAdded() }; };
+  if (!Array.isArray(added.removed)) added.removed = [];
+  const removeProduct = id => {
+    const p = products[id]; if (!p || p.gone) return false;
+    p.gone = true; p.on = false;
+    if (id < SAMPLE_N) added.removed.push(id);                      /* sample products: remember the position */
+    else { const i = added.products.findIndex(x => x.name === p.name); if (i > -1) added.products.splice(i, 1); }
+    return saveAdded();
+  };
   const addCategory = n => { n = clean(n); if (n && !added.cats.includes(n)) added.cats.push(n); return saveAdded(); };
   added.cats = added.cats.map(clean).filter(Boolean);
   const priceAt = (p, sid) => p.px[sid] != null ? p.px[sid] : p.base;
@@ -269,9 +277,11 @@
     { name: 'Restock alert for saved items', seg: 'Item back in stock', offer: 'Push, no coupon', on: false, last: 0 }
   ];
 
+  const SAMPLE_N = products.length;
+  added.removed.forEach(i => { if (products[i]) { products[i].gone = true; products[i].on = false; } });
   added.products.forEach(d => products.push(mkProd(d)));   /* after the sample orders, so they stay the same */
   window.QD = { products, orders, riders, applicants, staff, staffApplicants, customers, custById, tickets, promos, campaigns, coupons, automations,
-    stores, storeById, areas, pos, areaKm, priceAt, ctx, addProduct, addCategory, cleanName: clean, get addedCats() { return added.cats }, methods, now, today0, rnd, pick, statusAt, zoneCust,
+    stores, storeById, areas, pos, areaKm, priceAt, ctx, addProduct, addCategory, removeProduct, live: () => products.filter(p => !p.gone), cleanName: clean, get addedCats() { return added.cats }, methods, now, today0, rnd, pick, statusAt, zoneCust,
     mkOrder: (t, st, o2) => { const o = mkOrder(t, st, Object.assign({ live: true }, o2 || {})); custById[o.cid].orders.unshift(o); return o; },
     TARGET: 15, stageStd: { new: 1, accepted: 3, packing: 1, out: 10 }, overload: 85,
     methodName: { card: 'Card', apple: 'Apple Pay', cod: 'Cash on delivery', wallet: 'Quick wallet' },

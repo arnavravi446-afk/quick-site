@@ -106,10 +106,10 @@ function riderState(r) { if (!r.onShift) return 'off'; if (r.brk) return 'break'
 const RSTATE = { free: ['Free', 'delivered'], assigned: ['Heading to store', 'packing'], delivering: ['On delivery', 'out'], break: ['On break', 'refunded'], off: ['Off shift', 'mute'] };
 function autoAssign(o) { const r = Q.riders.filter(x => x.store === o.store && riderState(x) === 'free').sort((a, b) => a.km - b.km)[0]; if (r) { o.rid = r.id; o.rider = r.name; } return r; }
 /* shelf slotting: the fastest movers sit closest to the packing bench */
-const velocity = (() => { const m = new Map(); Q.products.forEach(p => m.set(p.id, 0)); for (const o of Q.orders) for (const it of o.items) m.set(it.p, m.get(it.p) + it.q); return m; })();
+const velocity = (() => { const m = new Map(); Q.live().forEach(p => m.set(p.id, 0)); for (const o of Q.orders) for (const it of o.items) m.set(it.p, m.get(it.p) + it.q); return m; })();
 const SHELF = (() => { const r = [...velocity].sort((a, b) => b[1] - a[1]); const m = new Map(); r.forEach(([id], i) => { const z = i < 10 ? 'A' : i < 24 ? 'B' : 'C'; const n = i < 10 ? i + 1 : i < 24 ? i - 9 : i - 23; m.set(id, { z, code: z + n, rank: i + 1 }); }); return m; })();
 const shelfOf = id => { if (!SHELF.has(id)) { const n = SHELF.size; SHELF.set(id, { z: 'C', code: 'C' + (n - 23), rank: n + 1 }); velocity.set(id, velocity.get(id) || 0); } return SHELF.get(id); };   /* products added later go to the back, zone C */
-function stockOuts() { const r = []; for (const p of Q.products) if (p.on) for (const s of scopedStores()) if (p.st[s.id] === 0) r.push({ p, s }); return r; }
+function stockOuts() { const r = []; for (const p of Q.live()) if (p.on) for (const s of scopedStores()) if (p.st[s.id] === 0) r.push({ p, s }); return r; }
 
 function ago(t) {
   const m = Math.floor((now() - t) / MIN);
@@ -681,7 +681,7 @@ function openOrder(id, keep) {
   const idx = { new: 0, accepted: 1, packing: 2, out: 3, delivered: 4 }[o.status];
   const steps = ['Placed', 'Picker started', 'Packed', 'Rider left the store', 'Delivered'];
   const refundable = o.status === 'delivered' && o.pay !== 'refunded' && o.pay !== 'partial';
-  const sub = (x) => Q.products.filter(p => p.cat === x.p.cat && p.id !== x.p.id && p.on && p.st[o.store] > 0 && !o.items.some(y => y.p === p.id)).sort((a, b) => Math.abs(Q.priceAt(a, o.store) - Q.priceAt(x.p, o.store)) - Math.abs(Q.priceAt(b, o.store) - Q.priceAt(x.p, o.store))).slice(0, 3);
+  const sub = (x) => Q.live().filter(p => p.cat === x.p.cat && p.id !== x.p.id && p.on && p.st[o.store] > 0 && !o.items.some(y => y.p === p.id)).sort((a, b) => Math.abs(Q.priceAt(a, o.store) - Q.priceAt(x.p, o.store)) - Math.abs(Q.priceAt(b, o.store) - Q.priceAt(x.p, o.store))).slice(0, 3);
   const moveTo = Q.stores.filter(s => s.id !== o.store && s.open).map(s => ({ s, km: Q.areaKm(o.area, s), L: load(s), miss: o.items.filter(it => Q.products[it.p].st[s.id] === 0).length })).sort((a, b) => a.km - b.km);
   const riderOpts = Q.riders.filter(r => r.store === o.store && r.onShift && !r.brk && r.id !== o.rid).map(r => ({ r, s: riderState(r) })).sort((a, b) => (a.s === 'free' ? 0 : 1) - (b.s === 'free' ? 0 : 1) || a.r.km - b.r.km);
 
@@ -825,7 +825,7 @@ function downloadCSV(name, rows) {
 /* every category name: the app order first, then any found on products, then ones added with no products yet */
 function catNames() {
   const s = new Set(Q.catOrder ? Q.catOrder.map(c => c.n) : []);
-  Q.products.forEach(p => s.add(p.cat)); Q.addedCats.forEach(c => s.add(c));
+  Q.live().forEach(p => s.add(p.cat)); Q.addedCats.forEach(c => s.add(c));
   return [...s];
 }
 /* a photo picked in a form, shrunk to a small square so it can be kept in the browser */
@@ -866,7 +866,7 @@ function importSheet(done) {
     $('#impF').addEventListener('change', async e => {
       const f = e.target.files[0]; if (!f) return;
       const rows = parseCSV(await f.text()); if (rows.length && /name/i.test(rows[0][0])) rows.shift();
-      const seen = new Set(Q.products.map(p => p.name.toLowerCase()));
+      const seen = new Set(Q.live().map(p => p.name.toLowerCase()));
       const res = rows.map(r => { const name = Q.cleanName(r[0]), cat = Q.cleanName(r[1]), pr = r[2], stk = r[3], price = +String(pr || '').replace(/[^\d.]/g, ''), stock = stk === undefined || stk === '' ? 0 : +stk;
         const why = !name ? 'no name' : seen.has(name.toLowerCase()) ? 'already in the catalog' : !cat ? 'no category' : !(price > 0) ? 'no price' : !(stock >= 0) || !Number.isInteger(stock) ? 'stock is not a whole number' : '';
         if (!why) seen.add(name.toLowerCase()); return { name, cat, price, stock, why }; });
@@ -908,7 +908,7 @@ function productSheet(done) {
     $('#npGo').addEventListener('click', () => {
       const name = Q.cleanName($('#npN').value), price = +$('#npP').value, stock = $('#npS').value === '' ? 0 : +$('#npS').value;
       let cat = $('#npC').value; const nw = cat === '__new'; if (nw) cat = Q.cleanName($('#npCn').value);
-      let ok = fieldErr($('#npN'), !name ? 'Give the product a name' : Q.products.some(p => p.name.toLowerCase() === name.toLowerCase()) ? 'A product with this name already exists' : '');
+      let ok = fieldErr($('#npN'), !name ? 'Give the product a name' : Q.live().some(p => p.name.toLowerCase() === name.toLowerCase()) ? 'A product with this name already exists' : '');
       if (nw) ok = fieldErr($('#npCn'), !cat ? 'Name the new category' : '') && ok;
       ok = fieldErr($('#npP'), !$('#npP').value ? 'Enter a price' : !(price > 0) ? 'The price must be more than 0' : price > 10000 ? 'That price looks too high' : '') && ok;
       ok = fieldErr($('#npS'), !(stock >= 0) || !Number.isInteger(stock) ? 'Stock is a whole number, 0 or more' : '') && ok;
@@ -922,17 +922,30 @@ function productSheet(done) {
   });
 }
 
+function removeSheet(p, done) {
+  const sold = soldMap().get(p.id) || 0;
+  openSheet(`<div class="sheet-h"><div><h3>Remove ${esc(p.name)}?</h3><p>${esc(p.cat)} · ${esc(p.sku)}</p></div><span class="sp"></span><button class="icon-btn" data-x aria-label="Close">${I('x')}</button></div>
+    <div class="sheet-b"><p>It leaves the app and the product list at every store. Past orders and receipts keep it.</p>
+    ${sold ? `<p class="muted">${sold} sold today. Customers who have it in their basket can still check out.</p>` : ''}
+    <p class="muted">To stop selling it for a while, switch off <b>In app</b> instead. That keeps its price and stock.</p></div>
+    <div class="sheet-f"><button class="btn btn-ghost" data-x>Cancel</button><button class="btn btn-danger" id="rmGo">Remove product</button></div>`, () => {
+    sheet.onclick = e => {
+      if (e.target.closest('[data-x]')) return closeSheet();
+      if (e.target.closest('#rmGo')) { const ok = Q.removeProduct(p.id); closeSheet(); done(ok); }
+    };
+  });
+}
 function products(v, q) {
   let cat = 'All', f = q.f || '', text = '';
-  const cats = ['All', ...catNames().filter(c => Q.products.some(p => p.cat === c))];
+  const cats = ['All', ...catNames().filter(c => Q.live().some(p => p.cat === c))];
   const all = ctx.store === 'all';
   const low = p => all ? Q.stores.some(s => p.st[s.id] <= p.rop) : p.stock <= p.rop;
   v.innerHTML = `
-  <div class="head rise"><div><h1>Products and prices</h1><p>${scopeName()} · ${Q.products.length} products · ${all ? 'base prices and stock across all stores. Pick a store at the top to set its own prices.' : 'prices and stock for this store. A price set here overrides the base price for this store only.'}</p></div><div class="sp"></div><button class="btn btn-ghost" id="impProd">${I('download')}Import sheet</button><button class="btn btn-pri" id="addProd"><span class="shine"></span>${I('plus', 2)}Add product</button></div>
+  <div class="head rise"><div><h1>Products and prices</h1><p>${scopeName()} · ${Q.live().length} products · ${all ? 'base prices and stock across all stores. Pick a store at the top to set its own prices.' : 'prices and stock for this store. A price set here overrides the base price for this store only.'}</p></div><div class="sp"></div><button class="btn btn-ghost" id="impProd">${I('download')}Import sheet</button><button class="btn btn-pri" id="addProd"><span class="shine"></span>${I('plus', 2)}Add product</button></div>
   <div class="toolbar rise" style="--i:1"><div class="tabs" id="cTabs">${cats.map(c => `<button class="tab" data-c="${c}" aria-selected="${c === cat}">${c}</button>`).join('')}</div></div>
   <div class="toolbar rise" style="--i:2"><label class="field">${I('search')}<input id="prq" placeholder="Product name or SKU"></label><button class="fchip" data-f="low" aria-pressed="${f === 'low'}">Below reorder point</button><button class="fchip" data-f="out" aria-pressed="${f === 'out'}">Out of stock</button><button class="fchip" data-f="override" aria-pressed="false">Store prices set</button><button class="fchip" data-f="hidden" aria-pressed="false">Hidden from app</button></div>
-  <div class="vwrap rise" style="--i:3"><div style="overflow:auto"><table class="tbl"><thead><tr><th>Product</th><th class="hide-m">Category</th><th>${all ? 'Base price' : 'Price here'}</th><th class="hide-m">Price by store</th><th>${all ? 'Stock, all stores' : 'Stock here'}</th><th class="hide-m">Promotion</th><th class="right hide-m">Sold today</th><th>In app</th></tr></thead><tbody id="ptb"></tbody></table></div></div>`;
-  const list = () => Q.products.filter(p => (cat === 'All' || p.cat === cat) && (f !== 'low' || low(p)) && (f !== 'out' || (all ? Q.stores.some(s => p.st[s.id] === 0) : p.stock === 0)) && (f !== 'override' || Object.keys(p.px).length) && (f !== 'hidden' || !p.on) && (!text || (p.name + ' ' + p.sku).toLowerCase().includes(text)));
+  <div class="vwrap rise" style="--i:3"><div style="overflow:auto"><table class="tbl"><thead><tr><th>Product</th><th class="hide-m">Category</th><th>${all ? 'Base price' : 'Price here'}</th><th class="hide-m">Price by store</th><th>${all ? 'Stock, all stores' : 'Stock here'}</th><th class="hide-m">Promotion</th><th class="right hide-m">Sold today</th><th>In app</th><th class="right"><span class="sr">Remove</span></th></tr></thead><tbody id="ptb"></tbody></table></div></div>`;
+  const list = () => Q.live().filter(p => (cat === 'All' || p.cat === cat) && (f !== 'low' || low(p)) && (f !== 'out' || (all ? Q.stores.some(s => p.st[s.id] === 0) : p.stock === 0)) && (f !== 'override' || Object.keys(p.px).length) && (f !== 'hidden' || !p.on) && (!text || (p.name + ' ' + p.sku).toLowerCase().includes(text)));
   const draw = () => {
     const sold = soldMap();
     $('#ptb').innerHTML = list().map(p => {
@@ -946,7 +959,7 @@ function products(v, q) {
       <td class="hide-m"><div class="pxs">${Q.stores.map(s => `<span class="${p.px[s.id] != null ? 'ov' : ''} ${inScope(s.id) && !all ? 'cur' : ''}" title="${s.name}">${s.name.split(' ').pop().slice(0, 4)} ${nf2.format(Q.priceAt(p, s.id))}</span>`).join('')}</div></td>
       <td><div class="stock">${all ? `<b class="num" style="color:${out ? 'var(--bad)' : 'var(--ink)'}">${nf.format(p.stock)}</b>` : `<span class="edit" data-e="stock" tabindex="0"><b class="num" style="color:${p.stock <= p.rop ? (p.stock ? 'var(--warn)' : 'var(--bad)') : 'var(--ink)'}">${p.stock ? p.stock : 'Out'}</b></span>`}<span class="track hide-m"><b style="--w:${w}%;--c:${c}"></b></span>${all && out ? `<span class="sub-t c-bad">out at ${out}</span>` : ''}<span class="saved">Saved</span></div></td>
       <td class="hide-m">${pr ? `<a class="promo-t" href="#offers">${I('offers')}${pr.disc}</a>` : '<span class="muted">None</span>'}</td>
-      <td class="right hide-m num">${sold.get(p.id) || 0}</td><td><button class="tog" role="switch" aria-checked="${p.on}" aria-label="Show ${p.name} in app"></button></td></tr>`;
+      <td class="right hide-m num">${sold.get(p.id) || 0}</td><td><button class="tog" role="switch" aria-checked="${p.on}" aria-label="Show ${esc(p.name)} in app"></button></td><td class="right"><button class="icon-btn rm-p" type="button" data-rm title="Remove product" aria-label="Remove ${esc(p.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button></td></tr>`;
     }).join('');
   };
   draw();
@@ -958,6 +971,7 @@ function products(v, q) {
   if (q && q.new != null) { const r = $(`tr[data-p="${q.new}"]`); if (r) { r.classList.add('fresh'); r.scrollIntoView({ block: 'center' }); } }
   $('#ptb').addEventListener('click', e => {
     const t = e.target.closest('.tog'); if (t) { const p = Q.products[t.closest('tr').dataset.p]; p.on = !p.on; t.setAttribute('aria-checked', p.on); return; }
+    const rm = e.target.closest('[data-rm]'); if (rm) { removeSheet(Q.products[rm.closest('tr').dataset.p], () => { location.hash = '#products?n=' + Date.now(); }); return; }
     const rs = e.target.closest('[data-reset]'); if (rs) { delete Q.products[rs.closest('tr').dataset.p].px[ctx.store]; draw(); return; }
     const ed = e.target.closest('.edit'); if (!ed || ed.querySelector('input')) return;
     const p = Q.products[ed.closest('tr').dataset.p], k = ed.dataset.e;
@@ -991,7 +1005,7 @@ function drawPal(qs) {
   const q = qs.trim().toLowerCase();
   const pages = Object.entries(LABEL).filter(([, l]) => !q || l.toLowerCase().includes(q)).map(([k, l]) => ({ t: 'page', k, l }));
   const ords = q.length > 1 ? Q.orders.filter(o => (o.id + ' ' + o.cust).toLowerCase().includes(q)).slice(0, 6).map(o => ({ t: 'order', o })) : Q.orders.filter(isActive).slice(0, 3).map(o => ({ t: 'order', o }));
-  const prods = q.length > 1 ? Q.products.filter(p => p.name.toLowerCase().includes(q)).slice(0, 4).map(p => ({ t: 'prod', p })) : [];
+  const prods = q.length > 1 ? Q.live().filter(p => p.name.toLowerCase().includes(q)).slice(0, 4).map(p => ({ t: 'prod', p })) : [];
   palItems = [...pages, ...ords, ...prods]; palSel = 0;
   let h = '', i = 0;
   if (pages.length) h += '<div class="pal-g">Go to</div>' + pages.map(x => `<button class="pal-i" data-i="${i++}" role="option">${I(x.k)}${x.l}</button>`).join('');

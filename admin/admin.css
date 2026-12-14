@@ -1064,3 +1064,4 @@ tr.fresh>td{animation:rowFresh 2.4s ease-out}
 #rCards .rc{padding:11px 14px;background-color:rgba(255,255,255,.55)}
 #rCards .rc b{font-size:21px}
 #rCards .rc[aria-pressed="true"]{background-color:var(--g-l)}
+.rm-p{opacity:.55}.rm-p:hover,.rm-p:focus-visible{opacity:1;color:var(--bad)}
