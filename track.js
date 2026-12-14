@@ -82,7 +82,7 @@
 
   function tipCard(o) {
     const u = uiFor(o), tip = +o.tip || 0, rn = first(o), who = rn ? esc(rn) : 'your rider';
-    if (tip && !u.edit) return `<div class="tk-card tk-tipped${fxOn(u, 'added') ? ' new' : ''}"><span class="tk-ok">${TICK}</span><div><b>You tipped AED ${tip}</b><span>${who} gets all of it, paid with your order</span></div><button class="tk-link" type="button" data-tk="tipedit">Edit</button></div>`;
+    if (tip && !u.edit) return `<div class="tk-card tk-tipped${fxOn(u, 'added') ? ' new' : ''}"><span class="tk-ok">${TICK}</span><div><b>You tipped AED ${tip}</b><span>${rn ? who : 'Your rider'} gets all of it, paid with your order</span></div><button class="tk-link" type="button" data-tk="tipedit">Edit</button></div>`;
     const sel = u.tip, ok = tipOk(sel), show = sel != null || u.other, rv = fxOn(u, 'reveal');
     const chip = a => { const on = !u.other && sel === a; return `<button type="button" role="radio" class="tk-chip${on ? ' on' : ''}${a === TOP_TIP ? ' top' : ''}" data-tip="${a}" aria-checked="${on}"><b>AED ${a}</b>${a === TOP_TIP ? '<em>Most tipped</em>' : ''}</button>` };
     return `<div class="tk-card tk-tip"><div class="tk-th"><div><b>${tip ? 'Change your tip' : `Tip ${who}`}</b><span>Your kindness means a lot. 100% of the tip goes to ${who}.</span></div>${o.rider ? `<span class="tk-tav">${esc(initials(o.rider.name))}</span>` : ''}</div>
