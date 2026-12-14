@@ -530,6 +530,7 @@ body.lock{overflow:hidden}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
 </style>
 <link rel="stylesheet" href="/track.css">
+<link rel="stylesheet" href="/more.css">
 </head>
 <body>
 <div class="app" id="app">
@@ -582,15 +583,15 @@ body.lock{overflow:hidden}
 
 <section class="feature">
   <div class="cover"><h2 class="D">Chilled &amp;<br>Dairy</h2><p>Kept cold all the way to you</p>
-    <img src="https://www.themealdb.com/images/ingredients/Milk.png" style="right:86px;bottom:4px;height:100px" alt="">
-    <img src="https://www.themealdb.com/images/ingredients/Yogurt.png" style="right:30px;bottom:4px;height:66px" alt="">
-    <img src="https://www.themealdb.com/images/ingredients/Butter.png" style="right:-4px;top:8px;height:40px" alt=""></div>
+    <img src="https://www.themealdb.com/images/ingredients/Milk-Medium.png" style="right:86px;bottom:4px;height:100px" alt="">
+    <img src="https://www.themealdb.com/images/ingredients/Yogurt-Medium.png" style="right:30px;bottom:4px;height:66px" alt="">
+    <img src="https://www.themealdb.com/images/ingredients/Butter-Medium.png" style="right:-4px;top:8px;height:40px" alt=""></div>
   <div class="grid" id="dairy"></div>
 </section>
 
 <section class="ess"><h2 class="D">EVERYDAY ESSENTIALS</h2><div class="rows" id="ess"></div></section>
 
-<div class="kitchen"><div class="txt"><b class="D">Quick <span>Kitchen</span></b><p>Hot grills and curries, packed and delivered in minutes.</p><span class="go">Order hot food</span></div><img src="https://www.themealdb.com/images/ingredients/Chicken.png" alt=""></div>
+<div class="kitchen"><div class="txt"><b class="D">Quick <span>Kitchen</span></b><p>Hot grills and curries, packed and delivered in minutes.</p><span class="go">Order hot food</span></div><img src="https://www.themealdb.com/images/ingredients/Chicken-Medium.png" alt=""></div>
 
 <section class="sec ready"><div class="sh"><h2 class="D">Ready to Eat</h2><a>See all</a></div><div class="grid one" id="ready"></div></section>
 <footer class="foot"><img src="img/logo.jpg" alt="Quick Supermarket logo" loading="lazy"><div class="fi"><b>Quick Supermarket</b><span>Branch 3 · Al Safa Building, Sharjah · Open daily</span></div><div class="fl"><a href="tel:+97165549959">Call 06 554 9959</a><a class="wa" href="https://wa.me/971529625566" target="_blank" rel="noopener">WhatsApp</a></div></footer>
@@ -628,7 +629,8 @@ body.lock{overflow:hidden}
 <script src="/flyer/flyer-data.js"></script>
 <script src="/rider/orders.js"></script>
 <script>
-const M=n=>`https://www.themealdb.com/images/ingredients/${encodeURIComponent(n)}.png`;
+/* product photos: the 250 px 'Medium' cut (about a third of the full file); the product sheet loads the full one */
+const M=n=>`https://www.themealdb.com/images/ingredients/${encodeURIComponent(n)}-Medium.png`;
 const $=id=>document.getElementById(id);
 
 
@@ -760,7 +762,7 @@ setInterval(()=>{left=left>0?left-1:3600;roll('h',Math.floor(left/3600));roll('m
 /* product sheet: tap a card to open, drag down or tap outside to close */
 const sheet=$('sheet'),scrim=$('scrim');let sk=null;
 function syncSheet(){const b=$('sadd'),n=cart[sk]||0;b.classList.toggle('on',n>0);b.querySelector('.num span').textContent=n||1}
-function openSheet(k){sk=k;const p=prod[k];$('simg').src=p.img;$('simg').className=p.photo?'photo':'';$('sname').textContent=p.n;$('sq').textContent=p.q+(p.tag?' · '+p.tag:'');
+function openSheet(k){sk=k;const p=prod[k];$('simg').src=String(p.img).replace('-Medium.png','.png');$('simg').className=p.photo?'photo':'';$('sname').textContent=p.n;$('sq').textContent=p.q+(p.tag?' · '+p.tag:'');
  $('smins').innerHTML=clock+'20 MINS';const np=p.pr==null;sheet.classList.toggle('noprice',np);$('sprice').textContent=np?'Price in store':'AED '+p.pr.toFixed(2);
  if(np)$('sask').href=`https://wa.me/${WA}?text=${encodeURIComponent('Hi Quick, what is the price of '+p.n+' ('+p.q+') from this week\'s flyer?')}`;$('sold').textContent=p.o?'AED '+p.o.toFixed(2):'';
  $('ssave').textContent=p.o?'You save AED '+(p.o-p.pr).toFixed(2):'';syncSheet();renderOpts();
@@ -857,6 +859,7 @@ $('toflyer').addEventListener('click',e=>{
   if(o){e.preventDefault();o.focus();window.close();setTimeout(()=>{location.href='/flyer/'},400);return}
   if(document.referrer.includes('/flyer')&&history.length>1){e.preventDefault();history.back()}});
 </script>
+<script src="/more.js"></script>
 <script src="/track.js"></script>
 </body>
 </html>

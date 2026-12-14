@@ -12,18 +12,19 @@
   const mmss = ms => { const a = Math.abs(Math.round(ms / 1000)); return (ms < 0 ? '+' : '') + String(Math.floor(a / 60)).padStart(2, '0') + ':' + String(a % 60).padStart(2, '0') };
 
   const dock = document.createElement('section');
-  dock.className = 'ld'; dock.setAttribute('aria-label', 'Live orders from the app');
-  dock.innerHTML = `<header class="ld-h"><span class="ld-dot"></span><b>Live from the app</b><span class="ld-n" id="ldN">0</span><span class="ld-sp"></span>
-    <button class="ld-reset" id="ldReset" type="button">Reset demo</button>
-    <button class="ld-fold" id="ldFold" type="button" aria-label="Fold live orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button></header>
-    <div class="ld-auto"><button class="switch" id="ldAuto" role="switch" aria-checked="false" aria-label="Auto-accept orders"></button><span><b>Auto-accept orders</b><small id="ldAutoT"></small></span></div>
-    <div class="ld-riders" id="ldRiders"></div><div class="ld-list" id="ldList"></div>`;
+  dock.className = 'qlv'; dock.setAttribute('aria-label', 'Live orders from the app');
+  dock.innerHTML = `<header class="qlv-h"><span class="qlv-dot"></span><b>Live from the app</b><span class="qlv-n" id="ldN">0</span><span class="qlv-sp"></span>
+    <button class="qlv-reset" id="ldReset" type="button">Reset demo</button>
+    <button class="qlv-fold" id="ldFold" type="button" aria-label="Fold live orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button></header>
+    <div class="qlv-auto"><button class="switch" id="ldAuto" role="switch" aria-checked="false" aria-label="Auto-accept orders"></button><span><b>Auto-accept orders</b><small id="ldAutoT"></small></span></div>
+    <div class="qlv-riders" id="ldRiders"></div><div class="qlv-list" id="ldList"></div>`;
   document.body.append(dock);
   const list = dock.querySelector('#ldList');
 
   const autoSw = dock.querySelector('#ldAuto');
   autoSw.onclick = () => Q.setAuto(autoSw.getAttribute('aria-checked') !== 'true');
-  dock.querySelector('#ldFold').onclick = () => dock.classList.toggle('fold');
+  let touched = false;   /* once the presenter folds or opens it, leave it as they set it */
+  dock.querySelector('#ldFold').onclick = () => { touched = true; dock.classList.toggle('fold') };
   dock.querySelector('#ldReset').onclick = () => { if (confirm('Clear all demo orders on this laptop?')) Q.reset() };
   list.addEventListener('click', async e => {
     const b = e.target.closest('[data-do]'); if (!b) return;
@@ -44,19 +45,19 @@
     const left = o.createdAt + Q.RULES.SLA_MIN * 60000 - Date.now(), done = o.status === 'delivered';
     const online = Q.riders().filter(r => r.online && !r.busy);
     let act = '';
-    if (o.status === 'placed' && !o.adminOk) act = `<button class="btn btn-pri ld-go" data-do="accept" data-id="${o.id}"><span class="shine"></span>Accept and send to riders</button>`;
+    if (o.status === 'placed' && !o.adminOk) act = `<button class="btn btn-pri qlv-go" data-do="accept" data-id="${o.id}"><span class="shine"></span>Accept and send to riders</button>`;
     else if (o.status === 'placed') {
       const off = o.offer && o.offer.riderIds.length ? Q.riders().filter(r => o.offer.riderIds.includes(r.id)).map(r => esc(r.name.split(' ')[0])).join(', ') : '';
-      act = `<div class="ld-wait">${off ? `Ringing ${off}'s phone` : online.length ? 'Looking for the nearest rider' : 'No rider online. Go online on the rider phone.'}</div>`
-        + online.map(r => `<button class="btn ld-as" data-do="assign" data-id="${o.id}" data-r="${esc(r.id)}">Assign ${esc(r.name)}</button>`).join('');
-    } else if (o.rider) act = `<div class="ld-rd"><span class="ld-av">${esc(o.rider.name.split(' ').map(w => w[0]).join('').slice(0, 2))}</span><span><b>${esc(o.rider.name)}</b><small>${esc(o.rider.vehicle || 'Bike')} · ${o.distanceKm} km drop · pays AED ${o.payout.toFixed(2)}</small></span></div>`;
-    return `<article class="ld-c${fresh ? ' ld-new' : ''}${done ? ' ld-done' : ''}" data-id="${o.id}">
-      <div class="ld-r1"><b>#${esc(o.id)}</b><span class="tag ${cls}">${esc(txt)}</span><span class="ld-sla ${done ? '' : left < 0 ? 'c-bad' : left < 5 * 60000 ? 'c-warn' : ''}" data-sla="${o.id}">${done ? 'in ' + Math.max(1, Math.round(((o.history.find(h => h.s === 'delivered') || {}).t - o.createdAt) / 60000)) + ' min' : mmss(left)}</span></div>
-      <div class="ld-seg">${[0, 1, 2, 3, 4].map(i => `<i class="${i <= s ? 'on' : i === s + 1 ? 'now' : ''}"></i>`).join('')}</div>
-      <div class="ld-cu"><b>${esc(o.customer.name)}</b> · ${esc(o.customer.address)}</div>
-      <div class="ld-its">${o.items.map(i => `<span>${i.c} × ${esc(i.n)}</span>`).join('')}</div>
-      <div class="ld-r2"><span>${n} item${n > 1 ? 's' : ''} · ${esc(o.payment)}</span><b>AED ${o.total.toFixed(2)}</b></div>
-      ${act}<div class="ld-t">${o.autoAccepted ? '<span class="ld-aa">Auto-accepted</span>' : o.heldBig ? `<span class="ld-aa hold">Held: over AED ${Q.auto().limit}</span>` : ''}Placed ${hm(o.createdAt)} · <span data-ago="${o.createdAt}">${ago(o.createdAt)}</span></div></article>`;
+      act = `<div class="qlv-wait">${off ? `Ringing ${off}'s phone` : online.length ? 'Looking for the nearest rider' : 'No rider online. Go online on the rider phone.'}</div>`
+        + online.map(r => `<button class="btn qlv-as" data-do="assign" data-id="${o.id}" data-r="${esc(r.id)}">Assign ${esc(r.name)}</button>`).join('');
+    } else if (o.rider) act = `<div class="qlv-rd"><span class="qlv-av">${esc(o.rider.name.split(' ').map(w => w[0]).join('').slice(0, 2))}</span><span><b>${esc(o.rider.name)}</b><small>${esc(o.rider.vehicle || 'Bike')} · ${o.distanceKm} km drop · pays AED ${o.payout.toFixed(2)}</small></span></div>`;
+    return `<article class="qlv-c${fresh ? ' qlv-new' : ''}${done ? ' qlv-done' : ''}" data-id="${o.id}">
+      <div class="qlv-r1"><b>#${esc(o.id)}</b><span class="tag ${cls}">${esc(txt)}</span><span class="qlv-sla ${done ? '' : left < 0 ? 'c-bad' : left < 5 * 60000 ? 'c-warn' : ''}" data-sla="${o.id}">${done ? 'in ' + Math.max(1, Math.round(((o.history.find(h => h.s === 'delivered') || {}).t - o.createdAt) / 60000)) + ' min' : mmss(left)}</span></div>
+      <div class="qlv-seg">${[0, 1, 2, 3, 4].map(i => `<i class="${i <= s ? 'on' : i === s + 1 ? 'now' : ''}"></i>`).join('')}</div>
+      <div class="qlv-cu"><b>${esc(o.customer.name)}</b> · ${esc(o.customer.address)}</div>
+      <div class="qlv-its">${o.items.map(i => `<span>${i.c} × ${esc(i.n)}</span>`).join('')}</div>
+      <div class="qlv-r2"><span>${n} item${n > 1 ? 's' : ''} · ${esc(o.payment)}</span><b>AED ${o.total.toFixed(2)}</b></div>
+      ${act}<div class="qlv-t">${o.autoAccepted ? '<span class="qlv-aa">Auto-accepted</span>' : o.heldBig ? `<span class="qlv-aa hold">Held: over AED ${Q.auto().limit}</span>` : ''}Placed ${hm(o.createdAt)} · <span data-ago="${o.createdAt}">${ago(o.createdAt)}</span></div></article>`;
   }
 
   /* chime for a new order: only when the admin is its own window (the demo page rings for it when framed) */
@@ -73,19 +74,20 @@
     const fresh = all.filter(o => !seen.has(o.id));
     fresh.forEach(o => seen.add(o.id));
     if (fresh.length) { chime(); dock.classList.remove('fold'); dock.classList.add('ping'); setTimeout(() => dock.classList.remove('ping'), 1200) }
+    if (!touched) dock.classList.toggle('fold', !all.length);   /* stay out of the way until an order lands */
     dock.querySelector('#ldN').textContent = all.filter(o => o.status !== 'delivered').length;
     const au = Q.auto(); autoSw.setAttribute('aria-checked', au.on); dock.querySelector('#ldAutoT').textContent = au.on ? `On · orders over AED ${au.limit} still wait for you` : 'Off · you accept every order';
     const rs = Q.riders();
-    const rh = rs.length ? rs.map(r => `<span class="ld-pr ${r.online ? (r.busy ? 'busy' : 'on') : ''}"><i></i>${esc(r.name)} · ${r.online ? (r.busy ? 'on a trip' : 'online') : 'offline'}</span>`).join('') : '<span class="ld-pr"><i></i>Rider app closed</span>';
+    const rh = rs.length ? rs.map(r => `<span class="qlv-pr ${r.online ? (r.busy ? 'busy' : 'on') : ''}"><i></i>${esc(r.name)} · ${r.online ? (r.busy ? 'on a trip' : 'online') : 'offline'}</span>`).join('') : '<span class="qlv-pr"><i></i>Rider app closed</span>';
     if (rh !== lastR) { dock.querySelector('#ldRiders').innerHTML = rh; lastR = rh }
-    const lh = all.length ? all.map(o => card(o, fresh.includes(o))).join('') : `<div class="ld-empty"><b>No app orders yet</b>Place an order on the customer phone. It lands here first, then you accept it and the rider's phone rings.</div>`;
+    const lh = all.length ? all.map(o => card(o, fresh.includes(o))).join('') : `<div class="qlv-empty"><b>No app orders yet</b>Place an order on the customer phone. It lands here first, then you accept it and the rider's phone rings.</div>`;
     if (lh !== lastL) { list.innerHTML = lh; lastL = lh }   /* redraw only when something changed */
   }
   setInterval(() => {
-    document.querySelectorAll('[data-sla]').forEach(el => { const o = Q.get(el.dataset.sla); if (!o || o.status === 'delivered') return; const l = o.createdAt + Q.RULES.SLA_MIN * 60000 - Date.now(); el.textContent = mmss(l); el.className = 'ld-sla ' + (l < 0 ? 'c-bad' : l < 5 * 60000 ? 'c-warn' : '') });
+    document.querySelectorAll('[data-sla]').forEach(el => { const o = Q.get(el.dataset.sla); if (!o || o.status === 'delivered') return; const l = o.createdAt + Q.RULES.SLA_MIN * 60000 - Date.now(); el.textContent = mmss(l); el.className = 'qlv-sla ' + (l < 0 ? 'c-bad' : l < 5 * 60000 ? 'c-warn' : '') });
     document.querySelectorAll('[data-ago]').forEach(el => { el.textContent = ago(+el.dataset.ago) });
   }, 1000);
   setInterval(draw, 5000);   /* rider online / offline changes */
-  Q.on(m => { if (m.type === 'reset') seen = new Set(); draw() });
+  Q.on(m => { if (m.type === 'reset') { seen = new Set(); touched = false } draw() });
   draw();
 })();

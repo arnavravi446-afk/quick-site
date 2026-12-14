@@ -309,7 +309,9 @@ function act(el){
   if(h.startsWith('https://'))window.open(h,'_blank','noopener');else if(h.startsWith('/'))openApp(h);else location.href=h;
 }
 /* one shared app tab: the flyer stays where the shopper left it, and the next product reuses that tab */
-function openApp(u){const w=window.open(u,'quick-app');if(!w)location.href=u}
+if(self!==top)document.querySelectorAll('a[target="quick-app"]').forEach(a=>a.removeAttribute('target'));   /* demo phone frame: Shop stays in the phone */
+function openApp(u){if(self!==top){location.href=u;return}   /* inside the demo's phone frame: stay in the phone */
+  const w=window.open(u,'quick-app');if(!w)location.href=u}
 const target=(x,y)=>{const el=document.elementFromPoint(x,y);return el&&el.closest('[data-go],[data-page],[data-href]')};
 let down=null,lastTouch=0;
 function start(x,y){down={x,y,t:Date.now()}}

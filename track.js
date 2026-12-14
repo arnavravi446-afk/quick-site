@@ -102,6 +102,7 @@
     const [h] = words(o);
     pill.innerHTML = `<span class="tp-dot"></span><span><b>${esc(h)}</b><small>Order #${esc(o.id)} · tap to track</small></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M9 6l6 6-6 6"/></svg>`;
   }
+  window.openTrack = id => { if (!Q.get(id)) return; tid = id; try { localStorage.setItem(TKEY, tid) } catch (e) { } open(true) };
   function open(fresh) { const o = tid && Q.get(tid); if (!o) return; draw(o, fresh); el.classList.add('show'); document.body.classList.add('lock'); pill.classList.remove('show') }
   function close() { el.classList.remove('show'); document.body.classList.remove('lock'); sync() }
   function sync() {

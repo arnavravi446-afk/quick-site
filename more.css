@@ -1,0 +1,21 @@
+/* Buy Again and Account sheets (more.js) */
+.sheet.more{padding-bottom:28px}
+.mpad{padding:0 16px}
+.mnote{font-size:12.5px;color:var(--mute);margin:4px 0 10px}
+.sheet.more .ri{background:var(--bg)}
+.mo{background:var(--bg);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.mo-h{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px}
+.mo-h span{font-weight:800}
+.mo-its{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 10px}
+.mo-its span{font-size:12px;background:#fff;padding:3px 8px;border-radius:8px;color:#3D4740}
+.mo-go{width:100%;height:42px;border:0;border-radius:12px;background:var(--g);color:#fff;font:inherit;font-weight:700;font-size:14px;cursor:pointer;transition:transform .2s}
+.mo-go:active{transform:scale(.97)}
+.acc-h{display:flex;align-items:center;gap:12px;padding:6px 60px 16px 16px}
+.acc-av{width:52px;height:52px;border-radius:16px;background:var(--g);color:#fff;font-family:var(--display);font-weight:800;font-size:19px;display:flex;align-items:center;justify-content:center;flex:none}
+.acc-h b{display:block;font-family:var(--display);font-size:19px;font-weight:800}
+.acc-h span{font-size:12.5px;color:var(--mute)}
+.acc-r{display:flex;align-items:center;width:100%;gap:10px;text-align:left;border:0;background:var(--bg);border-radius:14px;padding:12px 14px;margin-bottom:8px;font:inherit;color:var(--ink);text-decoration:none}
+button.acc-r,a.acc-r{cursor:pointer}
+.acc-r span{flex:1;font-size:14px;font-weight:600}
+.acc-r small{display:block;font-size:12px;font-weight:500;color:var(--mute);margin-top:1px}
+.acc-r i{font-style:normal;color:var(--g);font-weight:800;font-size:18px}
