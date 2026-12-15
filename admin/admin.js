@@ -24,6 +24,7 @@ const P = {
   payments: '<rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h3"/>',
   products: '<path d="M12 3.5 20 7.5v9L12 20.5 4 16.5v-9Z"/><path d="m4 7.5 8 4 8-4M12 11.5v9"/>',
   categories: '<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4z"/><circle cx="16.5" cy="16.5" r="3.5"/>',
+  appHome: '<rect x="6" y="2.5" width="12" height="19" rx="2.6"/><path d="M9 6.5h6M9 9.5h6v4.5H9zM11 18h2"/>',
   offers: '<path d="M10.6 3.6a2 2 0 0 1 2.8 0l1.2 1.2 1.7-.2a2 2 0 0 1 2.2 2.2l-.2 1.7 1.2 1.2a2 2 0 0 1 0 2.8l-1.2 1.2.2 1.7a2 2 0 0 1-2.2 2.2l-1.7-.2-1.2 1.2a2 2 0 0 1-2.8 0l-1.2-1.2-1.7.2a2 2 0 0 1-2.2-2.2l.2-1.7-1.2-1.2a2 2 0 0 1 0-2.8l1.2-1.2-.2-1.7a2 2 0 0 1 2.2-2.2l1.7.2Z"/><path d="m9.5 14.5 5-5M9.6 9.6h.01M14.4 14.4h.01"/>',
   customers: '<circle cx="9" cy="8.5" r="3.5"/><path d="M3 19.5c.8-3.2 3.2-5 6-5s5.2 1.8 6 5"/><path d="M15.5 5.2a3.3 3.3 0 0 1 0 6.6M17.5 14.8c1.8.6 3 2.2 3.5 4.7"/>',
   riders: '<circle cx="6" cy="17" r="2.8"/><circle cx="18" cy="17" r="2.8"/><path d="M6 17h6l3-7h3M13.5 6.5h3l1.5 3.5M9 10.5h4"/>',
@@ -127,7 +128,7 @@ const mins = t => Math.floor((now() - t) / MIN);
 const NAV = [
   ['Today', [['overview', 'Home'], ['orders', 'Orders'], ['payments', 'Payments']]],
   ['Products', [['products', 'Products and prices'], ['categories', 'Categories'], ['inventory', 'Stock']]],
-  ['Marketing', [['offers', 'Offers'], ['flyer', 'Weekly flyer'], ['campaigns', 'Campaigns']]],
+  ['Marketing', [['appHome', 'App home screen'], ['offers', 'Offers'], ['flyer', 'Weekly flyer'], ['campaigns', 'Campaigns']]],
   ['Customers', [['customers', 'Customers'], ['support', 'Support']]],
   ['Delivery', [['stores', 'Stores and zones'], ['riders', 'Riders'], ['staff', 'Store staff']]],
   ['Setup', [['settings', 'Delivery rules']]]
@@ -140,6 +141,7 @@ const DESC = {
   products: 'Add products, set prices, show or hide them in the app',
   categories: 'The aisles in the app and their order',
   inventory: 'Stock on the shelves, reorders and expiry dates',
+  appHome: 'Banners, the flash sale and the product bands customers see first',
   offers: 'Discounts and flash sales shown in the app',
   flyer: 'The weekly printed flyer customers can flip and tap',
   campaigns: 'Push messages and coupons to groups of customers',
@@ -1029,7 +1031,7 @@ const VIEWS = { overview, orders, payments, products };
 window.QA = { Q, $, $$, esc, catNames, fieldErr, downloadCSV, nf, nf2, aed, short, MIN, DAY, I, chip, tag, payTag, delta, countUp, spark, lineChart, barChart, segPill, vtable, ago, mins, now,
   S, ctx, inStore, inScope, scopedStores, scopeName, storeName, isActive, isLate, isRisk, eta, elapsed, delMin, activeOrders, scopedActive, riderState, RSTATE, autoAssign,
   shelfOf, velocity, soldMap, load, storeActive, storeCard, bindStores, fmtMS, fmtMin, pct, gmv, today, stockOuts, promoFor, rowLatest, clockCell,
-  openOrder, openSheet, closeSheet, stockSheet, byId, rerenderLight, rollTo, VIEWS, onCleanup: f => cleanups.push(f), onChange: null, openCustomer: null };
+  openOrder, openSheet, closeSheet, stockSheet, shrinkPhoto, byId, rerenderLight, rollTo, VIEWS, onCleanup: f => cleanups.push(f), onChange: null, openCustomer: null };
 
 /* ---------- Ctrl K ---------- */
 const pal = $('#pal'), palIn = $('#palIn'), palList = $('#palList');

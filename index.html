@@ -567,9 +567,9 @@ body.lock{overflow:hidden}
   <div class="shorts"><div class="hs" id="shorts"></div></div>
 </div>
 
-<section class="fresh"><div class="sh"><h2 class="D">Freshness Everyday<small>Priced per kg · cleaned free</small></h2><a>See all</a></div><div class="grid" id="fish"></div></section>
+<section class="fresh" id="secFish"><div class="sh"><h2 class="D">Freshness Everyday<small>Priced per kg · cleaned free</small></h2><a>See all</a></div><div class="grid" id="fish"></div></section>
 
-<section class="sec crazy"><div class="sh"><h2 class="D">Crazy Deals</h2><a>See all</a></div><div class="grid" id="crazy"></div></section>
+<section class="sec crazy" id="secCrazy"><div class="sh"><h2 class="D">Crazy Deals</h2><a>See all</a></div><div class="grid" id="crazy"></div></section>
 
 <section class="flash pre" id="flashsec">
   <div class="streaks"><i></i><i></i><i></i></div>
@@ -581,7 +581,7 @@ body.lock{overflow:hidden}
 
 <div class="banners" id="banners"></div><div class="dots" id="dots"></div>
 
-<section class="feature">
+<section class="feature" id="secDairy">
   <div class="cover"><h2 class="D">Chilled &amp;<br>Dairy</h2><p>Kept cold all the way to you</p>
     <img src="https://www.themealdb.com/images/ingredients/Milk-Medium.png" style="right:86px;bottom:4px;height:100px" alt="">
     <img src="https://www.themealdb.com/images/ingredients/Yogurt-Medium.png" style="right:30px;bottom:4px;height:66px" alt="">
@@ -593,7 +593,7 @@ body.lock{overflow:hidden}
 
 <div class="kitchen"><div class="txt"><b class="D">Quick <span>Kitchen</span></b><p>Hot grills and curries, packed and delivered in minutes.</p><span class="go">Order hot food</span></div><img src="https://www.themealdb.com/images/ingredients/Chicken-Medium.png" alt=""></div>
 
-<section class="sec ready"><div class="sh"><h2 class="D">Ready to Eat</h2><a>See all</a></div><div class="grid one" id="ready"></div></section>
+<section class="sec ready" id="secReady"><div class="sh"><h2 class="D">Ready to Eat</h2><a>See all</a></div><div class="grid one" id="ready"></div></section>
 <footer class="foot"><img src="img/logo.jpg" alt="Quick Supermarket logo" loading="lazy"><div class="fi"><b>Quick Supermarket</b><span>Branch 3 · Al Safa Building, Sharjah · Open daily</span></div><div class="fl"><a href="tel:+97165549959">Call 06 554 9959</a><a class="wa" href="https://wa.me/971529625566" target="_blank" rel="noopener">WhatsApp</a></div></footer>
 <p class="copy">© <span id="yr"></span> Quick Supermarket | Hypermarket, UAE</p>
 
@@ -629,6 +629,7 @@ body.lock{overflow:hidden}
 <script src="/flyer/flyer-data.js"></script>
 <script src="/flyer/live.js?v=2"></script>
 <script src="/rider/orders.js"></script>
+<script src="/home/home-data.js?v=1"></script>
 <script>
 /* product photos: the 250 px 'Medium' cut (about a third of the full file); the product sheet loads the full one */
 const M=n=>`https://www.themealdb.com/images/ingredients/${encodeURIComponent(n)}-Medium.png`;
@@ -684,17 +685,30 @@ let hold=0,acc=0;['pointerdown','touchstart','wheel'].forEach(ev=>sh.addEventLis
 /* products */
 const prod={};let pi=0;
 const clock='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
-function card(p,opt){const k='p'+(pi++);prod[k]={n:p.n,pr:p.p,base:p.p,img:p.i,q:p.q,o:p.o,photo:p.photo,w:1,cut:p.photo?'Whole, cleaned':''};const off=p.o?Math.round((1-p.p/p.o)*100):0;
+function card(p,opt){let k=Object.keys(prod).find(x=>x[0]==='p'&&prod[x].n===p.n&&prod[x].base===p.p);if(k)Object.assign(prod[k],{img:p.i,q:p.q,o:p.o,photo:p.photo});else{k='p'+(pi++);prod[k]={n:p.n,pr:p.p,base:p.p,img:p.i,q:p.q,o:p.o,photo:p.photo,w:1,cut:p.photo?'Whole, cleaned':''}}const off=p.o?Math.round((1-p.p/p.o)*100):0;
  const price=opt.tag?`<span class="ftag D"><small>AED</small><b>${p.p.toFixed(2)}</b></span>`:`<b>AED ${p.p.toFixed(2)}</b>${p.o?`<s>AED ${p.o.toFixed(2)}</s>`:''}`;
  return `<div class="p" style="--i:${opt.i||0}">${off?`<span class="off">${off}%<br>OFF</span>`:''}<div class="im"><img class="${p.photo?'photo':''}" src="${p.i}" alt="" loading="lazy"><button class="add" data-k="${k}">ADD<span class="st"><i data-a="-">−</i><span class="num"><span>1</span></span><i data-a="+">+</i></span></button></div><div class="body"><span class="mins">${clock}20 MINS</span><div class="nm">${p.n}</div><div class="qty">${p.q}</div>${opt.claim!=null?`<div class="claimt">${opt.claim}% claimed</div><div class="claim"><i style="width:${opt.claim}%"></i></div>`:''}<div class="row"><div class="pr">${price}</div></div></div></div>`}
 function fill(id,list,opt={}){const el=$(id);if(opt.claims)opt.cl=opt.claims;
  el.innerHTML=list.map((p,i)=>card(p,{...opt,i,claim:opt.cl?opt.cl[i]:null})).join('');el.classList.add('skel')}
 
-fill('fish',[{n:"Ruhu Fish",q:"1 kg",p:18.95,i:"img/ruhu.jpg",photo:1},{n:"CD Mullan Fish",q:"1 kg",p:17.95,i:"img/mullan.jpg",photo:1},{n:"Yellow Fin Tuna",q:"1 kg",p:25.50,i:"img/tuna.jpg",photo:1},{n:"Kalanji Fish",q:"1 kg",p:29.95,i:"img/kalanji.jpg",photo:1},{n:"Manthal Fish",q:"1 kg",p:12.95,i:"img/manthal.jpg",photo:1},{n:"Tilapia Fish",q:"1 kg",p:11.95,i:"img/tilapia.jpg",photo:1}],{tag:1});
-fill('crazy',[{n:"Basmati Rice",q:"5 kg",p:32.95,o:49.00,i:M("Basmati Rice")},{n:"Sunflower Oil",q:"1.8 L",p:14.95,o:21.50,i:M("Sunflower Oil")},{n:"Dark Chocolate",q:"100 g",p:6.95,o:11.25,i:M("Dark Chocolate")},{n:"Extra Virgin Olive Oil",q:"500 ml",p:24.50,o:36.00,i:M("Olive Oil")},{n:"Roasted Peanuts",q:"400 g",p:7.25,o:10.50,i:M("Peanuts")},{n:"Kabuli Chickpeas",q:"1 kg",p:8.95,o:12.90,i:M("Chickpeas")}]);
-fill('flashgrid',[{n:"Fresh Salmon Fillet",q:"500 g",p:34.95,o:58.00,i:M("Salmon")},{n:"Whole Fresh Chicken",q:"1 kg",p:13.50,o:19.75,i:M("Chicken")},{n:"Jumbo Prawns",q:"500 g",p:29.90,o:45.00,i:M("Prawns")},{n:"Farm Eggs",q:"30 pcs",p:17.95,o:24.00,i:M("Eggs")},{n:"Alphonso Mango",q:"1 kg",p:15.50,o:22.00,i:M("Mango")},{n:"Fresh Lemons",q:"1 kg",p:5.95,o:8.50,i:M("Lemon")}],{claims:[82,64,91,47,73,38]});
-fill('dairy',[{n:"Full Cream Fresh Milk",q:"2 L",p:11.90,o:13.50,i:M("Milk")},{n:"Natural Set Yogurt",q:"1 kg",p:6.50,o:7.95,i:M("Yogurt")},{n:"Salted Butter",q:"400 g",p:17.50,o:19.95,i:M("Butter")},{n:"Fresh Mozzarella",q:"200 g",p:11.20,o:14.95,i:M("Mozzarella")},{n:"Cream Cheese Spread",q:"300 g",p:13.25,i:M("Cream Cheese")},{n:"Cheddar Block",q:"400 g",p:18.90,o:23.00,i:M("Cheddar Cheese")}]);
-fill('ready',[{n:"Grilled Chicken Lemon & Herb",q:"1 pc",p:18.90,i:M("Chicken")},{n:"Spiced Chickpea Salad",q:"200 g",p:4.90,i:M("Chickpeas")},{n:"Masala Peanuts",q:"1 pkt",p:8.00,i:M("Peanuts")},{n:"Fresh Garlic Paste",q:"300 g",p:8.25,i:M("Garlic")},{n:"Garlic Bread Loaf",q:"1 pc",p:6.50,i:M("Bread")}]);
+/* home screen: drawn from QuickHome (home/home-data.js), which the admin's "App home screen" page edits */
+let H=QuickHome.get();
+const escH=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const claimOf=n=>{let h=7;for(const c of n)h=(h*31+c.charCodeAt(0))%997;return 35+h%60};
+const SECS=[['fish','secFish',{tag:1}],['crazy','secCrazy',{}],['dairy','secDairy',{}],['ready','secReady',{}]];
+function renderHome(h){
+ const t=document.querySelector('.hero .ttl');t.querySelector('b').textContent=h.hero.big;t.querySelector('i').textContent=h.hero.tag;t.querySelector('i').style.display=h.hero.tag?'':'none';t.querySelector('p').textContent=h.hero.line;
+ const fl=QuickHome.flashLive(h);t.querySelector('.hcta').setAttribute('href',fl?'#flashsec':'#crazy');
+ SECS.forEach(([k,sid,opt])=>{const s=h.sec[k],el=$(sid),show=s.on&&s.items.length>0;el.style.display=show?'':'none';if(!show)return;
+  fill(k,s.items,opt);const h2=el.querySelector('h2');
+  if(k==='fish')h2.innerHTML=escH(s.t)+(s.s?`<small>${escH(s.s)}</small>`:'');
+  else if(k==='dairy'){h2.innerHTML=escH(s.t).replace(/ (&amp;|and) /,' $1<br>');el.querySelector('.cover p').textContent=s.s}
+  else h2.textContent=s.t});
+ $('flashsec').style.display=fl?'':'none';
+ if(fl){fill('flashgrid',h.flash.items,{claims:h.flash.items.map(x=>claimOf(x.n))});
+  if(h.flash.ends){const l=Math.max(0,Math.round((h.flash.ends-Date.now())/1000));$('h').firstChild.textContent=Math.floor(l/3600);$('m').firstChild.textContent=Math.floor(l%3600/60);$('s').firstChild.textContent=l%60}}}
+renderHome(H);
+
 
 /* skeleton until the section scrolls in and its images load (video) */
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const g=e.target;io.unobserve(g);
@@ -717,15 +731,19 @@ const ess=[["Rice","Basmati Rice"],["Flour","Flour"],["Sugar","Sugar"],["Oil","S
 $('ess').innerHTML=ess.map(e=>`<div class="ec">${e[0]}<img src="${M(e[1])}" alt="" loading="lazy"></div>`).join('');
 
 /* banners */
-const bans=[["Butter Week","4 – 10 Dec · extra 20% off","Butter","#FFE9A8","#5C4000"],["Weekend Fish Market","Fri – Sun · fresh from the port","Tuna","#CDEBFA","#0B4F78"],["Winter Fruit Fest","Up to 35% off fruit","Mango","#FFD8C2","#7A2806"]];
+let bi=0;
 const flyerOn=window.FLYER&&Date.now()<new Date(FLYER.validTo).getTime();
-if(flyerOn)bans.unshift(['This week\'s flyer',`${FLYER.title} · ${FLYER.month} ${FLYER.days[0]}–${FLYER.days[FLYER.days.length-1]}`,FLYER.pages&&FLYER.items[0]?FLYER.items[0].img:'/flyer/img/oiltree.webp','#FFD43B','#1A1512','/flyer/']);
-$('banners').innerHTML=bans.map(b=>`<${b[5]?'a href="'+b[5]+'"':'div'} class="bn" style="background:${b[3]};color:${b[4]}"><h3 class="D">${b[0]}</h3><p>${b[1]}</p><span class="go" style="background:${b[4]};color:${b[3]}">${b[5]?'OPEN FLYER':'SHOP NOW'}</span><img src="${b[2].startsWith('/')?b[2]:M(b[2])}" alt=""></${b[5]?'a':'div'}>`).join('');
-$('dots').innerHTML=bans.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('');
-const bEl=$('banners');let bi=0,btouch=0;
+let bans=[];
+function drawBans(h){bans=h.banners.filter(b=>b.on).map(b=>{const c=QuickHome.PAL[b.pal]||QuickHome.PAL[0];return [escH(b.t),escH(b.s),b.img,c[0],c[1],b.go]});
+ if(flyerOn)bans.unshift(['This week\'s flyer',`${FLYER.title} · ${FLYER.month} ${FLYER.days[0]}–${FLYER.days[FLYER.days.length-1]}`,FLYER.pages&&FLYER.items[0]?FLYER.items[0].img:'/flyer/img/oiltree.webp','#FFD43B','#1A1512','/flyer/']);
+ $('banners').innerHTML=bans.map(b=>`<${b[5]?'a href="'+b[5]+'"':'div'} class="bn" style="background:${b[3]};color:${b[4]}"><h3 class="D">${b[0]}</h3><p>${b[1]}</p><span class="go" style="background:${b[4]};color:${b[3]}">${b[5]==='/flyer/'?'OPEN FLYER':'SHOP NOW'}</span><img src="${/^(https?:|\/|data:|img\/)/.test(b[2])?b[2]:M(b[2])}" alt=""></${b[5]?'a':'div'}>`).join('');
+ $('dots').innerHTML=bans.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('');
+ $('banners').style.display=$('dots').style.display=bans.length?'':'none';bi=0;$('banners').scrollLeft=0}
+const bEl=$('banners');let btouch=0;
 bEl.addEventListener('scroll',()=>{bi=Math.round(bEl.scrollLeft/(bEl.firstChild.offsetWidth+10));[...$('dots').children].forEach((d,j)=>d.classList.toggle('on',bi===j))},{passive:true});
 bEl.addEventListener('pointerdown',()=>btouch=Date.now());
-setInterval(()=>{if(Date.now()-btouch<6000)return;bEl.scrollTo({left:((bi+1)%bans.length)*(bEl.firstChild.offsetWidth+10)})},4000);
+drawBans(H);
+setInterval(()=>{if(Date.now()-btouch<6000||bans.length<2)return;bEl.scrollTo({left:((bi+1)%bans.length)*(bEl.firstChild.offsetWidth+10)})},4000);
 
 /* typing search hint (video) */
 /* search hint: product words roll up with their photo */
@@ -758,7 +776,7 @@ addEventListener('scroll',()=>{const y=scrollY;st.classList.toggle('frost',$('ca
 /* countdown: digits roll up */
 let left=18*60+49;
 const roll=(id,v)=>{const b=$(id),s=b.firstChild;if(s.textContent==v)return;s.style.transform='translateY(-100%)';setTimeout(()=>{s.style.transition='none';s.textContent=v;s.style.transform='translateY(100%)';void s.offsetWidth;s.style.transition='';s.style.transform=''},180)};
-setInterval(()=>{left=left>0?left-1:3600;roll('h',Math.floor(left/3600));roll('m',Math.floor(left%3600/60));roll('s',left%60)},1000);
+setInterval(()=>{if(H.flash.ends){left=Math.max(0,Math.round((H.flash.ends-Date.now())/1000));if(!left&&$('flashsec').style.display!=='none'){renderHome(H);return}}else left=left>0?left-1:3600;roll('h',Math.floor(left/3600));roll('m',Math.floor(left%3600/60));roll('s',left%60)},1000);
 
 /* product sheet: tap a card to open, drag down or tap outside to close */
 const sheet=$('sheet'),scrim=$('scrim');let sk=null;
@@ -859,6 +877,7 @@ $('toflyer').addEventListener('click',e=>{
   let o=null;try{o=window.opener&&!window.opener.closed&&window.opener.location.pathname.startsWith('/flyer')?window.opener:null}catch(_){}
   if(o){e.preventDefault();o.focus();window.close();setTimeout(()=>{location.href='/flyer/'},400);return}
   if(document.referrer.includes('/flyer')&&history.length>1){e.preventDefault();history.back()}});
+QuickHome.onChange(h=>{H=h;renderHome(h);drawBans(h);document.querySelectorAll('.grid.skel').forEach(g=>io.observe(g));order.forEach(syncCards)});
 </script>
 <script src="/more.js?v=2"></script>
 <script src="/track.js?v=6"></script>
