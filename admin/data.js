@@ -79,7 +79,34 @@
   };
   const addProduct = d => { const p = mkProd(d); products.push(p); added.products.push({ name: p.name, cat: p.cat, base: p.base, img: p.img, sku: p.sku, stock: d.stock, only: d.only || null, on: p.on }); return { p, saved: saveAdded() }; };
   if (!Array.isArray(added.removed)) added.removed = [];
-  if (!added.catMoves || typeof added.catMoves !== 'object') added.catMoves = {};   /* sample product position -> new category */
+  if (!added.catMoves || typeof added.catMoves !== 'object') added.catMoves = {};
+  if (!added.edits || typeof added.edits !== 'object') added.edits = {};          /* sku -> edited name, category, price, photo, in app */
+  if (!added.stockAdd || typeof added.stockAdd !== 'object') added.stockAdd = {};  /* sku -> units added per store */
+  const entryOf = p => p.id >= SAMPLE_N ? added.products.find(a => a.sku === p.sku) : null;
+  const editProduct = (id, e) => {
+    const p = products[id]; if (!p) return false;
+    const name = clean(e.name) || p.name, cat = clean(e.cat) || p.cat, base = Math.round((+e.base || p.base) * 100) / 100, img = safeImg(e.img);
+    p.name = name; p.cat = cat; p.base = base; p.on = !!e.on; if (img) p.img = img;
+    const x = entryOf(p);
+    if (x) Object.assign(x, { name, cat, base, on: p.on }, img ? { img } : {});
+    else { added.edits[p.sku] = Object.assign(added.edits[p.sku] || {}, { name, cat, base, on: p.on }, img ? { img } : {}); delete added.catMoves[id]; }
+    return saveAdded();
+  };
+  const addStock = (id, per) => {
+    const p = products[id]; if (!p) return false;
+    const rec = added.stockAdd[p.sku] = added.stockAdd[p.sku] || {};
+    Object.entries(per).forEach(([sid, n]) => { n = Math.max(0, Math.round(+n || 0)); if (!n || p.st[sid] == null) return; p.st[sid] += n; rec[sid] = (rec[sid] || 0) + n; });
+    return saveAdded();
+  };
+  const renameCategory = (old, nw) => {
+    nw = clean(nw); if (!nw) return false;
+    products.filter(p => !p.gone && p.cat === old).forEach(p => {
+      p.cat = nw; const x = entryOf(p);
+      if (x) x.cat = nw; else if (added.edits[p.sku]) added.edits[p.sku].cat = nw; else added.catMoves[p.id] = nw;
+    });
+    added.cats = added.cats.map(c => c === old ? nw : c);
+    return saveAdded();
+  };   /* sample product position -> new category */
   const removeProduct = id => {
     const p = products[id]; if (!p || p.gone) return false;
     p.gone = true; p.on = false;
@@ -292,9 +319,14 @@
   const SAMPLE_N = products.length;
   Object.keys(added.catMoves).forEach(i => { if (products[i]) products[i].cat = clean(added.catMoves[i]) || products[i].cat; });
   added.removed.forEach(i => { if (products[i]) { products[i].gone = true; products[i].on = false; } });
-  added.products.forEach(d => products.push(mkProd(d)));   /* after the sample orders, so they stay the same */
+  added.products.forEach(d => products.push(mkProd(d)));
+  products.forEach(p => {
+    const e = p.id < SAMPLE_N && added.edits[p.sku];
+    if (e) { if (e.name) p.name = clean(e.name); if (e.cat) p.cat = clean(e.cat); if (+e.base > 0) p.base = +e.base; if (safeImg(e.img)) p.img = e.img; if (typeof e.on === 'boolean' && !p.gone) p.on = e.on; }
+    const a = added.stockAdd[p.sku]; if (a) Object.entries(a).forEach(([sid, n]) => { if (p.st[sid] != null) p.st[sid] += Math.max(0, +n || 0); });
+  });   /* after the sample orders, so they stay the same */
   window.QD = { products, orders, riders, applicants, staff, staffApplicants, customers, custById, tickets, promos, campaigns, coupons, automations,
-    stores, storeById, areas, pos, areaKm, priceAt, ctx, addProduct, addCategory, removeProduct, removeCategory, live: () => products.filter(p => !p.gone), cleanName: clean, get addedCats() { return added.cats }, methods, now, today0, rnd, pick, statusAt, zoneCust,
+    stores, storeById, areas, pos, areaKm, priceAt, ctx, addProduct, addCategory, removeProduct, removeCategory, editProduct, addStock, renameCategory, live: () => products.filter(p => !p.gone), cleanName: clean, get addedCats() { return added.cats }, methods, now, today0, rnd, pick, statusAt, zoneCust,
     mkOrder: (t, st, o2) => { const o = mkOrder(t, st, Object.assign({ live: true }, o2 || {})); custById[o.cid].orders.unshift(o); return o; },
     TARGET: 15, stageStd: { new: 1, accepted: 3, packing: 1, out: 10 }, overload: 85,
     methodName: { card: 'Card', apple: 'Apple Pay', cod: 'Cash on delivery', wallet: 'Quick wallet' },

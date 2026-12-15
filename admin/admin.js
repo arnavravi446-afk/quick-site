@@ -882,20 +882,22 @@ function importSheet(done) {
     });
   });
 }
-function productSheet(done) {
+function productSheet(done, ep) {
   const all = ctx.store === 'all', cats = catNames();
   let photo = '';
-  openSheet(`<div class="sheet-h"><div style="flex:1"><h3>Add a product</h3><p>${all ? 'It goes on sale at every store' : 'It goes on sale at ' + storeName(ctx.store) + ' only'}, as soon as you add it.</p></div><button class="icon-btn" id="shX" aria-label="Close">${I('x')}</button></div>
+  openSheet(`<div class="sheet-h"><div style="flex:1"><h3>${ep ? 'Edit product' : 'Add a product'}</h3><p>${ep ? esc(ep.sku) + ' · changes show in the app straight away' : (all ? 'It goes on sale at every store' : 'It goes on sale at ' + storeName(ctx.store) + ' only') + ', as soon as you add it.'}</p></div><button class="icon-btn" id="shX" aria-label="Close">${I('x')}</button></div>
   <div class="sheet-b"><div class="form one np">
-    <label class="np-drop" id="npDrop"><input type="file" accept="image/png,image/jpeg,image/webp" id="npImg"><img id="npPrev" alt="" hidden><span class="np-hint" id="npHint">${I('plus', 2)}<b>Add a photo</b><small>Optional. A square photo on white looks best.</small></span><em class="err"></em></label>
-    <label><span>Product name</span><input id="npN" placeholder="For example, Fresh milk 1L" maxlength="60" autocomplete="off"><em class="err"></em></label>
-    <label><span>Category</span><select id="npC">${cats.map(c => `<option>${esc(c)}</option>`).join('')}<option value="__new">New category…</option></select></label>
+    <label class="np-drop" id="npDrop"><input type="file" accept="image/png,image/jpeg,image/webp" id="npImg"><img id="npPrev" alt="" ${ep && ep.img ? `src="${ep.img}"` : 'hidden'}><span class="np-hint" id="npHint">${I('plus', 2)}<b>${ep ? 'Change the photo' : 'Add a photo'}</b><small>${ep ? 'Leave it to keep the current one.' : 'Optional. A square photo on white looks best.'}</small></span><em class="err"></em></label>
+    <label><span>Product name</span><input id="npN" placeholder="For example, Fresh milk 1L" maxlength="60" autocomplete="off" value="${ep ? esc(ep.name) : ''}"><em class="err"></em></label>
+    <label><span>Category</span><select id="npC">${cats.map(c => `<option ${ep && ep.cat === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}<option value="__new">New category…</option></select></label>
     <label id="npCnW" hidden><span>New category name</span><input id="npCn" maxlength="30" autocomplete="off" placeholder="For example, Frozen"><em class="err"></em></label>
-    <div class="np-2"><label><span>Price, AED</span><input id="npP" type="number" min="0" step="0.25" inputmode="decimal" placeholder="0.00"><em class="err"></em></label>
-    <label><span>Stock ${all ? 'at each store' : 'at this store'}</span><input id="npS" type="number" min="0" step="1" inputmode="numeric" value="20"><em class="err"></em></label></div>
-    <div class="set-r np-on"><div><b>Show in the app</b><span>Turn off to add it now and sell it later</span></div><button class="tog" role="switch" aria-checked="true" id="npOn" type="button" aria-label="Show in the app"></button></div>
+    <div class="np-2"><label><span>${ep ? 'Base price, AED' : 'Price, AED'}</span><input id="npP" type="number" min="0" step="0.25" inputmode="decimal" placeholder="0.00" value="${ep ? ep.base : ''}"><em class="err"></em></label>
+    <label ${ep ? 'hidden' : ''}><span>Stock ${all ? 'at each store' : 'at this store'}</span><input id="npS" type="number" min="0" step="1" inputmode="numeric" value="20"><em class="err"></em></label></div>
+    <div class="set-r np-on"><div><b>Show in the app</b><span>Turn off to add it now and sell it later</span></div><button class="tog" role="switch" aria-checked="${ep ? !!ep.on : true}" id="npOn" type="button" aria-label="Show in the app"></button></div>
+    ${ep ? `<p class="muted np-note">Stock is added with <b>Add stock</b> on the product row. Store prices are set by picking a store at the top.</p>` : ''}
   </div></div>
-  <div class="sheet-f"><button class="btn btn-ghost" id="npX" type="button">Cancel</button><button class="btn btn-pri" id="npGo" type="button">Add product</button></div>`, () => {
+  <div class="sheet-f"><button class="btn btn-ghost" id="npX" type="button">Cancel</button><button class="btn btn-pri" id="npGo" type="button">${ep ? 'Save changes' : 'Add product'}</button></div>`, () => {
+    if (ep && ep.img) $('#npDrop').classList.add('has');
     $('#npX').addEventListener('click', closeSheet);
     setTimeout(() => $('#npN').focus(), 250);
     $('#npOn').addEventListener('click', e => { const t = e.currentTarget; t.setAttribute('aria-checked', t.getAttribute('aria-checked') !== 'true'); });
@@ -909,12 +911,13 @@ function productSheet(done) {
     $('#npGo').addEventListener('click', () => {
       const name = Q.cleanName($('#npN').value), price = +$('#npP').value, stock = $('#npS').value === '' ? 0 : +$('#npS').value;
       let cat = $('#npC').value; const nw = cat === '__new'; if (nw) cat = Q.cleanName($('#npCn').value);
-      let ok = fieldErr($('#npN'), !name ? 'Give the product a name' : Q.live().some(p => p.name.toLowerCase() === name.toLowerCase()) ? 'A product with this name already exists' : '');
+      let ok = fieldErr($('#npN'), !name ? 'Give the product a name' : Q.live().some(p => p !== ep && p.name.toLowerCase() === name.toLowerCase()) ? 'A product with this name already exists' : '');
       if (nw) ok = fieldErr($('#npCn'), !cat ? 'Name the new category' : '') && ok;
       ok = fieldErr($('#npP'), !$('#npP').value ? 'Enter a price' : !(price > 0) ? 'The price must be more than 0' : price > 10000 ? 'That price looks too high' : '') && ok;
       ok = fieldErr($('#npS'), !(stock >= 0) || !Number.isInteger(stock) ? 'Stock is a whole number, 0 or more' : '') && ok;
       if (!ok) { const b = $('.np .bad input'); if (b) b.focus(); return; }
       if (nw) { const hit = catNames().find(c => c.toLowerCase() === cat.toLowerCase()); if (hit) cat = hit; else { Q.addCategory(cat); if (Q.catOrder) Q.catOrder.push({ n: cat, on: true }); } }
+      if (ep) { const sv = Q.editProduct(ep.id, { name, cat, base: price, img: photo, on: $('#npOn').getAttribute('aria-checked') === 'true' }); closeSheet(); done(ep); if (!sv) alert('Saved, but this browser is full, so the change will be gone after a reload.'); return; }
       const r = Q.addProduct({ name, cat, base: Math.round(price * 100) / 100, img: photo, stock, only: all ? null : ctx.store, on: $('#npOn').getAttribute('aria-checked') === 'true' });
       shelfOf(r.p.id); closeSheet(); done(r.p);
       if (!r.saved) alert('Added, but this browser is full, so it will be gone after a reload.');
@@ -923,6 +926,35 @@ function productSheet(done) {
   });
 }
 
+function stockSheet(p, done) {
+  const SS = scopedStores();
+  openSheet(`<div class="sheet-h"><div style="flex:1"><h3>Add stock</h3><p>${esc(p.name)} · ${esc(p.sku)}</p></div><button class="icon-btn" id="shX" aria-label="Close">${I('x')}</button></div>
+    <div class="sheet-b"><div class="form one np">
+      <label><span>Why</span><select id="asWhy"><option>Supplier delivery</option><option>Found in a stock count</option><option>Returned to shelf</option></select></label>
+      ${SS.length > 1 ? `<label><span>Same amount at every store</span><input id="asAll" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></label>` : ''}
+      <div class="as-l">${SS.map(x => `<div class="as-r" data-s="${x.id}"><div><b>${esc(x.name)}</b><span>On the shelf now <b class="num">${p.st[x.id]}</b></span></div>
+        <div class="as-q"><button type="button" class="mini-b" data-d="-1" aria-label="Less at ${esc(x.name)}">−</button><input type="number" min="0" max="9999" step="1" inputmode="numeric" value="0" aria-label="Units to add at ${esc(x.name)}"><button type="button" class="mini-b" data-d="1" aria-label="More at ${esc(x.name)}">+</button></div>
+        <span class="as-n">= <b class="num">${p.st[x.id]}</b></span></div>`).join('')}</div>
+      <em class="err" id="asErr"></em>
+    </div></div>
+    <div class="sheet-f"><button class="btn btn-ghost" id="asX" type="button">Cancel</button><button class="btn btn-pri" id="asGo" type="button">Add stock</button></div>`, () => {
+    $('#asX').addEventListener('click', closeSheet);
+    const rowsEl = () => $$('.as-r', sheet);
+    const sync = () => { let tot = 0; rowsEl().forEach(r => { const i = $('input', r), n = Math.max(0, Math.min(9999, Math.round(+i.value || 0))); tot += n; $('.as-n b', r).textContent = p.st[r.dataset.s] + n; }); $('#asGo').textContent = tot ? `Add ${nf.format(tot)} units` : 'Add stock'; $('#asErr').textContent = ''; };
+    $('.sheet-b', sheet).addEventListener('input', e => { if (e.target.id === 'asAll') rowsEl().forEach(r => { $('input', r).value = e.target.value; }); sync(); });
+    sheet.onclick = e => { const b = e.target.closest('[data-d]'); if (!b) return; const i = $('input', b.closest('.as-r')); i.value = Math.max(0, (+i.value || 0) + (+b.dataset.d) * (p.per ? 6 : 12)); sync(); };
+    setTimeout(() => { const f = $('#asAll') || $('.as-r input', sheet); f.focus(); f.select(); }, 250);
+    $('#asGo').addEventListener('click', () => {
+      const per = {}; let bad = false, tot = 0;
+      rowsEl().forEach(r => { const v = +$('input', r).value; if (!(v >= 0) || !Number.isInteger(v) || v > 9999) bad = true; else if (v) { per[r.dataset.s] = v; tot += v; } });
+      if (bad) { $('#asErr').textContent = 'Use whole numbers from 0 to 9,999'; return; }
+      if (!tot) { $('#asErr').textContent = 'Enter how many units arrived'; return; }
+      const sv = Q.addStock(p.id, per); Object.keys(per).forEach(sid => { if (p.onOrder) delete p.onOrder[sid]; });
+      closeSheet(); done(p); if (!sv) alert('Added, but this browser is full, so it will be gone after a reload.');
+    });
+    sync();
+  });
+}
 function removeSheet(p, done) {
   const sold = soldMap().get(p.id) || 0;
   openSheet(`<div class="sheet-h"><div><h3>Remove ${esc(p.name)}?</h3><p>${esc(p.cat)} · ${esc(p.sku)}</p></div><span class="sp"></span><button class="icon-btn" data-x aria-label="Close">${I('x')}</button></div>
@@ -958,9 +990,9 @@ function products(v, q) {
       return `<tr data-p="${p.id}"><td><div class="prod">${p.img ? `<img src="${p.img}" alt="" width="40" height="40" loading="lazy" decoding="async" style="--pb:${p.bg}" data-hide-broken>` : `<span class="pimg-ph" aria-hidden="true">${esc(p.name[0])}</span>`}<div><div class="nm">${p.name}</div><div class="sku">${p.sku}</div></div></div></td><td class="hide-m">${p.cat}</td>
       <td><span class="edit" data-e="price" tabindex="0"><b class="num" style="color:var(--ink)">${aed(p.price)}</b></span>${ov ? `<button class="reset" data-reset title="Go back to the base price">base ${aed(p.base)}</button>` : ''}<span class="saved">Saved</span></td>
       <td class="hide-m"><div class="pxs">${Q.stores.map(s => `<span class="${p.px[s.id] != null ? 'ov' : ''} ${inScope(s.id) && !all ? 'cur' : ''}" title="${s.name}">${s.name.split(' ').pop().slice(0, 4)} ${nf2.format(Q.priceAt(p, s.id))}</span>`).join('')}</div></td>
-      <td><div class="stock">${all ? `<b class="num" style="color:${out ? 'var(--bad)' : 'var(--ink)'}">${nf.format(p.stock)}</b>` : `<span class="edit" data-e="stock" tabindex="0"><b class="num" style="color:${p.stock <= p.rop ? (p.stock ? 'var(--warn)' : 'var(--bad)') : 'var(--ink)'}">${p.stock ? p.stock : 'Out'}</b></span>`}<span class="track hide-m"><b style="--w:${w}%;--c:${c}"></b></span>${all && out ? `<span class="sub-t c-bad">out at ${out}</span>` : ''}<span class="saved">Saved</span></div></td>
+      <td><div class="stock">${all ? `<b class="num" style="color:${out ? 'var(--bad)' : 'var(--ink)'}">${nf.format(p.stock)}</b>` : `<span class="edit" data-e="stock" tabindex="0"><b class="num" style="color:${p.stock <= p.rop ? (p.stock ? 'var(--warn)' : 'var(--bad)') : 'var(--ink)'}">${p.stock ? p.stock : 'Out'}</b></span>`}<button class="add-st" type="button" data-adds title="Add stock" aria-label="Add stock for ${esc(p.name)}">+</button><span class="track hide-m"><b style="--w:${w}%;--c:${c}"></b></span>${all && out ? `<span class="sub-t c-bad">out at ${out}</span>` : ''}<span class="saved">Saved</span></div></td>
       <td class="hide-m">${pr ? `<a class="promo-t" href="#offers">${I('offers')}${pr.disc}</a>` : '<span class="muted">None</span>'}</td>
-      <td class="right hide-m num">${sold.get(p.id) || 0}</td><td><button class="tog" role="switch" aria-checked="${p.on}" aria-label="Show ${esc(p.name)} in app"></button></td><td class="right"><button class="icon-btn rm-p" type="button" data-rm title="Remove product" aria-label="Remove ${esc(p.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button></td></tr>`;
+      <td class="right hide-m num">${sold.get(p.id) || 0}</td><td><button class="tog" role="switch" aria-checked="${p.on}" aria-label="Show ${esc(p.name)} in app"></button></td><td class="right"><div class="row-acts"><button class="icon-btn" type="button" data-edp title="Edit product" aria-label="Edit ${esc(p.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM13.5 6.5l4 4"/></svg></button><button class="icon-btn rm-p" type="button" data-rm title="Remove product" aria-label="Remove ${esc(p.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button></div></td></tr>`;
     }).join('');
   };
   draw();
@@ -972,6 +1004,8 @@ function products(v, q) {
   if (q && q.new != null) { const r = $(`tr[data-p="${q.new}"]`); if (r) { r.classList.add('fresh'); r.scrollIntoView({ block: 'center' }); } }
   $('#ptb').addEventListener('click', e => {
     const t = e.target.closest('.tog'); if (t) { const p = Q.products[t.closest('tr').dataset.p]; p.on = !p.on; t.setAttribute('aria-checked', p.on); return; }
+    const ep = e.target.closest('[data-edp]'); if (ep) { productSheet(p => { location.hash = '#products?new=' + p.id + '&t=' + Date.now(); }, Q.products[ep.closest('tr').dataset.p]); return; }
+    const as = e.target.closest('[data-adds]'); if (as) { stockSheet(Q.products[as.closest('tr').dataset.p], p => { location.hash = '#products?new=' + p.id + '&t=' + Date.now(); }); return; }
     const rm = e.target.closest('[data-rm]'); if (rm) { removeSheet(Q.products[rm.closest('tr').dataset.p], () => { location.hash = '#products?n=' + Date.now(); }); return; }
     const rs = e.target.closest('[data-reset]'); if (rs) { delete Q.products[rs.closest('tr').dataset.p].px[ctx.store]; draw(); return; }
     const ed = e.target.closest('.edit'); if (!ed || ed.querySelector('input')) return;
@@ -995,7 +1029,7 @@ const VIEWS = { overview, orders, payments, products };
 window.QA = { Q, $, $$, esc, catNames, fieldErr, downloadCSV, nf, nf2, aed, short, MIN, DAY, I, chip, tag, payTag, delta, countUp, spark, lineChart, barChart, segPill, vtable, ago, mins, now,
   S, ctx, inStore, inScope, scopedStores, scopeName, storeName, isActive, isLate, isRisk, eta, elapsed, delMin, activeOrders, scopedActive, riderState, RSTATE, autoAssign,
   shelfOf, velocity, soldMap, load, storeActive, storeCard, bindStores, fmtMS, fmtMin, pct, gmv, today, stockOuts, promoFor, rowLatest, clockCell,
-  openOrder, openSheet, closeSheet, byId, rerenderLight, rollTo, VIEWS, onCleanup: f => cleanups.push(f), onChange: null, openCustomer: null };
+  openOrder, openSheet, closeSheet, stockSheet, byId, rerenderLight, rollTo, VIEWS, onCleanup: f => cleanups.push(f), onChange: null, openCustomer: null };
 
 /* ---------- Ctrl K ---------- */
 const pal = $('#pal'), palIn = $('#palIn'), palList = $('#palList');
