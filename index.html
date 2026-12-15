@@ -8,8 +8,10 @@
 <meta name="description" content="Order fresh fish, fruits, dairy and daily groceries from Quick Supermarket, Al Safa Building, Sharjah. Delivered in 20 minutes, cash on delivery.">
 <link rel="icon" href="img/logo.jpg"><link rel="apple-touch-icon" href="img/logo.jpg">
 <meta property="og:title" content="Quick Minutes · Quick Supermarket"><meta property="og:image" content="img/logo.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://www.themealdb.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="/admin/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/admin/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<style>/* fonts served from this site: no extra connections to Google before the first paint */
+@font-face{font-family:'Outfit';font-style:normal;font-weight:100 900;font-display:swap;src:url(/admin/fonts/outfit.woff2) format('woff2'),url(https://fonts.gstatic.com/s/outfit/v15/QGYvz_MVcBeNP4NJtEtq.woff2) format('woff2')}
+@font-face{font-family:'Figtree';font-style:normal;font-weight:300 900;font-display:swap;src:url(/admin/fonts/figtree.woff2) format('woff2'),url(https://fonts.gstatic.com/s/figtree/v9/_Xms-HUzqDCFdgfMm4S9DQ.woff2) format('woff2')}</style>
 <style>
 /* ===== theme tokens: one block per supermarket ===== */
 :root{
@@ -596,15 +598,15 @@ body.lock{overflow:hidden}
 
 <section class="feature" id="secDairy">
   <div class="cover"><h2 class="D">Chilled &amp;<br>Dairy</h2><p>Kept cold all the way to you</p>
-    <img src="https://www.themealdb.com/images/ingredients/Milk-Medium.png" style="right:86px;bottom:4px;height:100px" alt="">
-    <img src="https://www.themealdb.com/images/ingredients/Yogurt-Medium.png" style="right:30px;bottom:4px;height:66px" alt="">
-    <img src="https://www.themealdb.com/images/ingredients/Butter-Medium.png" style="right:-4px;top:8px;height:40px" alt=""></div>
+    <img data-m="Milk" alt="" style="right:86px;bottom:4px;height:100px" alt="">
+    <img data-m="Yogurt" alt="" style="right:30px;bottom:4px;height:66px" alt="">
+    <img data-m="Butter" alt="" style="right:-4px;top:8px;height:40px" alt=""></div>
   <div class="grid" id="dairy"></div>
 </section>
 
 <section class="ess" id="secEss"><h2 class="D">EVERYDAY ESSENTIALS</h2><div class="rows" id="ess"></div></section>
 
-<div class="kitchen" id="secKitchen"><div class="txt"><b class="D">Quick <span>Kitchen</span></b><p>Hot grills and curries, packed and delivered in minutes.</p><span class="go">Order hot food</span></div><img src="https://www.themealdb.com/images/ingredients/Chicken-Medium.png" alt=""></div>
+<div class="kitchen" id="secKitchen"><div class="txt"><b class="D">Quick <span>Kitchen</span></b><p>Hot grills and curries, packed and delivered in minutes.</p><span class="go">Order hot food</span></div><img data-m="Chicken" alt=""></div>
 
 <section class="sec ready" id="secReady"><div class="sh"><h2 class="D">Ready to Eat</h2><a>See all</a></div><div class="grid one" id="ready"></div></section>
 </div>
@@ -643,10 +645,11 @@ body.lock{overflow:hidden}
 <script src="/flyer/flyer-data.js"></script>
 <script src="/flyer/live.js?v=2"></script>
 <script src="/rider/orders.js"></script>
-<script src="/home/home-data.js?v=4"></script>
+<script src="/home/home-data.js?v=5"></script>
 <script>
 /* product photos: the 250 px 'Medium' cut (about a third of the full file); the product sheet loads the full one */
-const M=n=>`https://www.themealdb.com/images/ingredients/${encodeURIComponent(n)}-Medium.png`;
+const M=n=>QuickHome.M(n);   /* resized on the live site (home/home-data.js) */
+document.querySelectorAll('img[data-m]').forEach(i=>{i.src=M(i.dataset.m)});
 /* home screen data: the admin's "App home screen" editor. ?preview=home (the admin's phone) shows the unpublished draft */
 const PREV=new URLSearchParams(location.search).get('preview')==='home';
 let H=PREV?QuickHome.draft():QuickHome.get();

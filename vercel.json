@@ -1,1 +1,69 @@
-{"headers":[{"source":"/img/(.*)","headers":[{"key":"Cache-Control","value":"public, max-age=604800, stale-while-revalidate=86400"}]},{"source":"/flyer/img/(.*)","headers":[{"key":"Cache-Control","value":"public, max-age=86400, stale-while-revalidate=86400"}]},{"source":"/(admin|rider|demo)/(.*)","headers":[{"key":"X-Robots-Tag","value":"noindex, nofollow"},{"key":"X-Frame-Options","value":"SAMEORIGIN"},{"key":"X-Content-Type-Options","value":"nosniff"}]}]}
+{
+ "headers": [
+  {
+   "source": "/admin/fonts/(.*)",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=31536000, immutable"
+    }
+   ]
+  },
+  {
+   "source": "/img/(.*)",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=604800, stale-while-revalidate=86400"
+    }
+   ]
+  },
+  {
+   "source": "/flyer/img/(.*)",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=86400, stale-while-revalidate=86400"
+    }
+   ]
+  },
+  {
+   "source": "/(admin|rider|demo)/(.*)",
+   "headers": [
+    {
+     "key": "X-Robots-Tag",
+     "value": "noindex, nofollow"
+    },
+    {
+     "key": "X-Frame-Options",
+     "value": "SAMEORIGIN"
+    },
+    {
+     "key": "X-Content-Type-Options",
+     "value": "nosniff"
+    }
+   ]
+  }
+ ],
+ "images": {
+  "sizes": [
+   128,
+   256,
+   384
+  ],
+  "formats": [
+   "image/webp"
+  ],
+  "qualities": [
+   75
+  ],
+  "minimumCacheTTL": 2592000,
+  "remotePatterns": [
+   {
+    "protocol": "https",
+    "hostname": "www.themealdb.com",
+    "pathname": "^/images/ingredients/.*$"
+   }
+  ]
+ }
+}

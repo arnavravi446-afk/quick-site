@@ -71,3 +71,6 @@ body:has(.sheet.on) .qlv{opacity:0;visibility:hidden;pointer-events:none;transit
 /* the home screen editor needs the whole laptop: the orders dock steps aside there and comes back on every other page */
 body:has(#hsRoot) .qlv{display:none}
 body:has(.qlv) #view{padding-bottom:86px}
+/* demo laptop: the window and main panel sit on smooth painted gradients, so their glass blur looks the same without it,
+   and dropping it saves re-blurring most of the (scaled) admin frame on every repaint */
+html.stage .win,html.stage .main{-webkit-backdrop-filter:none;backdrop-filter:none}

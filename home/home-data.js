@@ -8,7 +8,13 @@
    Everything read back is cleaned first, so a bad or old value can never break the app. */
 (function () {
   const K = { live: 'quick.home.v1', draft: 'quick.home.draft.v1', sched: 'quick.home.sched.v1', hist: 'quick.home.hist.v1' };
-  const M = n => `https://www.themealdb.com/images/ingredients/${encodeURIComponent(n)}-Medium.png`;
+  /* product pictures: on the live site Vercel resizes them and sends small WebP files from its CDN
+     (a full PNG is 60-190 KB; the resized one is a few KB). On a local preview the original is used. */
+  const OPT = location.protocol === 'https:' && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const RAW = /^https:\/\/www\.themealdb\.com\/images\/ingredients\/[^?#\s"'<>]+\.png$/;
+  const pix = (u, w) => OPT && typeof u === 'string' && RAW.test(u) ? `/_vercel/image?url=${encodeURIComponent(u)}&w=${w || 256}&q=75` : u;
+  window.qPix = pix;
+  const M = n => pix(`https://www.themealdb.com/images/ingredients/${encodeURIComponent(n)}-Medium.png`);
   /* banner colours: background, text */
   const PAL = [['#FFE9A8', '#5C4000'], ['#CDEBFA', '#0B4F78'], ['#FFD8C2', '#7A2806'], ['#D7F0DC', '#0E5A2A'], ['#F3DDF5', '#5B1E66'], ['#FFE0E3', '#7D1426']];
   /* promo card colours: background, highlight */
@@ -59,7 +65,7 @@
   });
 
   const str = (v, max) => String(v == null ? '' : v).replace(/[<>"`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
-  const img = v => typeof v === 'string' && v.length < 200000 && /^(https:\/\/[^\s"'<>()\\]+|\/[^\s"'<>()\\]*|img\/[^\s"'<>()\\]+|data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+)$/.test(v) ? v : '';
+  const img = v => (v = pix(v), typeof v === 'string' && v.length < 200000 && /^(https:\/\/[^\s"'<>()\\]+|\/[^\s"'<>()\\]*|img\/[^\s"'<>()\\]+|data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+)$/.test(v) ? v : '');
   const num = (v, lo, hi) => { v = Math.round(+v * 100) / 100; return isFinite(v) && v >= lo && v <= hi ? v : null; };
   const int = (v, lo, hi, dflt) => Number.isInteger(+v) && +v >= lo && +v <= hi ? +v : dflt;
   const yes = (v, dflt) => typeof v === 'boolean' ? v : dflt;

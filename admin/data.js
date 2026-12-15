@@ -5,7 +5,7 @@
   const rnd = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const pick = a => a[Math.floor(rnd() * a.length)];
   const wpick = (a, w) => { let r = rnd() * w.reduce((x, y) => x + y, 0); for (let i = 0; i < a.length; i++) { r -= w[i]; if (r <= 0) return a[i]; } return a[a.length - 1]; };
-  const IMG = n => 'https://www.themealdb.com/images/ingredients/' + encodeURIComponent(n) + '-Small.png';
+  const IMG = n => (window.qPix || (u => u))('https://www.themealdb.com/images/ingredients/' + encodeURIComponent(n) + '-Small.png', 128);
   const MIN = 6e4, DAY = 864e5;
   const ctx = { store: 'all' };
 

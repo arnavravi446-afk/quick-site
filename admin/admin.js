@@ -232,7 +232,13 @@ function parse() { const [k, qs] = (location.hash.slice(1) || 'overview').split(
 function render() {
   route = parse();
   const draw = () => { cleanup(); $('#view').innerHTML = ''; delete $('#view').dataset.ov; (VIEWS[route.k] || placeholder)($('#view'), route.q); eyebrow(); $('#main').scrollTop = 0; movePill(route.k); document.title = LABEL[route.k] + ', Quick admin'; };
-  if (document.startViewTransition && !reduce && !document.hidden && window.innerWidth > 760 && !first) document.startViewTransition(draw);
+  if (document.startViewTransition && !reduce && !document.hidden && window.innerWidth > 760 && !first) {
+    /* the fade only runs once this frame is drawing; while the page (or a demo frame) is still starting up it can wait for
+       seconds, so if the swap has not happened in 300 ms, do it straight away without the fade */
+    let done = false; const go = () => { if (done) return; done = true; draw(); };
+    const vt = document.startViewTransition(go);
+    setTimeout(() => { if (!done) { try { vt.skipTransition(); } catch (e) { } go(); } }, 300);
+  }
   else { pill.style.transition = 'none'; draw(); requestAnimationFrame(() => requestAnimationFrame(() => { pill.style.transition = ''; })); }
   first = false;
 }
