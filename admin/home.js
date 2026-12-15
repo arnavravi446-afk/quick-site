@@ -655,7 +655,7 @@ function page(v) {
 
 A.VIEWS.appHome = v => {
   HS.promote();
-  h = HS.draft(); resolve(); lastSnap = JSON.stringify(h); past = []; future = [];
+  h = HS.draft(); lastSnap = JSON.stringify(h); past = []; future = [];   /* self-filling bands refresh when changed and on publish, not on open, so sales moving on never shows as an edit */
   if (!objOf(sel)) sel = 'top:hero';
   page(v); drawAll();
   setTimeout(() => { if (view && view.isConnected) view.classList.add('hs-done'); }, 900);
