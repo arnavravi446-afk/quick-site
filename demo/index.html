@@ -90,7 +90,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   </ol>
   <div class="tools">
     <button id="full" type="button">Full screen</button>
-    <button id="homeEd" type="button" title="Change the app's banners, flash sale and product bands, in the admin">App home</button>
+    <button id="homeEd" type="button" title="Rearrange and change the app home screen, in the admin">App home</button>
     <button id="custLists" type="button" title="Show customers by when they last ordered, in the admin">Customer lists</button>
     <button id="pop" type="button" title="Open the admin in its own window">Admin window</button>
     <button id="reset" type="button">Reset demo</button>
@@ -124,7 +124,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
       <li>The rider phone rings. Accept, pick up, and type the delivery code shown on the customer phone.</li>
       <li>After delivery, the customer can tip and rate the rider. Both show on the rider phone and in the admin order card.</li>
     </ol>
-    <p class="start-note">To tour the admin, open it in its own window and press How it works at the top. It shows how an order moves and what every page is for. Press App home to change the banners and deals on Mariam's phone. Press Customer lists to see who ordered today, this week or this month, ready for a campaign.</p>
+    <p class="start-note">To tour the admin, open it in its own window and press How it works at the top. It shows how an order moves and what every page is for. Press App home to rearrange and change Mariam's home screen, then Publish to send it to her phone. Press Customer lists to see who ordered today, this week or this month, ready for a campaign.</p>
     <button class="go" id="go" type="button">Start the demo</button>
     <small>Turn the sound on. The admin and rider play a chime for new orders.</small>
   </div>
@@ -208,7 +208,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   $('reset').onclick = () => {
     if (!confirm('Start over? This clears the demo order on all three screens.')) return;
     Q.reset();
-    try { ['quick.cart.v1', 'quick.track.v1', 'quick.home.v1'].forEach(k => localStorage.removeItem(k)) } catch (e) { }
+    try { ['quick.cart.v1', 'quick.track.v1', 'quick.home.v1', 'quick.home.draft.v1', 'quick.home.sched.v1', 'quick.home.hist.v1'].forEach(k => localStorage.removeItem(k)) } catch (e) { }
     ['cust', 'rider', 'admin'].forEach(id => $(id).contentWindow.location.reload());
     guide();
   };

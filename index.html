@@ -528,6 +528,17 @@ body.lock{overflow:hidden}
 
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+/* home blocks drawn from the admin (home/home-data.js) */
+.annb{margin:10px 16px 0;padding:8px 12px;border-radius:12px;font:700 12px/1.3 var(--text);display:flex;gap:8px;align-items:center}
+.annb[hidden]{display:none}
+.annb::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none;opacity:.7}
+.sec .sh small{display:block;font-family:var(--text);font-size:11px;font-weight:500;color:var(--mute);margin-top:2px;letter-spacing:0}
+.kitchen b span{color:var(--pa,var(--lemon))}
+.kitchen .go{background:var(--pa,var(--lemon));color:var(--pb,#2B1608)}
+.kitchen[data-go]{cursor:pointer}
+.xslider .banners{padding-top:24px}
+.pv-off{opacity:.42;position:relative}
+.pv-off::after{content:attr(data-when);position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#111B14;color:#fff;font:700 10px var(--text);padding:4px 9px;border-radius:99px;z-index:5;white-space:nowrap}
 </style>
 <link rel="stylesheet" href="/track.css?v=5">
 <link rel="stylesheet" href="/more.css?v=2">
@@ -543,7 +554,7 @@ body.lock{overflow:hidden}
     <button data-i="2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 1-13.4 7.8L3 21l1.3-4.4A9 9 0 1 1 21 12z"/></svg>WhatsApp</button>
   </div>
   <div class="eta">
-    <div><small>Quick Minutes</small><h1 class="D">in <span>20 minutes</span></h1>
+    <div><small>Quick Minutes</small><h1 class="D">in <span id="etaT" data-edit="eta">20 minutes</span></h1>
       <div class="addr">Home · Al Safa Building, Sharjah <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6"><path d="M6 9l6 6 6-6"/></svg></div></div>
     <span class="me"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>
   </div>
@@ -559,14 +570,16 @@ body.lock{overflow:hidden}
 </div>
 
 <div class="hdr" id="hdrbody">
-  <nav class="cats"><div class="hs" id="cats"></div></nav>
+  <div class="annb" id="annBar" data-top="ann" hidden></div>
+  <nav class="cats" data-top="cats"><div class="hs" id="cats"></div></nav>
   <section class="hero">
     <div class="ttl D"><b>12.12</b><i>FRESH DEALS</i><p>Up to 60% off pantry, dairy and the daily catch</p><a class="hcta" href="#flashsec">Shop deals <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
     <div class="reels" id="reels"></div>
   </section>
-  <div class="shorts"><div class="hs" id="shorts"></div></div>
+  <div class="shorts" data-top="tiles"><div class="hs" id="shorts"></div></div>
 </div>
 
+<div id="homeBlocks">
 <section class="fresh" id="secFish"><div class="sh"><h2 class="D">Freshness Everyday<small>Priced per kg · cleaned free</small></h2><a>See all</a></div><div class="grid" id="fish"></div></section>
 
 <section class="sec crazy" id="secCrazy"><div class="sh"><h2 class="D">Crazy Deals</h2><a>See all</a></div><div class="grid" id="crazy"></div></section>
@@ -589,11 +602,12 @@ body.lock{overflow:hidden}
   <div class="grid" id="dairy"></div>
 </section>
 
-<section class="ess"><h2 class="D">EVERYDAY ESSENTIALS</h2><div class="rows" id="ess"></div></section>
+<section class="ess" id="secEss"><h2 class="D">EVERYDAY ESSENTIALS</h2><div class="rows" id="ess"></div></section>
 
-<div class="kitchen"><div class="txt"><b class="D">Quick <span>Kitchen</span></b><p>Hot grills and curries, packed and delivered in minutes.</p><span class="go">Order hot food</span></div><img src="https://www.themealdb.com/images/ingredients/Chicken-Medium.png" alt=""></div>
+<div class="kitchen" id="secKitchen"><div class="txt"><b class="D">Quick <span>Kitchen</span></b><p>Hot grills and curries, packed and delivered in minutes.</p><span class="go">Order hot food</span></div><img src="https://www.themealdb.com/images/ingredients/Chicken-Medium.png" alt=""></div>
 
 <section class="sec ready" id="secReady"><div class="sh"><h2 class="D">Ready to Eat</h2><a>See all</a></div><div class="grid one" id="ready"></div></section>
+</div>
 <footer class="foot"><img src="img/logo.jpg" alt="Quick Supermarket logo" loading="lazy"><div class="fi"><b>Quick Supermarket</b><span>Branch 3 · Al Safa Building, Sharjah · Open daily</span></div><div class="fl"><a href="tel:+97165549959">Call 06 554 9959</a><a class="wa" href="https://wa.me/971529625566" target="_blank" rel="noopener">WhatsApp</a></div></footer>
 <p class="copy">© <span id="yr"></span> Quick Supermarket | Hypermarket, UAE</p>
 
@@ -629,10 +643,16 @@ body.lock{overflow:hidden}
 <script src="/flyer/flyer-data.js"></script>
 <script src="/flyer/live.js?v=2"></script>
 <script src="/rider/orders.js"></script>
-<script src="/home/home-data.js?v=1"></script>
+<script src="/home/home-data.js?v=4"></script>
 <script>
 /* product photos: the 250 px 'Medium' cut (about a third of the full file); the product sheet loads the full one */
 const M=n=>`https://www.themealdb.com/images/ingredients/${encodeURIComponent(n)}-Medium.png`;
+/* home screen data: the admin's "App home screen" editor. ?preview=home (the admin's phone) shows the unpublished draft */
+const PREV=new URLSearchParams(location.search).get('preview')==='home';
+let H=PREV?QuickHome.draft():QuickHome.get();
+const escH=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const flyerOn=window.FLYER&&Date.now()<new Date(FLYER.validTo).getTime();
+let hints=[],hintSig='',hi=0,trending=[],bans=[],bi=0;
 const $=id=>document.getElementById(id);
 
 
@@ -651,9 +671,13 @@ const catIco=[
  ["M2 22 16 8","M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z","M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z","M11.47 4.53 13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z","M20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4Z","M11.47 17.47 13 19l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L5 19l1.53-1.53a3.5 3.5 0 0 1 4.94 0Z","M15.47 13.47 17 15l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L9 15l1.53-1.53a3.5 3.5 0 0 1 4.94 0Z","M19.47 9.47 21 11l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L13 11l1.53-1.53a3.5 3.5 0 0 1 4.94 0Z"]];
 const cats=[["All","#14873A","M4 7h16l-1 13H5zM8 7a4 4 0 0 1 8 0"],["Fresh Fish","#0E6FA8","M3 12c4-6 11-6 15 0-4 6-11 6-15 0zM18 12l3-3v6z"],["Fruits & Veg","#C2410C","M12 8c-4 0-7 3-7 7s3 6 7 6 7-2 7-6-3-7-7-7zM12 8c0-3 2-5 4-5"],["Dairy","#1D4ED8","M8 3h8v4l2 3v11H6V10l2-3z"],["Meat","#B91C1C","M15 4a5 5 0 0 1 4 8l-7 7a3 3 0 0 1-5-3l2-2a5 5 0 0 1 6-10z"],["Bakery","#A16207","M4 14c0-5 4-8 8-8s8 3 8 8v4H4z"],["Rice & Oils","#6D28D9","M7 3h10v4H7zM6 7h12l-1 14H7z"]];
 const catImg=[null,"Salmon","Mango","Milk","Lamb","Bread","Basmati Rice"],catBg=["#FFF1BF","#D9EEFC","#FFE1CC","#E3EEFF","#FFDDE2","#FCE8C8","#E7E0FF"];
-$('cats').innerHTML=cats.map((c,i)=>`<button class="cat ${i?'':'on'}" data-i="${i}" style="--cb:${catBg[i]}"><svg viewBox="0 0 24 24" aria-hidden="true">${catIco[i].map(d=>`<path d="${d}"/>`).join('')}</svg>${c[0]}</button>`).join('')+'<span class="uline" id="cl"></span>';
-$('ttabs').innerHTML=cats.map((c,i)=>`<span class="${i?'':'on'}" data-i="${i}">${c[0]}</span>`).join('')+'<span class="uline" id="tl"></span>';
+let catList=[],catSig='';
+function drawCats(list){const sig=JSON.stringify(list);if(sig===catSig)return;const first=!catSig;catSig=sig;catList=list.filter(c=>c.on);curCat=0;
+ $('cats').innerHTML=catList.map((c,i)=>`<button class="cat ${i?'':'on'}" data-i="${i}" style="--cb:${catBg[c.k]}"><svg viewBox="0 0 24 24" aria-hidden="true">${catIco[c.k].map(d=>`<path d="${d}"/>`).join('')}</svg>${escH(c.n)}</button>`).join('')+'<span class="uline" id="cl"></span>';
+ $('ttabs').innerHTML=catList.map((c,i)=>`<span class="${i?'':'on'}" data-i="${i}">${escH(c.n)}</span>`).join('')+'<span class="uline" id="tl"></span>';
+ if(!first)placeNow()}
 let curCat=0;
+drawCats(H.cats);
 function moveLines(){const a=$('cats').children[curCat],b=$('ttabs').children[curCat];
  const cl=$('cl');cl.style.left=a.offsetLeft+'px';cl.style.top=a.offsetTop+'px';cl.style.width=a.offsetWidth+'px';cl.style.height=a.offsetHeight+'px';
  $('tl').style.left=b.offsetLeft+'px';$('tl').style.width=b.offsetWidth+'px'}
@@ -676,9 +700,11 @@ setInterval(()=>{step++;document.querySelectorAll('.strip').forEach((s,i)=>setTi
  setTimeout(()=>{s.classList.remove('blur');if(n===3){s.style.transition='none';s.style.transform='translateY(0)'}},900)},i*120))},3200);
 
 /* shortcut tiles: slow auto-scroll, pauses while touched (video) */
-const shorts=[["Fish & More","Salmon"],["Fresh Fruits","Mango"],["Dairy & Eggs","Eggs"],["Rice & Atta","Basmati Rice"],["Oils & Ghee","Sunflower Oil"],["Tea & Coffee","Tea"],["Nuts & Dates","Almonds"],["Bakery","Bread"],["Spices","Chilli"]];
-const tileHtml=`<div class="tile hot"><b>Everything</b><div class="big D"><small>UNDER AED</small>12</div></div>`+shorts.map(s=>`<div class="tile"><b>${s[0]}</b><img src="${M(s[1])}" alt="" loading="lazy"></div>`).join('');
-const sh=$('shorts');sh.innerHTML=tileHtml+tileHtml;
+const sh=$('shorts');let tileSig='';
+function drawTiles(t){const sig=JSON.stringify(t);if(sig===tileSig)return;tileSig=sig;sh.parentElement.style.display=t.on?'':'none';
+ const html=`<div class="tile hot"><b>Everything</b><div class="big D"><small>UNDER AED</small>${t.under}</div></div>`+t.items.map(x=>`<div class="tile"><b>${escH(x.n)}</b><img src="${x.img}" alt="" loading="lazy"></div>`).join('');
+ sh.innerHTML=html+html;sh.scrollLeft=0}
+drawTiles(H.tiles);
 let hold=0,acc=0;['pointerdown','touchstart','wheel'].forEach(ev=>sh.addEventListener(ev,()=>hold=Date.now(),{passive:true}));
 (function auto(){if(Date.now()-hold>2500){acc+=.35;if(acc>=1){sh.scrollLeft+=Math.floor(acc);acc%=1}if(sh.scrollLeft>=sh.scrollWidth/2)sh.scrollLeft-=sh.scrollWidth/2}requestAnimationFrame(auto)})();
 
@@ -692,21 +718,61 @@ function fill(id,list,opt={}){const el=$(id);if(opt.claims)opt.cl=opt.claims;
  el.innerHTML=list.map((p,i)=>card(p,{...opt,i,claim:opt.cl?opt.cl[i]:null})).join('');el.classList.add('skel')}
 
 /* home screen: drawn from QuickHome (home/home-data.js), which the admin's "App home screen" page edits */
-let H=QuickHome.get();
-const escH=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const claimOf=n=>{let h=7;for(const c of n)h=(h*31+c.charCodeAt(0))%997;return 35+h%60};
-const SECS=[['fish','secFish',{tag:1}],['crazy','secCrazy',{}],['dairy','secDairy',{}],['ready','secReady',{}]];
+const BEL={fish:()=>[$('secFish')],crazy:()=>[$('secCrazy')],flash:()=>[$('flashsec')],banners:()=>[$('banners'),$('dots')],dairy:()=>[$('secDairy')],ess:()=>[$('secEss')],kitchen:()=>[$('secKitchen')],ready:()=>[$('secReady')]};
+const made=new Map();
+const fmtH=h=>(h%24)+':00';
+function blockEls(b){if(BEL[b.id])return BEL[b.id]();let el=made.get(b.id);
+ if(!el||el.dataset.type!==b.type){if(el)el.remove();el=document.createElement(b.type==='band'?'section':'div');el.id='blk-'+b.id;el.dataset.type=b.type;
+  el.className=b.type==='band'?'sec xband':b.type==='tiles'?'ess xtiles':b.type==='promo'?'kitchen xpromo':'xslider';
+  if(b.type==='slider'){el.innerHTML='<div class="banners"></div><div class="dots"></div>';const bx=el.firstChild;bx.addEventListener('scroll',()=>{const i=Math.round(bx.scrollLeft/((bx.firstChild||{}).offsetWidth+10||1));[...el.lastChild.children].forEach((d,j)=>d.classList.toggle('on',i===j))},{passive:true})}
+  made.set(b.id,el)}
+ return [el]}
+/* 1 shows, 0 hidden, 2 outside its hours (shown faded on the admin's preview phone only) */
+function vis(b){if(!b.on)return 0;
+ if((b.type==='band'||b.type==='tiles')&&!b.items.length)return 0;
+ if(b.type==='flash'&&!QuickHome.flashLive(b))return 0;
+ if(b.type==='slider'&&!b.items.some(x=>x.on)&&!(b.id==='banners'&&flyerOn))return 0;
+ if(!QuickHome.inTime(b))return PREV?2:0;
+ return 1}
+const head=(t,s)=>`<span data-edit="t">${escH(t)}</span>${s?`<small data-edit="s">${escH(s)}</small>`:''}`;
+const promoTitle=t=>{const w=escH(t).split(' ');return w.length>1?w.slice(0,-1).join(' ')+' <span>'+w[w.length-1]+'</span>':w[0]};
+const banHtml=list=>list.map(b=>`<${b[5]?'a href="'+b[5]+'"':'div'} class="bn" style="background:${b[3]};color:${b[4]}"><h3 class="D">${b[0]}</h3><p>${b[1]}</p><span class="go" style="background:${b[4]};color:${b[3]}">${b[5]==='/flyer/'?'OPEN FLYER':'SHOP NOW'}</span><img src="${/^(https?:|\/|data:|img\/)/.test(b[2])?b[2]:M(b[2])}" alt=""></${b[5]?'a':'div'}>`).join('');
+const banRows=items=>items.filter(x=>x.on).map(x=>{const c=QuickHome.PAL[x.pal]||QuickHome.PAL[0];return [escH(x.t),escH(x.s),x.img,c[0],c[1],x.go]});
+function drawBlock(b,el){
+ if(b.type==='band'){const g=$({fish:'fish',crazy:'crazy',dairy:'dairy',ready:'ready'}[b.id]||'');
+  if(g){fill(g.id,b.items,b.id==='fish'?{tag:1}:{});
+   if(b.id==='dairy'){el.querySelector('h2').innerHTML=`<span data-edit="t">${escH(b.t).replace(/ (&amp;|and) /,' $1<br>')}</span>`;const cp=el.querySelector('.cover p');cp.textContent=b.s;cp.dataset.edit='s'}
+   else el.querySelector('h2').innerHTML=head(b.t,b.s)}
+  else{el.innerHTML=`<div class="sh"><h2 class="D">${head(b.t,b.s)}</h2><a>See all</a></div><div class="grid" id="g-${b.id}"></div>`;fill('g-'+b.id,b.items,{})}}
+ else if(b.type==='flash'){fill('flashgrid',b.items,{claims:b.items.map(x=>claimOf(x.n))});
+  if(b.ends){const l=Math.max(0,Math.round((b.ends-Date.now())/1000));$('h').firstChild.textContent=Math.floor(l/3600);$('m').firstChild.textContent=Math.floor(l%3600/60);$('s').firstChild.textContent=l%60}}
+ else if(b.type==='slider'){if(b.id==='banners')return drawBans(b);
+  const r=banRows(b.items);el.firstChild.innerHTML=banHtml(r);el.lastChild.innerHTML=r.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('');el.firstChild.scrollLeft=0}
+ else if(b.type==='tiles'){const h2=el.querySelector('h2')||el.appendChild(document.createElement('h2'));h2.className='D';h2.dataset.edit='t';h2.textContent=b.t;
+  const rows=el.querySelector('.rows')||el.appendChild(Object.assign(document.createElement('div'),{className:'rows'}));rows.innerHTML=b.items.map(e=>`<div class="ec">${escH(e.n)}<img src="${e.img}" alt="" loading="lazy"></div>`).join('')}
+ else{const c=QuickHome.PROMO[b.pal]||QuickHome.PROMO[0];el.style.background=c[0];el.style.setProperty('--pa',c[1]);el.style.setProperty('--pb',c[0]);
+  el.innerHTML=`<div class="txt"><b class="D" data-edit="t">${promoTitle(b.t)}</b><p data-edit="p">${escH(b.p)}</p>${b.btn?`<span class="go" data-edit="btn">${escH(b.btn)}</span>`:''}</div>${b.img?`<img src="${b.img}" alt="">`:''}`;
+  if(b.go)el.dataset.go=b.go;else delete el.dataset.go}}
+let visSig='';
 function renderHome(h){
+ const lk=(QuickHome.LOOKS[h.look]||QuickHome.LOOKS.quick).c,rs=document.documentElement.style;
+ ['--g','--g-d','--g-dd','--lemon'].forEach((v,i)=>rs.setProperty(v,lk[i]));rs.setProperty('--hdr',lk[0]);
+ const an=$('annBar'),ac=QuickHome.ANN[h.ann.pal]||QuickHome.ANN[0];an.hidden=!h.ann.on;an.style.background=ac[0];an.style.color=ac[1];an.innerHTML=`<span data-edit="t">${escH(h.ann.t)}</span>`;
+ $('etaT').textContent=h.eta;
  const t=document.querySelector('.hero .ttl');t.querySelector('b').textContent=h.hero.big;t.querySelector('i').textContent=h.hero.tag;t.querySelector('i').style.display=h.hero.tag?'':'none';t.querySelector('p').textContent=h.hero.line;
- const fl=QuickHome.flashLive(h);t.querySelector('.hcta').setAttribute('href',fl?'#flashsec':'#crazy');
- SECS.forEach(([k,sid,opt])=>{const s=h.sec[k],el=$(sid),show=s.on&&s.items.length>0;el.style.display=show?'':'none';if(!show)return;
-  fill(k,s.items,opt);const h2=el.querySelector('h2');
-  if(k==='fish')h2.innerHTML=escH(s.t)+(s.s?`<small>${escH(s.s)}</small>`:'');
-  else if(k==='dairy'){h2.innerHTML=escH(s.t).replace(/ (&amp;|and) /,' $1<br>');el.querySelector('.cover p').textContent=s.s}
-  else h2.textContent=s.t});
- $('flashsec').style.display=fl?'':'none';
- if(fl){fill('flashgrid',h.flash.items,{claims:h.flash.items.map(x=>claimOf(x.n))});
-  if(h.flash.ends){const l=Math.max(0,Math.round((h.flash.ends-Date.now())/1000));$('h').firstChild.textContent=Math.floor(l/3600);$('m').firstChild.textContent=Math.floor(l%3600/60);$('s').firstChild.textContent=l%60}}}
+ drawCats(h.cats);drawTiles(h.tiles);drawHints(h.search.hints);trending=h.search.trend.map(x=>[escH(x.n),x.img]);
+ const box=$('homeBlocks'),ids=new Set(h.blocks.map(b=>b.id));
+ made.forEach((el,id)=>{if(!ids.has(id)){el.remove();made.delete(id)}});
+ let firstDeal='';
+ h.blocks.forEach(b=>{const els=blockEls(b),v=vis(b);
+  els.forEach(e=>{box.appendChild(e);e.dataset.block=b.id;e.style.display=v?'':'none';e.classList.toggle('pv-off',v===2);if(v===2)e.dataset.when=`Shows ${fmtH(b.when.from)}–${fmtH(b.when.to)}`;else delete e.dataset.when});
+  if(v){drawBlock(b,els[0]);if(!firstDeal)firstDeal=b.id==='flash'?'#flashsec':QuickHome.ANCHOR[b.id]||'#blk-'+b.id}});
+ t.querySelector('.hcta').setAttribute('href',firstDeal||'#homeBlocks');
+ visSig=h.blocks.map(vis).join('')}
+document.querySelector('.hero').dataset.top='hero';document.querySelector('.eta').dataset.top='eta';$('search').dataset.top='search';
+[['b','big'],['i','tag'],['p','line']].forEach(([s,k])=>document.querySelector('.hero .ttl '+s).dataset.edit=k);
+$('homeBlocks').addEventListener('click',e=>{const k=e.target.closest('.kitchen[data-go]');if(!k||PREV)return;const to=document.querySelector(k.dataset.go);if(to)to.scrollIntoView({behavior:'smooth',block:'start'})});
 renderHome(H);
 
 
@@ -731,31 +797,27 @@ const ess=[["Rice","Basmati Rice"],["Flour","Flour"],["Sugar","Sugar"],["Oil","S
 $('ess').innerHTML=ess.map(e=>`<div class="ec">${e[0]}<img src="${M(e[1])}" alt="" loading="lazy"></div>`).join('');
 
 /* banners */
-let bi=0;
-const flyerOn=window.FLYER&&Date.now()<new Date(FLYER.validTo).getTime();
-let bans=[];
-function drawBans(h){bans=h.banners.filter(b=>b.on).map(b=>{const c=QuickHome.PAL[b.pal]||QuickHome.PAL[0];return [escH(b.t),escH(b.s),b.img,c[0],c[1],b.go]});
+function drawBans(b){bans=banRows(b.items);
  if(flyerOn)bans.unshift(['This week\'s flyer',`${FLYER.title} · ${FLYER.month} ${FLYER.days[0]}–${FLYER.days[FLYER.days.length-1]}`,FLYER.pages&&FLYER.items[0]?FLYER.items[0].img:'/flyer/img/oiltree.webp','#FFD43B','#1A1512','/flyer/']);
- $('banners').innerHTML=bans.map(b=>`<${b[5]?'a href="'+b[5]+'"':'div'} class="bn" style="background:${b[3]};color:${b[4]}"><h3 class="D">${b[0]}</h3><p>${b[1]}</p><span class="go" style="background:${b[4]};color:${b[3]}">${b[5]==='/flyer/'?'OPEN FLYER':'SHOP NOW'}</span><img src="${/^(https?:|\/|data:|img\/)/.test(b[2])?b[2]:M(b[2])}" alt=""></${b[5]?'a':'div'}>`).join('');
+ $('banners').innerHTML=banHtml(bans);
  $('dots').innerHTML=bans.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('');
  $('banners').style.display=$('dots').style.display=bans.length?'':'none';bi=0;$('banners').scrollLeft=0}
 const bEl=$('banners');let btouch=0;
 bEl.addEventListener('scroll',()=>{bi=Math.round(bEl.scrollLeft/(bEl.firstChild.offsetWidth+10));[...$('dots').children].forEach((d,j)=>d.classList.toggle('on',bi===j))},{passive:true});
 bEl.addEventListener('pointerdown',()=>btouch=Date.now());
-drawBans(H);
 setInterval(()=>{if(Date.now()-btouch<6000||bans.length<2)return;bEl.scrollTo({left:((bi+1)%bans.length)*(bEl.firstChild.offsetWidth+10)})},4000);
 
 /* typing search hint (video) */
 /* search hint: product words roll up with their photo */
-const hints=[["fresh fish","Salmon"],["mangoes","Mango"],["milk","Milk"],["basmati rice","Basmati Rice"],["prawns","Prawns"],["eggs","Eggs"]];
-$('sroll').innerHTML=hints.concat([hints[0]]).map(h=>`<li><img src="${M(h[1])}" alt="">${h[0]}</li>`).join('');
-let hi=0;setInterval(()=>{const u=$('sroll');hi++;u.style.transition='';u.style.transform=`translateY(${-26*hi}px)`;if(hi===hints.length)setTimeout(()=>{u.style.transition='none';u.style.transform='';hi=0},600)},2400);
+function drawHints(list){const sig=JSON.stringify(list);if(sig===hintSig)return;hintSig=sig;hints=list.map(x=>[escH(x.n),x.img]);if(!hints.length)hints=[['groceries',M('Bread')]];
+ const u=$('sroll');u.innerHTML=hints.concat([hints[0]]).map(h=>`<li><img src="${h[1]}" alt="">${h[0]}</li>`).join('');hi=0;u.style.transition='none';u.style.transform=''}
+drawHints(H.search.hints);setInterval(()=>{const u=$('sroll');hi++;u.style.transition='';u.style.transform=`translateY(${-26*hi}px)`;if(hi===hints.length)setTimeout(()=>{u.style.transition='none';u.style.transform='';hi=0},600)},2400);
 
 /* full search screen with live results */
 const sov=$('sov'),sin=$('sin');
-const trending=[["Ruhu fish","Sea Bass"],["Mango","Mango"],["Milk","Milk"],["Prawns","Prawns"],["Eggs","Eggs"],["Rice","Basmati Rice"],["Chicken","Chicken"],["Butter","Butter"]];
+trending=H.search.trend.map(x=>[escH(x.n),x.img]);
 const scats=[["Fish","Salmon"],["Fruits","Mango"],["Dairy","Milk"],["Meat","Lamb"],["Bakery","Bread"],["Rice","Basmati Rice"],["Oils","Olive Oil"],["Snacks","Peanuts"]];
-function home(){$('sbody').innerHTML=`<h4>Trending in Sharjah</h4><div class="trend">${trending.map(t=>`<button data-q="${t[0]}"><img src="${M(t[1])}" alt="">${t[0]}</button>`).join('')}</div><h4>Shop by category</h4><div class="cattiles">${scats.map(c=>`<div data-q="${c[0]}"><img src="${M(c[1])}" alt="">${c[0]}</div>`).join('')}</div>`}
+function home(){$('sbody').innerHTML=`<h4>Trending in Sharjah</h4><div class="trend">${trending.map(t=>`<button data-q="${t[0]}"><img src="${t[1]}" alt="">${t[0]}</button>`).join('')}</div><h4>Shop by category</h4><div class="cattiles">${scats.map(c=>`<div data-q="${c[0]}"><img src="${M(c[1])}" alt="">${c[0]}</div>`).join('')}</div>`}
 function results(q){const t=q.trim().toLowerCase();if(!t)return home();
  const seen=new Set(),list=Object.keys(prod).filter(k=>{const n=prod[k].n.toLowerCase();if(!n.includes(t.replace(/s$/,''))&&!n.includes(t)||seen.has(prod[k].n))return false;seen.add(prod[k].n);return true});
  const esc=t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
@@ -776,7 +838,8 @@ addEventListener('scroll',()=>{const y=scrollY;st.classList.toggle('frost',$('ca
 /* countdown: digits roll up */
 let left=18*60+49;
 const roll=(id,v)=>{const b=$(id),s=b.firstChild;if(s.textContent==v)return;s.style.transform='translateY(-100%)';setTimeout(()=>{s.style.transition='none';s.textContent=v;s.style.transform='translateY(100%)';void s.offsetWidth;s.style.transition='';s.style.transform=''},180)};
-setInterval(()=>{if(H.flash.ends){left=Math.max(0,Math.round((H.flash.ends-Date.now())/1000));if(!left&&$('flashsec').style.display!=='none'){renderHome(H);return}}else left=left>0?left-1:3600;roll('h',Math.floor(left/3600));roll('m',Math.floor(left%3600/60));roll('s',left%60)},1000);
+const flashB=()=>H.blocks.find(b=>b.id==='flash');
+setInterval(()=>{const fb=flashB();if(fb.ends){left=Math.max(0,Math.round((fb.ends-Date.now())/1000));if(!left&&$('flashsec').style.display!=='none'){renderHome(H);return}}else left=left>0?left-1:3600;roll('h',Math.floor(left/3600));roll('m',Math.floor(left%3600/60));roll('s',left%60)},1000);
 
 /* product sheet: tap a card to open, drag down or tap outside to close */
 const sheet=$('sheet'),scrim=$('scrim');let sk=null;
@@ -877,7 +940,10 @@ $('toflyer').addEventListener('click',e=>{
   let o=null;try{o=window.opener&&!window.opener.closed&&window.opener.location.pathname.startsWith('/flyer')?window.opener:null}catch(_){}
   if(o){e.preventDefault();o.focus();window.close();setTimeout(()=>{location.href='/flyer/'},400);return}
   if(document.referrer.includes('/flyer')&&history.length>1){e.preventDefault();history.back()}});
-QuickHome.onChange(h=>{H=h;renderHome(h);drawBans(h);document.querySelectorAll('.grid.skel').forEach(g=>io.observe(g));order.forEach(syncCards)});
+function homeAgain(){H=PREV?QuickHome.draft():QuickHome.get();renderHome(H);document.querySelectorAll('.grid.skel').forEach(g=>io.observe(g));order.forEach(syncCards)}
+QuickHome.onChange(kind=>{if(PREV||kind==='live')homeAgain()});
+/* every minute: blocks with hours come and go, and a scheduled version goes live */
+setInterval(()=>{if(!PREV&&JSON.stringify(QuickHome.get())!==JSON.stringify(H))return homeAgain();if(H.blocks.map(vis).join('')!==visSig)homeAgain()},60000);
 </script>
 <script src="/more.js?v=2"></script>
 <script src="/track.js?v=6"></script>
