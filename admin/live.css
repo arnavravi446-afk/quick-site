@@ -68,4 +68,6 @@ html.stage a[href="#reports"]{display:none}
 .qlv-rt{color:#F5B800;letter-spacing:.5px}.qlv-rt i{font-style:normal;color:#CFD6D0}
 /* stay out of the way of side panels, and never sit on the last row of a page */
 body:has(.sheet.on) .qlv{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s,visibility 0s .15s}
+/* the home screen editor needs the whole laptop: the orders dock steps aside there and comes back on every other page */
+body:has(#hsRoot) .qlv{display:none}
 body:has(.qlv) #view{padding-bottom:86px}

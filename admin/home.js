@@ -266,7 +266,7 @@ function bindSet(el) {
     const ch = t.closest('[data-chips] [data-v]'); if (ch) { o[ch.closest('[data-chips]').dataset.chips] = +ch.dataset.v; return commit({ set: true }); }
     const lk = t.closest('[data-look]'); if (lk) { h.look = lk.dataset.look; return commit({ set: true }); }
     const mv = t.closest('[data-bmv]'); if (mv) return moveBlock(h.blocks.indexOf(b), +mv.dataset.bmv);
-    if (t.closest('[data-dup]')) { const c = JSON.parse(JSON.stringify(b)); c.id = nid(); if (c.t) c.t = (c.t + ' copy').slice(0, 28); h.blocks.splice(h.blocks.indexOf(b) + 1, 0, c); sel = 'blk:' + c.id; commit({ set: true }); markPhone(); return note('Copied. The copy is right below.'); }
+    if (t.closest('[data-dup]')) { const c = JSON.parse(JSON.stringify(b)); c.id = nid(); if (c.t) c.t = (c.t + ' copy').slice(0, 28); h.blocks.splice(h.blocks.indexOf(b) + 1, 0, c); sel = 'blk:' + c.id; commit({ set: true }); scrollSoon(); return note('Copied. The copy is right below.'); }
     if (t.closest('[data-del]')) return delSheet(b);
     if (t.closest('[data-img]')) return picSheet(u => { b.img = u; commit({ set: true }); });
     const md = t.closest('[data-mode]'); if (md) { b.mode = md.dataset.mode; if (b.mode === 'cat' && !b.cat) b.cat = A.catNames()[0]; return commit({ rules: true, set: true }); }
@@ -306,7 +306,7 @@ function bindSet(el) {
     }
   });
 }
-function moveBlock(i, d) { if (!swap(h.blocks, i, d)) return; commit({ set: true }); markPhone(); }
+function moveBlock(i, d) { if (!swap(h.blocks, i, d)) return; commit({ set: true }); scrollSoon(); }
 
 /* ---------- left list: pick, show/hide, drag, add */
 function bindList(el) {
@@ -334,7 +334,7 @@ function bindList(el) {
   el.addEventListener('drop', e => {
     const r = e.target.closest('.he-row.blk'); if (drag == null || !r) return; e.preventDefault();
     let to = +r.dataset.i + (r.classList.contains('ins-a') ? 1 : 0); const [b] = h.blocks.splice(drag, 1); if (drag < to) to--; h.blocks.splice(to, 0, b);
-    drag = null; commit({ set: true }); markPhone(); note('Moved');
+    drag = null; commit({ set: true }); scrollSoon(); note('Moved');
   });
 }
 function closeMenu(e) { const m = $('#heMenu'); if (m && !m.hidden && !e.target.closest('.he-addw')) { m.hidden = true; const b = $('#heAdd'); if (b) b.setAttribute('aria-expanded', 'false'); } }
@@ -346,7 +346,7 @@ function addBlock(type) {
   const at = selBlock() ? h.blocks.indexOf(selBlock()) + 1 : h.blocks.length;
   h.blocks.splice(at, 0, b); sel = 'blk:' + id;
   commit({ rules: true, set: true });
-  setTimeout(markPhone, 250);
+  scrollSoon();
   note(`${TYPE[type]} added`);
 }
 function select(key, fromList) { sel = key; drawList(); drawSet(); if (fromList) markPhone(); }
@@ -365,10 +365,14 @@ function hookPhone() {
     phoneDoc = d;
     const st = d.createElement('style'); st.textContent = PHONE_CSS; d.head.appendChild(st);
     d.addEventListener('click', onPhone, true);
+    f.contentWindow.onHomeDrawn = () => { const w = wantScroll; wantScroll = false; clearTimeout(wsT); markPhone(!w); };
     markPhone();
   });
 }
 function phoneEls(key) { if (!phoneDoc) return []; const k = key.slice(4); return key.startsWith('blk:') ? $$(`[data-block="${k}"]`, phoneDoc) : $$(`[data-top="${k}"]`, phoneDoc); }
+let wantScroll = false, wsT;
+/* after a change: scroll the phone to the picked block once the phone has redrawn (or after a short wait if nothing redraws) */
+function scrollSoon() { wantScroll = true; clearTimeout(wsT); wsT = setTimeout(() => { if (wantScroll) { wantScroll = false; markPhone(); } }, 600); }
 function markPhone(noScroll) {
   if (!phoneDoc || !phoneDoc.defaultView) return;
   $$('.he-sel', phoneDoc).forEach(x => x.classList.remove('he-sel'));
@@ -377,7 +381,7 @@ function markPhone(noScroll) {
   /* scroll only the phone; scrollIntoView would move the admin page too */
   const se = phoneDoc.scrollingElement, vh = phoneDoc.defaultView.innerHeight;
   if (sel.startsWith('blk:') && els[0] && els[0].style.display !== 'none') { const r = els[0].getBoundingClientRect(); se.scrollTo({ top: Math.max(0, se.scrollTop + r.top - Math.max(80, (vh - r.height) / 2)), behavior: 'smooth' }); }
-  else if (sel.startsWith('top:')) se.scrollTo({ top: 0, behavior: 'smooth' });
+  else if (sel.startsWith('top:') && sel !== 'top:look') se.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function onPhone(e) {
   if (e.target.closest('[contenteditable=true]')) return;
@@ -400,12 +404,16 @@ function typeHere(el, key) {
   const val = () => el.innerText.replace(/\s+/g, ' ').trim().slice(0, max);
   const put = v => { if (f === 'eta') h.eta = v; else o[f] = v; const fi = $(`#heSet [data-f="${f}"]`); if (fi) fi.value = v; };
   const onIn = () => { put(val()); HS.saveDraft(h, true); };
-  const onKey = ev => { if (ev.key === 'Enter') { ev.preventDefault(); el.blur(); } if (ev.key === 'Escape') { put(before); el.blur(); } };
+  /* Enter keeps, Esc puts the old text back; both finish straight away (blur does not always fire) */
+  const onKey = ev => { if (ev.key === 'Enter') { ev.preventDefault(); done(); el.blur(); } if (ev.key === 'Escape') { ev.preventDefault(); el.textContent = before; put(before); done(); el.blur(); } };
+  let over = false;
   const done = () => {
+    if (over) return; over = true;
     el.removeEventListener('input', onIn); el.removeEventListener('keydown', onKey); el.removeEventListener('blur', done);
     el.contentEditable = 'false';
     if (!val() && !['tag', 's', 'btn', 'p'].includes(f)) put(before);
     lastType = 0; commit({});
+    const pw = $('#hePhone') && $('#hePhone').contentWindow; if (pw && pw.homeForget) pw.homeForget(key.startsWith('blk:') ? key.slice(4) : null);
     HS.saveDraft(h);   /* redraws the phone with the final text */
   };
   el.addEventListener('input', onIn); el.addEventListener('keydown', onKey); el.addEventListener('blur', done);
@@ -612,7 +620,7 @@ function seasonSheet() {
     sheet.onclick = e => {
       const b = e.target.closest('[data-apply],[data-sched]'); if (!b) return;
       const s = SEASONS.find(x => x[0] === (b.dataset.apply || b.dataset.sched));
-      s[4](h); commit({ rules: true }); closeSheet(); drawAll(); markPhone();
+      s[4](h); commit({ rules: true }); closeSheet(); drawAll(); scrollSoon();
       if (b.dataset.sched) setTimeout(() => publishSheet('later'), 320); else note(`${s[1]} is in the draft. Check the phone, then publish.`);
     };
   });
@@ -694,9 +702,10 @@ function page(v) {
     e.preventDefault(); e.stopPropagation(); leaveSheet(n, to);
   };
   if (!STAGE) addEventListener('beforeunload', onUnload);
+  window.heLeave = to => { if (!view.isConnected) return false; const n = changes(); if (!n || !HS.hasDraft()) return false; leaveSheet(n, to); return true; };
   document.addEventListener('click', onNav, true);
   const tick = setInterval(() => { if (!view.isConnected) return; if (HS.promote()) note('A scheduled version just went live'); stateLine(); }, 30000);
-  A.onCleanup(() => { removeEventListener('beforeunload', onUnload); document.removeEventListener('click', onNav, true); document.removeEventListener('keydown', keys); document.removeEventListener('click', closeMenu); clearInterval(tick); $$('.he-tour').forEach(x => x.remove()); phoneDoc = null; });
+  A.onCleanup(() => { delete window.heLeave; removeEventListener('beforeunload', onUnload); document.removeEventListener('click', onNav, true); document.removeEventListener('keydown', keys); document.removeEventListener('click', closeMenu); clearInterval(tick); $$('.he-tour').forEach(x => x.remove()); phoneDoc = null; });
 }
 
 A.VIEWS.appHome = v => {

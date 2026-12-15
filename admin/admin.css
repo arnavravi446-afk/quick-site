@@ -1405,8 +1405,5 @@ tr.fresh>td{animation:rowFresh 2.4s ease-out}
 @media (max-width:1180px){.he-grid{grid-template-columns:240px minmax(0,1fr)}.he-stage{display:none}.he-phbtn{display:grid}
   .he.phone-on .he-stage{display:grid;position:fixed;top:auto;right:22px;bottom:22px;z-index:40;padding:12px 12px 8px;border-radius:30px;background:rgba(255,255,255,.85);backdrop-filter:blur(14px);box-shadow:0 30px 60px -20px rgba(6,40,18,.5)}
   .he.phone-on .he-phbtn{background:var(--g);color:#fff}}
-.he.stage .he-grid{grid-template-columns:240px minmax(0,1fr)}
-.he.stage .he-stage{display:none}.he.stage .he-phbtn{display:grid}
-.he.stage.phone-on .he-stage{display:grid;position:fixed;top:auto;right:22px;bottom:22px;z-index:40;padding:12px 12px 8px;border-radius:30px;background:rgba(255,255,255,.85);backdrop-filter:blur(14px);box-shadow:0 30px 60px -20px rgba(6,40,18,.5)}
-@media (max-width:860px){.he-grid,.he.stage .he-grid{grid-template-columns:minmax(0,1fr)}.he-list,.he-set{position:static;max-height:none}.he-when{grid-template-columns:1fr}}
+@media (max-width:860px){.he-grid{grid-template-columns:minmax(0,1fr)}.he-list,.he-set{position:static;max-height:none}.he-when{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.he-saved,.he-note,.he-im img,.he-row{transition:none}.he-tour{animation:none}}

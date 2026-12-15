@@ -715,16 +715,17 @@ function card(p,opt){let k=Object.keys(prod).find(x=>x[0]==='p'&&prod[x].n===p.n
  const price=opt.tag?`<span class="ftag D"><small>AED</small><b>${p.p.toFixed(2)}</b></span>`:`<b>AED ${p.p.toFixed(2)}</b>${p.o?`<s>AED ${p.o.toFixed(2)}</s>`:''}`;
  return `<div class="p" style="--i:${opt.i||0}">${off?`<span class="off">${off}%<br>OFF</span>`:''}<div class="im"><img class="${p.photo?'photo':''}" src="${p.i}" alt="" loading="lazy"><button class="add" data-k="${k}">ADD<span class="st"><i data-a="-">−</i><span class="num"><span>1</span></span><i data-a="+">+</i></span></button></div><div class="body"><span class="mins">${clock}20 MINS</span><div class="nm">${p.n}</div><div class="qty">${p.q}</div>${opt.claim!=null?`<div class="claimt">${opt.claim}% claimed</div><div class="claim"><i style="width:${opt.claim}%"></i></div>`:''}<div class="row"><div class="pr">${price}</div></div></div></div>`}
 function fill(id,list,opt={}){const el=$(id);if(opt.claims)opt.cl=opt.claims;
- el.innerHTML=list.map((p,i)=>card(p,{...opt,i,claim:opt.cl?opt.cl[i]:null})).join('');el.classList.add('skel')}
+ el.innerHTML=list.map((p,i)=>card(p,{...opt,i,claim:opt.cl?opt.cl[i]:null})).join('');if(!el.dataset.filled){el.dataset.filled=1;el.classList.add('skel')}}   /* the loading shimmer only on the first fill, not on every edit */
 
 /* home screen: drawn from QuickHome (home/home-data.js), which the admin's "App home screen" page edits */
 const claimOf=n=>{let h=7;for(const c of n)h=(h*31+c.charCodeAt(0))%997;return 35+h%60};
 const BEL={fish:()=>[$('secFish')],crazy:()=>[$('secCrazy')],flash:()=>[$('flashsec')],banners:()=>[$('banners'),$('dots')],dairy:()=>[$('secDairy')],ess:()=>[$('secEss')],kitchen:()=>[$('secKitchen')],ready:()=>[$('secReady')]};
-const made=new Map();
+const made=new Map(),bsig=new Map();   /* bsig: what each block was last drawn from, so an edit redraws only that block */
 const fmtH=h=>(h%24)+':00';
 function blockEls(b){if(BEL[b.id])return BEL[b.id]();let el=made.get(b.id);
  if(!el||el.dataset.type!==b.type){if(el)el.remove();el=document.createElement(b.type==='band'?'section':'div');el.id='blk-'+b.id;el.dataset.type=b.type;
   el.className=b.type==='band'?'sec xband':b.type==='tiles'?'ess xtiles':b.type==='promo'?'kitchen xpromo':'xslider';
+  bsig.delete(b.id);
   if(b.type==='slider'){el.innerHTML='<div class="banners"></div><div class="dots"></div>';const bx=el.firstChild;bx.addEventListener('scroll',()=>{const i=Math.round(bx.scrollLeft/((bx.firstChild||{}).offsetWidth+10||1));[...el.lastChild.children].forEach((d,j)=>d.classList.toggle('on',i===j))},{passive:true})}
   made.set(b.id,el)}
  return [el]}
@@ -744,7 +745,8 @@ function drawBlock(b,el){
   if(g){fill(g.id,b.items,b.id==='fish'?{tag:1}:{});
    if(b.id==='dairy'){el.querySelector('h2').innerHTML=`<span data-edit="t">${escH(b.t).replace(/ (&amp;|and) /,' $1<br>')}</span>`;const cp=el.querySelector('.cover p');cp.textContent=b.s;cp.dataset.edit='s'}
    else el.querySelector('h2').innerHTML=head(b.t,b.s)}
-  else{el.innerHTML=`<div class="sh"><h2 class="D">${head(b.t,b.s)}</h2><a>See all</a></div><div class="grid" id="g-${b.id}"></div>`;fill('g-'+b.id,b.items,{})}}
+  else{if(!el.querySelector('.grid'))el.innerHTML=`<div class="sh"><h2 class="D"></h2><a>See all</a></div><div class="grid" id="g-${b.id}"></div>`;
+   el.querySelector('h2').innerHTML=head(b.t,b.s);fill('g-'+b.id,b.items,{})}}
  else if(b.type==='flash'){fill('flashgrid',b.items,{claims:b.items.map(x=>claimOf(x.n))});
   if(b.ends){const l=Math.max(0,Math.round((b.ends-Date.now())/1000));$('h').firstChild.textContent=Math.floor(l/3600);$('m').firstChild.textContent=Math.floor(l%3600/60);$('s').firstChild.textContent=l%60}}
  else if(b.type==='slider'){if(b.id==='banners')return drawBans(b);
@@ -763,11 +765,16 @@ function renderHome(h){
  const t=document.querySelector('.hero .ttl');t.querySelector('b').textContent=h.hero.big;t.querySelector('i').textContent=h.hero.tag;t.querySelector('i').style.display=h.hero.tag?'':'none';t.querySelector('p').textContent=h.hero.line;
  drawCats(h.cats);drawTiles(h.tiles);drawHints(h.search.hints);trending=h.search.trend.map(x=>[escH(x.n),x.img]);
  const box=$('homeBlocks'),ids=new Set(h.blocks.map(b=>b.id));
- made.forEach((el,id)=>{if(!ids.has(id)){el.remove();made.delete(id)}});
+ made.forEach((el,id)=>{if(!ids.has(id)){el.remove();made.delete(id);bsig.delete(id)}});
  let firstDeal='';
+ /* move blocks only when the order really changed: moving them one by one drags the page's scroll position */
+ const want=[];h.blocks.forEach(b=>blockEls(b).forEach(e=>want.push(e)));
+ const have=[...box.children].filter(e=>want.includes(e));
+ if(have.length!==want.length||want.some((e,i)=>have[i]!==e)){const y=scrollY;want.forEach(e=>box.appendChild(e));scrollTo(0,y)}
  h.blocks.forEach(b=>{const els=blockEls(b),v=vis(b);
-  els.forEach(e=>{box.appendChild(e);e.dataset.block=b.id;e.style.display=v?'':'none';e.classList.toggle('pv-off',v===2);if(v===2)e.dataset.when=`Shows ${fmtH(b.when.from)}–${fmtH(b.when.to)}`;else delete e.dataset.when});
-  if(v){drawBlock(b,els[0]);if(!firstDeal)firstDeal=b.id==='flash'?'#flashsec':QuickHome.ANCHOR[b.id]||'#blk-'+b.id}});
+  els.forEach(e=>{e.dataset.block=b.id;const d=v?'':'none';if(e.style.display!==d)e.style.display=d;e.classList.toggle('pv-off',v===2);if(v===2)e.dataset.when=`Shows ${fmtH(b.when.from)}–${fmtH(b.when.to)}`;else delete e.dataset.when});
+  if(v){const sg=JSON.stringify(b);if(bsig.get(b.id)!==sg){drawBlock(b,els[0]);bsig.set(b.id,sg)}
+   if(!firstDeal)firstDeal=b.id==='flash'?'#flashsec':QuickHome.ANCHOR[b.id]||'#blk-'+b.id}});
  t.querySelector('.hcta').setAttribute('href',firstDeal||'#homeBlocks');
  visSig=h.blocks.map(vis).join('')}
 document.querySelector('.hero').dataset.top='hero';document.querySelector('.eta').dataset.top='eta';$('search').dataset.top='search';
@@ -793,8 +800,7 @@ new IntersectionObserver(es=>es.forEach(e=>{clearTimeout(fsT);
  else{stopZap();if(e.boundingClientRect.top>0){fs.classList.add('pre');fs.classList.remove('go')}}}),{threshold:.15}).observe(fs);
 
 /* essentials */
-const ess=[["Rice","Basmati Rice"],["Flour","Flour"],["Sugar","Sugar"],["Oil","Sunflower Oil"],["Tea","Tea"],["Coffee","Coffee"],["Honey","Honey"],["Lentils","Lentils"],["Ghee","Ghee"],["Coconut Milk","Coconut Milk"],["Spices","Chilli"],["Nuts","Almonds"]];
-$('ess').innerHTML=ess.map(e=>`<div class="ec">${e[0]}<img src="${M(e[1])}" alt="" loading="lazy"></div>`).join('');
+/* drawn by the home blocks above (QuickHome 'ess') */
 
 /* banners */
 function drawBans(b){bans=banRows(b.items);
@@ -940,8 +946,10 @@ $('toflyer').addEventListener('click',e=>{
   let o=null;try{o=window.opener&&!window.opener.closed&&window.opener.location.pathname.startsWith('/flyer')?window.opener:null}catch(_){}
   if(o){e.preventDefault();o.focus();window.close();setTimeout(()=>{location.href='/flyer/'},400);return}
   if(document.referrer.includes('/flyer')&&history.length>1){e.preventDefault();history.back()}});
-function homeAgain(){H=PREV?QuickHome.draft():QuickHome.get();renderHome(H);document.querySelectorAll('.grid.skel').forEach(g=>io.observe(g));order.forEach(syncCards)}
+function homeAgain(){H=PREV?QuickHome.draft():QuickHome.get();renderHome(H);document.querySelectorAll('.grid.skel').forEach(g=>io.observe(g));order.forEach(syncCards);if(PREV&&typeof window.onHomeDrawn==='function')window.onHomeDrawn()}
 QuickHome.onChange(kind=>{if(PREV||kind==='live')homeAgain()});
+/* the admin's preview phone: after typing straight onto a block, forget how it was drawn so it is drawn again from the data */
+if(PREV)window.homeForget=id=>{if(id)bsig.delete(id);else bsig.clear()};
 /* every minute: blocks with hours come and go, and a scheduled version goes live */
 setInterval(()=>{if(!PREV&&JSON.stringify(QuickHome.get())!==JSON.stringify(H))return homeAgain();if(H.blocks.map(vis).join('')!==visSig)homeAgain()},60000);
 </script>

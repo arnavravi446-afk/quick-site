@@ -59,6 +59,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .push b{display:block;font-size:14.5px;line-height:1.25}
 .push p{margin:1px 0 0;font-size:13.5px;line-height:1.3}
 @media (prefers-reduced-motion:reduce){.push{transition:opacity .2s;transform:none}}
+/* App home mode: the rider phone steps aside so the editor has room */
+body.home-mode #riderPane{display:none}
+#homeEd.on{background:var(--g);color:#fff}
 .home-ind{position:absolute;left:50%;bottom:8px;width:134px;height:5px;border-radius:3px;background:rgba(0,0,0,.75);transform:translateX(-50%);pointer-events:none;z-index:2}
 
 /* start screen: one click unlocks sound for the admin chime */
@@ -136,15 +139,15 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   const Q = window.QuickOrders, $ = id => document.getElementById(id);
 
   /* ---------- fit: two phones at a shared scale, the admin takes the rest ---------- */
-  const ADMIN_W = 1180;
+  const ADMIN_W = 1180, HOME_W = 1320;   /* the home editor gets a wider laptop: list, its own draft phone and settings */
   function fit() {
-    const W = innerWidth - 36, H = innerHeight - 58 - 24 - 26;
+    const W = innerWidth - 36, H = innerHeight - 58 - 24 - 26, home = document.body.classList.contains('home-mode'), n = home ? 1 : 2, gap = home ? 20 : 40;
     let ps = Math.min(1, H / 868);
-    let adminW = W - 2 * 414 * ps - 40;
-    if (adminW < 560) { ps = Math.max(.55, (W - 40 - 560) / 828); adminW = W - 2 * 414 * ps - 40 }
+    let adminW = W - n * 414 * ps - gap;
+    if (adminW < 560) { ps = Math.max(.55, (W - gap - 560) / (n * 414)); adminW = W - n * 414 * ps - gap }
     [['p1', 'custPane'], ['p2', 'riderPane']].forEach(([p, pane]) => { $(p).style.transform = `scale(${ps})`; $(pane).style.width = 414 * ps + 'px'; $(pane).style.height = 868 * ps + 26 + 'px' });
-    const as = Math.min(1, adminW / ADMIN_W), f = $('admin');
-    f.style.width = ADMIN_W + 'px'; f.style.height = H / as + 'px'; f.style.transform = `scale(${as})`;
+    const AW = home ? HOME_W : ADMIN_W, as = Math.min(1, adminW / AW), f = $('admin');
+    f.style.width = AW + 'px'; f.style.height = H / as + 'px'; f.style.transform = `scale(${as})`;
     $('adminBox').style.width = adminW + 'px'; $('adminBox').style.height = H + 'px';
     $('adminPane').style.width = adminW + 'px';
   }
@@ -203,7 +206,26 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
       clearTimeout(t); t = setTimeout(hide, 8000);
     };
   })();
-  $('homeEd').onclick = () => { $('admin').contentWindow.location.hash = '#appHome'; };
+  /* App home mode follows the admin's page, however it got there */
+  let backTo = '#overview';
+  function syncMode() {
+    let h = ''; try { h = $('admin').contentWindow.location.hash } catch (e) { }
+    const on = h.startsWith('#appHome'), b = $('homeEd');
+    if (on === document.body.classList.contains('home-mode')) return;
+    document.body.classList.toggle('home-mode', on); b.classList.toggle('on', on);
+    b.textContent = on ? 'Back to orders' : 'App home';
+    b.title = on ? 'Leave the home screen editor' : 'Rearrange and change the app home screen, in the admin';
+    fit();
+  }
+  const watchAdmin = () => { try { $('admin').contentWindow.addEventListener('hashchange', syncMode) } catch (e) { } syncMode() };
+  $('admin').addEventListener('load', watchAdmin);
+  try { if ($('admin').contentDocument.readyState === 'complete') watchAdmin() } catch (e) { }
+  $('homeEd').onclick = () => {
+    const w = $('admin').contentWindow;
+    if (document.body.classList.contains('home-mode')) { if (!(w.heLeave && w.heLeave(backTo))) w.location.hash = backTo; return; }
+    const cur = w.location.hash; backTo = cur && !cur.startsWith('#appHome') ? cur : '#overview';
+    w.location.hash = '#appHome';
+  };
   $('custLists').onclick = () => { $('admin').contentWindow.location.hash = '#customers?seg=all&last=today'; };
   $('reset').onclick = () => {
     if (!confirm('Start over? This clears the demo order on all three screens.')) return;
