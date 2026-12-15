@@ -73,7 +73,7 @@ function commit(o = {}) {
   if (!o.type || Date.now() - lastType > 1400) { past.push(lastSnap); if (past.length > 80) past.shift(); future = []; }
   lastType = o.type ? Date.now() : 0;
   lastSnap = snap;
-  if (!HS.saveDraft(h, o.silent)) note('Not saved: this browser is full. Use smaller photos.', true);
+  if (!HS.saveDraft(h, o.silent)) note('Not saved: this browser is full. Use smaller photos.', true); else savedTick();
   if (o.list !== false) drawList();
   if (o.set) drawSet();
   stateLine();
@@ -83,10 +83,30 @@ function jump(dir) {
   if (!from.length) return;
   to.push(lastSnap); lastSnap = from.pop(); h = JSON.parse(lastSnap);
   if (!objOf(sel)) sel = 'top:hero';
-  HS.saveDraft(h); drawAll(); note(dir < 0 ? 'Undone' : 'Redone');
+  HS.saveDraft(h); drawAll(); savedTick(); note(dir < 0 ? 'Undone' : 'Redone');
 }
 const sameAs = v => JSON.stringify(HS.clean(JSON.parse(JSON.stringify(h)))) === JSON.stringify(v);
 const sameAsLive = () => sameAs(HS.get());
+/* how many parts differ from what customers see: each top part, each block, and the block order count once */
+function changes() {
+  const J = JSON.stringify, a = HS.clean(JSON.parse(J(h))), b = HS.get();
+  let n = ['look', 'ann', 'eta', 'hero', 'cats', 'tiles', 'search'].filter(k => J(a[k]) !== J(b[k])).length;
+  const bm = new Map(b.blocks.map(x => [x.id, J(x)])), am = new Set(a.blocks.map(x => x.id));
+  a.blocks.forEach(x => { if (bm.get(x.id) !== J(x)) n++; });
+  b.blocks.forEach(x => { if (!am.has(x.id)) n++; });
+  const ord = L => L.map(x => x.id).filter(id => am.has(id) && bm.has(id)).join();
+  if (ord(a.blocks) !== ord(b.blocks)) n++;
+  return n;
+}
+let savedT;
+function savedTick() { const el = $('#heSaved'); if (!el) return; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); clearTimeout(savedT); savedT = setTimeout(() => el.classList.remove('on'), 1800); }
+function pubBtn() {
+  const b = $('#hePub'); if (!b) return;
+  const n = changes();
+  b.disabled = !n; b.classList.toggle('he-pubd', !n);
+  b.innerHTML = n ? `Publish ${n} change${n > 1 ? 's' : ''}` : `${sv(IC.check, 2.4)} Published`;
+  b.title = n ? 'Send your changes to the app' : 'Customers already see everything on the phone';
+}
 function stateLine() {
   const el = $('#heState'); if (!el) return;
   const sc = HS.sched(), same = sc ? sameAs(sc.data) : sameAsLive();
@@ -95,6 +115,7 @@ function stateLine() {
     : same ? `${sv(IC.check, 2.2)}<span>Published. Customers see what the phone shows.</span>`
     : `<i></i><span>Draft. Customers see the last published version until you publish.</span><button type="button" data-discard>Discard changes</button>`;
   $('#heUndo').disabled = !past.length; $('#heRedo').disabled = !future.length;
+  pubBtn();
 }
 let noteT;
 function note(t, bad) { const el = $('#heNote'); if (!el) return; el.textContent = t; el.className = 'he-note on' + (bad ? ' bad' : ''); clearTimeout(noteT); noteT = setTimeout(() => el.classList.remove('on'), 2800); }
@@ -597,6 +618,21 @@ function seasonSheet() {
   });
 }
 
+function leaveSheet(n, to) {
+  openSheet(`<div class="sheet-h"><div style="flex:1"><h3>${n} change${n > 1 ? 's' : ''} not published</h3><p>App home screen</p></div><button class="icon-btn" id="shX" aria-label="Close">${I('x')}</button></div>
+    <div class="sheet-b"><p class="muted">They stay saved as a draft, so nothing is lost. ${STAGE ? 'Mariam' : 'Customers'} won't see them until you publish.</p></div>
+    <div class="sheet-f he-lv"><button class="btn btn-ghost" id="lvStay" type="button">Stay here</button><button class="btn btn-ghost" id="lvGo" type="button">Leave, keep the draft</button><button class="btn btn-pri" id="lvPub" type="button">Publish and leave</button></div>`, () => {
+    $('#lvStay').addEventListener('click', closeSheet);
+    $('#lvGo').addEventListener('click', () => { closeSheet(); location.hash = to; });
+    $('#lvPub').addEventListener('click', () => {
+      resolve(); commit();
+      if (checks().some(c => c[0] === 'warn')) { closeSheet(); setTimeout(() => publishSheet(), 320); return note('Check these before publishing', true); }
+      if (!HS.publish(h)) return note('Not published: this browser is full. Use smaller photos.', true);
+      closeSheet(); location.hash = to;
+    });
+  });
+}
+
 /* ---------- first-time guide */
 const TOUR = [
   ['#heList', 'Everything on the home screen', 'The top parts first, then the blocks. Click one to edit it, drag a block to move it, and the eye hides it.'],
@@ -624,7 +660,7 @@ function tour(n = 0) {
 /* ---------- page */
 function page(v) {
   v.innerHTML = `<div class="he ${STAGE ? 'stage' : ''}" id="hsRoot">
-    <div class="head he-head rise"><div><h1>App home screen</h1><div class="he-state" id="heState"></div></div><div class="sp"></div>
+    <div class="head he-head rise"><div><div class="he-t"><h1>App home screen</h1><span class="he-saved" id="heSaved" aria-hidden="true">${sv(IC.check, 2.6)} Saved</span></div><div class="he-state" id="heState"></div></div><div class="sp"></div>
       <span class="he-note" id="heNote" role="status" aria-live="polite"></span>
       <div class="he-tools"><button type="button" class="icon-btn" id="heUndo" aria-label="Undo" title="Undo (Ctrl Z)">${sv(IC.undo, 2)}</button><button type="button" class="icon-btn" id="heRedo" aria-label="Redo" title="Redo (Ctrl Y)">${sv(IC.redo, 2)}</button>
       <button type="button" class="icon-btn" id="heHelp" aria-label="Show the guide" title="Show the guide">${sv(IC.help)}</button><button type="button" class="icon-btn he-phbtn" id="hePhBtn" aria-label="Show the phone" title="Show the phone">${sv(IC.phone)}</button>
@@ -649,8 +685,18 @@ function page(v) {
     else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); jump(1); }
   };
   document.addEventListener('keydown', keys); document.addEventListener('click', closeMenu);
+  /* leaving with changes not yet published: the draft is kept, but say so and offer to publish */
+  const onUnload = e => { if (view.isConnected && HS.hasDraft() && changes()) { e.preventDefault(); e.returnValue = ''; } };
+  const onNav = e => {
+    const a = e.target.closest('a[href^="#"]'); if (!a || !view.isConnected) return;
+    const to = a.getAttribute('href'); if (to === '#' || to === '#appHome' || a.closest('#hsRoot')) return;
+    const n = changes(); if (!n || !HS.hasDraft()) return;
+    e.preventDefault(); e.stopPropagation(); leaveSheet(n, to);
+  };
+  if (!STAGE) addEventListener('beforeunload', onUnload);
+  document.addEventListener('click', onNav, true);
   const tick = setInterval(() => { if (!view.isConnected) return; if (HS.promote()) note('A scheduled version just went live'); stateLine(); }, 30000);
-  A.onCleanup(() => { document.removeEventListener('keydown', keys); document.removeEventListener('click', closeMenu); clearInterval(tick); $$('.he-tour').forEach(x => x.remove()); phoneDoc = null; });
+  A.onCleanup(() => { removeEventListener('beforeunload', onUnload); document.removeEventListener('click', onNav, true); document.removeEventListener('keydown', keys); document.removeEventListener('click', closeMenu); clearInterval(tick); $$('.he-tour').forEach(x => x.remove()); phoneDoc = null; });
 }
 
 A.VIEWS.appHome = v => {
