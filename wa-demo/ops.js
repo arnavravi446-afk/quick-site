@@ -229,6 +229,7 @@
     });
     el.addEventListener('input', e => { const t = e.target; if (t.hasAttribute('data-pq')) { pq = t.value; pshow = PP; const pos = t.selectionStart; draw(true); const n = main.querySelector('[data-pq]'); n.focus(); n.setSelectionRange(pos, pos) } });
     el.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.price) e.target.blur() });
+    if (opt.hash) addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h !== tab && PAGES.some(p => p[0] === h)) go(h) });
     W.on(() => draw()); draw(true);
   }
   window.WAOps = { mount };

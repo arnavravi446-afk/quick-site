@@ -108,7 +108,11 @@
 
   /* "2 kg tomatoes, 1 milk and 3 bread" -> lines */
   function lines(text) {
-    const parts = norm(text).split(/\s*(?:,|\band\b|&|\+|\n|\bwith\b|\bplus\b|\bw\b)\s*/).filter(Boolean);
+    /* split on commas, new lines, "and"/"with"/"+", and before a new number ("2 kg tomatoes 1 milk") */
+    const parts = String(text || '').toLowerCase().replace(/[&+]/g, ' and ').split(/[,;\n]+/).map(norm)
+      .flatMap(x => x.split(/\s+(?:and|with|plus|w|&|\+)\s+/))
+      .flatMap(x => x.split(/\s+(?=\d+(?:\.\d+)?\s*(?:kg|kilo|kilos|g|gm|gram|grams|l|ltr|litre|liter|ml|x)?\s+[a-z\u0600-\u06ff])/))
+      .map(x => x.trim()).filter(Boolean);
     const out = [];
     parts.forEach(part => {
       let q = 1, amt = null;
