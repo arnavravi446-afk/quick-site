@@ -1,0 +1,121 @@
+/* The order page the bot's link opens, inside the chat app's own browser sheet.
+   Search, category chips, a list that loads more as you scroll (built for 2,000 products), cart, address, COD. */
+(function () {
+  const W = window.WA, C = window.WACAT, esc = window.WAChat.esc;
+  const PAGE = 24;
+  const IMGFALL = "this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'ph',textContent:this.alt.slice(0,1)}))";
+
+  function mount(sheet, onDone) {
+    let cart = {}, view = 'list', cat = 'All', q = '', shown = PAGE, err = '';
+    const form = { area: '', bld: '', flat: '', note: '', pin: false };
+    sheet.innerHTML =
+      '<div class="br"><button type="button" class="x" aria-label="Close">' +
+      '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>' +
+      '<span><b>Quick Supermarket</b><small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z" fill="none" stroke="currentColor" stroke-width="2"/></svg>quick-site-one.vercel.app/order</small></span></div>' +
+      '<div class="pg"></div>';
+    const pg = sheet.querySelector('.pg');
+    sheet.querySelector('.x').onclick = () => close();
+
+    const count = () => Object.values(cart).reduce((a, b) => a + b, 0);
+    const lines = () => Object.entries(cart).filter(([, n]) => n > 0).map(([id, qty]) => { const p = C.byId(+id); return { id: p.id, name: p.name + ' ' + p.size, price: p.price, qty } });
+    const sub = () => lines().reduce((a, l) => a + l.price * l.qty, 0);
+    const fee = () => sub() >= 50 ? 0 : 5;
+    const list = () => C.products.filter(p => (cat === 'All' || p.cat === cat) && (!q || (p.name + ' ' + p.cat).toLowerCase().includes(q)));
+
+    function step(id, d) { cart[id] = Math.max(0, (cart[id] || 0) + d); if (!cart[id]) delete cart[id]; paintCards(); paintBar() }
+    function stepper(p) {
+      const n = cart[p.id] || 0;
+      return n ? '<span class="stp"><button type="button" data-dec="' + p.id + '" aria-label="Remove one">−</button><b>' + n + '</b><button type="button" data-inc="' + p.id + '" aria-label="Add one">+</button></span>'
+        : '<button type="button" class="add" data-inc="' + p.id + '">Add</button>';
+    }
+    function card(p) {
+      return '<div class="pc" data-id="' + p.id + '"><span class="im" style="background:' + p.bg + '"><img loading="lazy" src="' + esc(p.img) + '" alt="' + esc(p.name) + '" onerror="' + IMGFALL + '"></span>' +
+        '<span class="pn">' + esc(p.name) + '</span><span class="sz">' + esc(p.size) + '</span><span class="pr"><b>' + W.aed(p.price).replace('AED ', 'AED&nbsp;') + '</b><span class="slot">' + stepper(p) + '</span></span></div>';
+    }
+    function paintCards() { pg.querySelectorAll('.pc').forEach(el => { el.querySelector('.slot').innerHTML = stepper(C.byId(+el.dataset.id)) }) }
+    function paintBar() {
+      const bar = pg.querySelector('.cbar'); if (!bar) return;
+      const n = count();
+      bar.hidden = !n;
+      bar.innerHTML = '<span><b>' + n + ' item' + (n === 1 ? '' : 's') + '</b><small>' + W.aed(sub()) + (fee() ? ' · AED 5 delivery' : ' · free delivery') + '</small></span><span>View cart</span>';
+    }
+
+    function drawList(keepScroll) {
+      const items = list(), top = pg.scrollTop;
+      pg.innerHTML =
+        '<div class="hd"><div class="srch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' +
+        '<input type="search" placeholder="Search 2,000+ products" value="' + esc(q) + '" aria-label="Search products"></div>' +
+        '<div class="cats">' + ['All'].concat(C.cats).map(c => '<button type="button" class="' + (c === cat ? 'on' : '') + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>').join('') + '</div></div>' +
+        '<div class="note">Cash on delivery · Free delivery over AED 50</div>' +
+        (items.length ? '<div class="grid">' + items.slice(0, shown).map(card).join('') + '</div>' : '<p class="none">Nothing matches "' + esc(q) + '". Try another word.</p>') +
+        (items.length > shown ? '<div class="more" aria-hidden="true">Loading more…</div>' : '') +
+        '<button type="button" class="cbar" hidden></button>';
+      paintBar();
+      if (keepScroll) pg.scrollTop = top;
+      const s = pg.querySelector('input[type=search]');
+      s.addEventListener('input', () => { q = s.value.trim().toLowerCase(); shown = PAGE; drawList(); const n = pg.querySelector('input[type=search]'); n.focus(); n.setSelectionRange(n.value.length, n.value.length) });
+      const more = pg.querySelector('.more');
+      if (more) new IntersectionObserver((es, ob) => { if (es[0].isIntersecting) { ob.disconnect(); shown += PAGE; drawList(true) } }, { root: pg, rootMargin: '200px' }).observe(more);
+    }
+
+    function drawCart() {
+      const ls = lines(), areas = Object.keys(W.S.areas).sort();
+      const st = form.area ? W.store(W.S.areas[form.area]) : null;
+      pg.innerHTML =
+        '<div class="sec"><button type="button" class="back" data-view="list">← Add more items</button><h2>Your cart</h2>' +
+        ls.map(l => '<div class="cl"><span><b>' + esc(l.name) + '</b><small>' + W.aed(l.price) + '</small></span><span class="stp"><button type="button" data-dec="' + l.id + '" aria-label="Remove one">−</button><b>' + l.qty + '</b><button type="button" data-inc="' + l.id + '" aria-label="Add one">+</button></span></div>').join('') +
+        '<div class="sum"><span>Items</span><span>' + W.aed(sub()) + '</span><span>Delivery</span><span>' + (fee() ? 'AED 5.00' : 'Free') + '</span><b>Total</b><b>' + W.aed(sub() + fee()) + '</b></div></div>' +
+        '<div class="sec"><h2>Deliver to</h2>' +
+        '<div class="who"><b>' + esc(W.CUSTOMER.name) + '</b><small>' + esc(W.CUSTOMER.phone) + ' · from your chat, no sign up needed</small></div>' +
+        '<label>Area<select name="area"><option value="">Choose your area</option>' + areas.map(a => '<option' + (a === form.area ? ' selected' : '') + '>' + esc(a) + '</option>').join('') + '</select></label>' +
+        (st ? '<p class="from">Delivered from <b>' + esc(st.full) + '</b>, about 35 min</p>' : '') +
+        '<label>Building or villa<input name="bld" value="' + esc(form.bld) + '" placeholder="e.g. Al Safa Tower" maxlength="60"></label>' +
+        '<label>Flat or floor<input name="flat" value="' + esc(form.flat) + '" placeholder="e.g. 1203" maxlength="20"></label>' +
+        '<label>Note for the rider<input name="note" value="' + esc(form.note) + '" placeholder="Optional, e.g. call on arrival" maxlength="80"></label>' +
+        '<button type="button" class="pin' + (form.pin ? ' on' : '') + '" data-pin>' + (form.pin ? 'Location pinned · rider gets a map link' : 'Share my location (optional)') + '</button></div>' +
+        '<div class="sec"><h2>Payment</h2><div class="pay"><span class="rd" aria-hidden="true"></span><span><b>Cash on delivery</b><small>Pay the rider when your order arrives</small></span></div></div>' +
+        (err ? '<p class="err" role="alert">' + esc(err) + '</p>' : '') +
+        '<div class="place"><button type="button" class="go" data-place>Place order · ' + W.aed(sub() + fee()) + '</button></div>';
+      pg.querySelectorAll('input,select').forEach(i => i.addEventListener(i.tagName === 'SELECT' ? 'change' : 'input', () => { form[i.name] = i.value; if (i.name === 'area') { err = ''; const t = pg.scrollTop; drawCart(); pg.scrollTop = t } }));
+    }
+
+    function drawDone(o) {
+      pg.innerHTML = '<div class="done"><span class="ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
+        '<h2>Order #' + esc(o.id) + ' placed</h2><p>Taking you back to the chat for your confirmation…</p></div>';
+      setTimeout(close, 1500);
+    }
+
+    function draw() { err && view !== 'cart' && (err = ''); if (view === 'list') drawList(); else if (view === 'cart') drawCart(); pg.scrollTop = 0 }
+
+    pg.addEventListener('click', e => {
+      const t = e.target.closest('button'); if (!t) return;
+      if (t.dataset.inc != null) { step(+t.dataset.inc, 1); if (view === 'cart') { const s = pg.scrollTop; drawCart(); pg.scrollTop = s } }
+      else if (t.dataset.dec != null) { step(+t.dataset.dec, -1); if (view === 'cart') { if (!count()) { view = 'list'; draw() } else { const s = pg.scrollTop; drawCart(); pg.scrollTop = s } } }
+      else if (t.dataset.cat) { cat = t.dataset.cat; shown = PAGE; drawList() }
+      else if (t.classList.contains('cbar')) { view = 'cart'; draw() }
+      else if (t.dataset.view) { view = t.dataset.view; draw() }
+      else if (t.hasAttribute('data-pin')) { form.pin = !form.pin; const s = pg.scrollTop; drawCart(); pg.scrollTop = s }
+      else if (t.hasAttribute('data-place')) {
+        if (!form.area) err = 'Choose your area so we can send it from the nearest store.';
+        else if (!form.bld.trim()) err = 'Add your building or villa so the rider can find you.';
+        else err = '';
+        if (err) { drawCart(); pg.scrollTop = pg.scrollHeight; return }
+        t.disabled = true; t.textContent = 'Placing order…';
+        setTimeout(() => {
+          const o = W.placeOrder({ area: form.area, bld: form.bld.trim(), flat: form.flat.trim(), note: form.note.trim(), pin: form.pin, items: lines() });
+          if (!o) { err = 'Something went wrong. Please try again.'; drawCart(); return }
+          cart = {}; form.bld = form.flat = form.note = ''; form.pin = false; view = 'done'; drawDone(o);
+        }, 700);
+      }
+    });
+
+    function open(addId) {
+      if (addId != null && C.byId(addId)) { cart[addId] = Math.max(1, cart[addId] || 0) }
+      view = 'list'; cat = 'All'; q = ''; shown = PAGE; draw();
+      sheet.classList.add('on'); sheet.setAttribute('aria-hidden', 'false');
+    }
+    function close() { sheet.classList.remove('on'); sheet.setAttribute('aria-hidden', 'true'); onDone && onDone() }
+    return { open, close };
+  }
+  window.WAShop = { mount };
+})();

@@ -28,7 +28,7 @@
    ]
   },
   {
-   "source": "/(admin|rider|demo)/(.*)",
+   "source": "/(admin|rider|demo|wa-demo)/(.*)",
    "headers": [
     {
      "key": "X-Robots-Tag",
