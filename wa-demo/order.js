@@ -23,7 +23,12 @@
     const sub = () => lines().reduce((a, l) => a + (l.price || 0) * l.qty, 0);
     const ST = () => W.S.settings;
     const fee = () => sub() >= ST().freeOver ? 0 : ST().fee;
-    const list = () => W.products().filter(p => (cat === 'All' || p.cat === cat) && (!q || (p.name + ' ' + p.cat).toLowerCase().includes(q)));
+    /* search understands the same words as the chatbot (samak = fish, tomatos = tomatoes), best matches first */
+    const list = () => {
+      let all = W.products();
+      if (q) { const r = window.WABrain ? window.WABrain.search(q).list : []; all = r.length ? r : all.filter(p => (p.name + ' ' + p.cat).toLowerCase().includes(q)) }
+      return all.filter(p => cat === 'All' || p.cat === cat);
+    };
 
     function step(id, d) { cart[id] = Math.max(0, (cart[id] || 0) + d); if (!cart[id]) delete cart[id]; paintCards(); paintBar() }
     function stepper(p) {
@@ -123,7 +128,9 @@
     function open(link) {
       const f = link && link.flyer;
       if (f && f.id != null) { const k = 'f:' + f.id; if (!extra[k]) extra[k] = { name: String(f.n || 'Flyer item').slice(0, 60), price: typeof f.p === 'number' ? f.p : null, img: /^\/flyer\/img\/[\w-]+\.webp$/.test(f.img || '') ? f.img : '' }; cart[k] = Math.max(1, cart[k] || 0) }
-      view = 'list'; cat = 'All'; q = ''; shown = PAGE; draw();
+      /* items picked in the chat move into the cart */
+      Object.entries(W.takeCart()).forEach(([k, n]) => { if (item(k)) cart[k] = (cart[k] || 0) + n });
+      view = link && link.cart && count() && !link.q ? 'cart' : 'list'; cat = 'All'; q = link && link.q ? String(link.q).toLowerCase().slice(0, 40) : ''; shown = PAGE; draw();
       sheet.classList.add('on'); sheet.setAttribute('aria-hidden', 'false');
     }
     function close() { sheet.classList.remove('on'); sheet.setAttribute('aria-hidden', 'true'); onDone && onDone() }

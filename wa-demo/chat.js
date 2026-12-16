@@ -15,25 +15,33 @@
     h += '<p>' + esc(m.text).replace(/\n/g, '<br>') + '</p>';
     h += '<span class="t">' + hm(m.at) + (m.from === 'me' ? TICK : '') + '</span></div>';
     if (m.link) h += '<button class="cta" type="button" data-link="' + esc(m.id) + '">Order now</button>';
+    /* a product list (WhatsApp list message: up to 10 rows) and reply buttons (up to 3) */
+    if (m.list) h += '<button class="cta" type="button" data-list="' + esc(m.id) + '">' + LIST + esc(m.list.button) + '</button>';
+    if (m.acts && m.acts.length) h += m.acts.map((a, i) => '<button class="cta" type="button" data-act="' + esc(m.id) + '" data-i="' + i + '"' + (a.a === 'addall' && m.done ? ' disabled' : '') + '>' + esc(a.a === 'addall' && m.done ? 'Added ✓' : a.label) + '</button>').join('');
     return h;
   }
 
+  const LIST = '<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  const EXAMPLES = ['Hi', 'I want fish', '2 kg tomatoes and 1 milk', 'samak', 'Where is my order?'];
   function mount(el, opts) {
     el.innerHTML =
       '<header class="ch"><span class="av"><img src="/img/logo.jpg" alt=""></span><span class="nm"><b>' + esc(opts.title) + '</b><small>' + esc(opts.sub) + '</small></span>' + (opts.admin ? '<a class="adm" href="/wa-demo/admin/" target="_blank" rel="noopener">Admin</a>' : '') + '</header>' +
       '<button type="button" class="pinbar" hidden>' + BAG + '<span><b>Order groceries</b><small>2,000+ products · cash on delivery</small></span><i>Order now</i></button>' +
       '<div class="log" role="log" aria-live="polite"></div>' +
       '<div class="chips"></div>' +
+      '<div class="lsheet" hidden><div class="lpan" role="dialog" aria-modal="true" aria-label="Choose a product"><header><button type="button" class="x" data-lclose aria-label="Close">×</button><b></b></header><div class="lrows"></div></div></div>' +
       '<form class="comp"><button type="button" class="shopbtn" aria-label="Open the order page" hidden>' + BAG + '</button><input type="text" autocomplete="off" placeholder="Message" aria-label="Message"><button type="submit" aria-label="Send">' + SEND + '</button></form>';
+    const sheet = el.querySelector('.lsheet'), rows = el.querySelector('.lrows');
     const log = el.querySelector('.log'), input = el.querySelector('input'), chips = el.querySelector('.chips'), pin = el.querySelector('.pinbar'), shop = el.querySelector('.shopbtn');
     let sig = '', flyer = null;
     const lastLink = () => (W.S.chats.cust || []).filter(m => m.link).pop();
     function draw() {
       const list = W.S.chats.cust || [];
       const s = list.map(m => m.id).join(',');
-      chips.innerHTML = list.length ? '' : '<button type="button" data-chip="Hi">Hi</button>';
-      pin.hidden = shop.hidden = !lastLink();
-      if (s === sig) return; sig = s;
+      chips.innerHTML = list.length ? '' : EXAMPLES.map(c => '<button type="button" data-chip="' + esc(c) + '">' + esc(c) + '</button>').join('');
+      pin.hidden = shop.hidden = !list.some(m => m.from === 'bot' && !m.typing);
+      const s2 = s + list.map(m => m.done ? 1 : 0).join('');
+      if (s2 === sig) return; sig = s2;
       log.innerHTML = list.length ? '<div class="day">Today</div>' + list.map(bubble).join('') : '<div class="empty">' + esc(opts.empty) + '</div>';
       log.scrollTop = log.scrollHeight;
     }
@@ -41,11 +49,28 @@
     el.querySelector('form').addEventListener('submit', e => { e.preventDefault(); const t = input.value.trim(); if (!t) return; input.value = ''; send(t) });
     input.addEventListener('input', () => { if (!input.value) flyer = null });
     chips.addEventListener('click', e => { const b = e.target.closest('[data-chip]'); if (b) send(b.dataset.chip) });
-    const openLast = () => opts.onLink(lastLink());
+    const openLast = () => opts.onLink(lastLink() || { link: {} });
     pin.addEventListener('click', openLast); shop.addEventListener('click', openLast);
     log.addEventListener('click', e => {
       const l = e.target.closest('[data-link]');
-      if (l) opts.onLink((W.S.chats.cust || []).find(x => x.id === l.dataset.link));
+      if (l) return opts.onLink((W.S.chats.cust || []).find(x => x.id === l.dataset.link));
+      const ls = e.target.closest('[data-list]');
+      if (ls) {
+        const m = (W.S.chats.cust || []).find(x => x.id === ls.dataset.list); if (!m) return;
+        sheet.dataset.msg = m.id;
+        sheet.querySelector('header b').textContent = m.list.title;
+        rows.innerHTML = m.list.rows.map(r => '<button type="button" class="lrow" data-row="' + esc(r.id) + '"' + (r.off ? ' disabled' : '') + '><span><b>' + esc(r.title) + '</b><small>' + esc(r.desc) + '</small></span><i aria-hidden="true">+</i></button>').join('');
+        sheet.hidden = false; requestAnimationFrame(() => sheet.classList.add('on'));
+        return;
+      }
+      const a = e.target.closest('[data-act]');
+      if (a && !a.disabled) { const r = W.chatAction(a.dataset.act, +a.dataset.i); if (r && r.a === 'shop') opts.onLink({ link: { q: r.q || '', cart: true } }) }
+    });
+    const closeSheet = () => { sheet.classList.remove('on'); setTimeout(() => { sheet.hidden = true }, 250) };
+    sheet.addEventListener('click', e => {
+      if (e.target === sheet || e.target.closest('[data-lclose]')) return closeSheet();
+      const r = e.target.closest('[data-row]');
+      if (r && !r.disabled) { closeSheet(); W.chatPick(sheet.dataset.msg, r.dataset.row) }
     });
     W.on(draw); draw();
     /* the flyer opens the chat with a message typed and waiting, like a wa.me link does */

@@ -80,6 +80,26 @@ button:disabled{cursor:default}
 .msg .lk small{font-size:12px;color:var(--mute)}
 .cta{align-self:flex-start;width:min(82%,300px);margin-top:-3px;height:40px;border-radius:10px;background:#fff;color:#0E6FA8;font-weight:700;font-size:14.5px;box-shadow:0 1px 0 rgba(0,0,0,.06)}
 .cta:hover{background:#F4F8FB}
+.cta+.cta{margin-top:-3px}
+.cta:disabled{color:var(--g-d);cursor:default}
+.cta .li{width:16px;height:16px;vertical-align:-3px;margin-right:6px}
+/* list message sheet, like WhatsApp's "choose an option" panel */
+.chat{position:relative}
+.lsheet{position:absolute;inset:0;z-index:4;background:rgba(0,0,0,0);transition:background .25s;display:flex;align-items:flex-end}
+.lsheet[hidden]{display:none}
+.lsheet.on{background:rgba(0,0,0,.35)}
+.lpan{width:100%;max-height:78%;background:#fff;border-radius:18px 18px 0 0;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .3s var(--out)}
+.lsheet.on .lpan{transform:none}
+.lpan header{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.lpan header b{font-size:15px}
+.lpan .x{width:30px;height:30px;border-radius:50%;font-size:22px;line-height:1;color:#36423A}
+.lrows{overflow-y:auto;padding:4px 0 24px}
+.lrow{display:flex;align-items:center;gap:10px;width:100%;padding:10px 16px;text-align:left;border-bottom:1px solid #F0F2EE}
+.lrow span{flex:1;min-width:0}
+.lrow b{display:block;font-size:14.5px;font-weight:600}
+.lrow small{font-size:12.5px;color:var(--mute)}
+.lrow i{font-style:normal;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--g);color:var(--g-d);display:grid;place-items:center;font-weight:700;font-size:17px}
+.lrow:disabled{opacity:.45}
 /* pinned order bar: always one tap away, however long the chat gets */
 .pinbar{display:flex;align-items:center;gap:10px;padding:8px 14px;background:#fff;border-bottom:1px solid #DDE3DC;text-align:left;width:100%}
 .pinbar[hidden]{display:none}
@@ -323,6 +343,7 @@ body.phone-mode .ch .adm{display:inline-flex}
 <script src="/home/home-data.js"></script>
 <script src="/wa-demo/bus.js"></script>
 <script src="/wa-demo/catalog.js"></script>
+<script src="/wa-demo/brain.js"></script>
 <script src="/wa-demo/chat.js"></script>
 <script src="/wa-demo/order.js"></script>
 <script src="/flyer/flyer-data.js"></script>

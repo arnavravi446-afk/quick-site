@@ -111,10 +111,73 @@
 
   /* ---------- customer ---------- */
   /* flyer: a product from the weekly flyer the customer tapped, carried on the link so it lands in the cart */
+  const LINK = extra => Object.assign({ title: 'Quick Supermarket · Order', sub: 'quick-site-one.vercel.app/order' }, extra || {});
+  const pname = p => (p.name + ' ' + (p.size || '')).trim();
+  const line = (p, q) => q + ' × ' + pname(p) + ' · ' + aed(p.price * q);
+
+  /* the chat cart: what the customer picked inside the chat. The order page takes it over when opened. */
+  function cartInfo() {
+    let n = 0, t = 0;
+    Object.entries(S.ccart || {}).forEach(([id, q]) => { const p = products().find(x => String(x.id) === id); if (p) { n += q; t += p.price * q } });
+    return { n, t };
+  }
+  function cartLine() { const c = cartInfo(); return 'Your cart: ' + c.n + ' item' + (c.n === 1 ? '' : 's') + ' · ' + aed(c.t) }
+  function chatAdd(id, q) {
+    const p = products().find(x => String(x.id) === String(id)); if (!p || p.off) return null;
+    S.ccart = S.ccart || {}; S.ccart[p.id] = (S.ccart[p.id] || 0) + (q || 1); return p;
+  }
+  function takeCart() { const c = S.ccart || {}; S.ccart = {}; emit(); return c }
+
   function customerSends(text, flyer) {
     say({ from: 'me', text });
-    const greet = flyer ? 'Got it. ' + flyer.n + ' is already in your cart. Add anything else you need.' : fill(S.settings.msgs.welcome, vars());
-    botSay({ text: greet, link: { title: 'Quick Supermarket · Order', sub: 'quick-site-one.vercel.app/order', flyer: flyer || null } });
+    if (flyer) return botSay({ text: 'Got it. ' + flyer.n + ' is already in your cart. Add anything else you need.', link: LINK({ flyer }) });
+    const r = window.WABrain ? window.WABrain.reply(text) : null;
+    if (!r || r.kind === 'welcome') return botSay({ text: fill(S.settings.msgs.welcome, vars()) + '\n\nOr just tell me what you need, like "fish" or "2 kg tomatoes and 1 milk".', link: LINK() });
+    if (r.kind === 'text') return botSay({ text: r.text, acts: [{ label: 'Order now', a: 'shop' }] });
+    if (r.kind === 'status') {
+      const o = S.orders.find(x => x.phone === CUSTOMER.phone);
+      const SAY = { new: 'has been received and printed at ' , packing: 'is being packed at ', out: 'is on the way from ', delivered: 'was delivered. It came from ', cancelled: 'was cancelled. It was from ' };
+      return botSay({ text: o ? 'Your order #' + o.id + ' ' + SAY[o.status] + store(o.store).full + '.' + (o.status === 'out' ? ' Please keep ' + aed(o.total) + ' cash ready.' : '') : 'I can\'t see an order from you yet. Tell me what you need, or tap Order now.', acts: o ? [] : [{ label: 'Order now', a: 'shop' }] });
+    }
+    if (r.kind === 'none') {
+      return botSay({ text: 'Sorry, I couldn\'t find "' + r.miss + '".' + (r.guess.length ? ' Did you mean one of these?' : ' Try another word, or browse everything in the shop.'), acts: r.guess.slice(0, 2).map(g => ({ label: g.charAt(0).toUpperCase() + g.slice(1), a: 'say', text: g })).concat([{ label: 'Browse the shop', a: 'shop' }]) });
+    }
+    if (r.kind === 'browse') {
+      const label = r.label.toLowerCase();
+      return botSay({
+        text: 'Here ' + (r.total === 1 ? 'is' : 'are') + ' ' + r.total + ' ' + (r.total === 1 ? 'match' : 'matches') + ' for ' + label + ', best first:\n' + r.list.slice(0, 3).map(p => '• ' + pname(p) + ' · ' + aed(p.price) + (p.off ? ' (out of stock)' : '')).join('\n') + (r.miss.length ? '\n\nI couldn\'t find: ' + r.miss.join(', ') : ''),
+        list: { button: 'Choose ' + label, title: 'Tap to add to your cart', rows: r.list.map(p => ({ id: p.id, title: pname(p), desc: p.off ? 'Out of stock' : aed(p.price), off: !!p.off })) },
+        acts: [{ label: r.total > 10 ? 'See all ' + r.total + ' in the shop' : 'Open in the shop', a: 'shop', q: r.q }]
+      });
+    }
+    if (r.kind === 'items') {
+      const ls = r.lines.map(l => ({ p: products().find(x => String(x.id) === String(l.id)), q: l.qty })).filter(l => l.p);
+      const ok = ls.filter(l => !l.p.off), off = ls.filter(l => l.p.off);
+      const tot = ok.reduce((a, l) => a + l.p.price * l.q, 0);
+      return botSay({
+        text: (ok.length ? 'I found ' + (ok.length === 1 ? 'this' : 'these') + ':\n' + ok.map(l => line(l.p, l.q)).join('\n') + '\n\nTotal ' + aed(tot) : '') +
+          (off.length ? '\n\nOut of stock right now: ' + off.map(l => pname(l.p)).join(', ') : '') + (r.miss.length ? '\n\nI couldn\'t find: ' + r.miss.join(', ') : ''),
+        acts: (ok.length ? [{ label: 'Add to cart', a: 'addall', lines: ok.map(l => [l.p.id, l.q]) }] : []).concat([{ label: 'Change in the shop', a: 'shop', q: ok.length === 1 ? ok[0].p.name : '' }])
+      });
+    }
+  }
+  /* buttons under bot messages and rows of the product list */
+  function chatAction(msgId, i) {
+    const m = S.chats.cust.find(x => x.id === msgId), a = m && m.acts && m.acts[i]; if (!a) return null;
+    if (a.a === 'say') { customerSends(a.text); return null }
+    if (a.a === 'addall') {
+      if (m.done) return null; m.done = true;
+      say({ from: 'me', text: 'Add to cart' });
+      a.lines.forEach(([id, q]) => chatAdd(id, q));
+      botSay({ text: 'Added. ' + cartLine() + '.\nSend more items, or check out when you are ready.', acts: [{ label: 'Check out', a: 'shop', cart: true }] });
+      return null;
+    }
+    return a;   /* 'shop': the page opens the order page */
+  }
+  function chatPick(msgId, id) {
+    const p = chatAdd(id, 1); if (!p) return;
+    say({ from: 'me', text: pname(p) });
+    botSay({ text: 'Added ' + pname(p) + ' · ' + aed(p.price) + '.\n' + cartLine() + '. Pick more, or check out.', acts: [{ label: 'Check out', a: 'shop', cart: true }] }, 600);
   }
 
   function placeOrder(d) {
@@ -205,6 +268,6 @@
     products, product, setProduct, addProduct, importRows, setSetting, customers,
     on: f => { subs.add(f); return () => subs.delete(f) },
     onPrint: f => { printSubs.add(f); return () => printSubs.delete(f) },
-    customerSends, placeOrder, print, advance, cancel, setArea, setPrinter, reset
+    customerSends, chatAction, chatPick, takeCart, placeOrder, print, advance, cancel, setArea, setPrinter, reset
   };
 })();
