@@ -8,7 +8,7 @@
   function mount(sheet, onDone) {
     let cart = {}, view = 'list', cat = 'All', q = '', shown = PAGE, err = '';
     const extra = {};   /* flyer items: key 'f:<id>' -> { name, price, img } */
-    const item = k => String(k).startsWith('f:') ? extra[k] : (p => p && { name: p.name + ' ' + p.size, price: p.price })(C.byId(+k));
+    const item = k => String(k).startsWith('f:') ? extra[k] : (p => p && !p.off && { name: (p.name + ' ' + (p.size || '')).trim(), price: p.price })(W.product(k));
     const form = { area: '', bld: '', flat: '', note: '', pin: false };
     sheet.innerHTML =
       '<div class="br"><button type="button" class="x" aria-label="Close">' +
@@ -21,8 +21,9 @@
     const count = () => Object.values(cart).reduce((a, b) => a + b, 0);
     const lines = () => Object.entries(cart).filter(([k, n]) => n > 0 && item(k)).map(([k, qty]) => { const it = item(k); return { id: k, name: it.name, price: it.price, qty } });
     const sub = () => lines().reduce((a, l) => a + (l.price || 0) * l.qty, 0);
-    const fee = () => sub() >= 50 ? 0 : 5;
-    const list = () => C.products.filter(p => (cat === 'All' || p.cat === cat) && (!q || (p.name + ' ' + p.cat).toLowerCase().includes(q)));
+    const ST = () => W.S.settings;
+    const fee = () => sub() >= ST().freeOver ? 0 : ST().fee;
+    const list = () => W.products().filter(p => (cat === 'All' || p.cat === cat) && (!q || (p.name + ' ' + p.cat).toLowerCase().includes(q)));
 
     function step(id, d) { cart[id] = Math.max(0, (cart[id] || 0) + d); if (!cart[id]) delete cart[id]; paintCards(); paintBar() }
     function stepper(p) {
@@ -31,10 +32,11 @@
         : '<button type="button" class="add" data-inc="' + esc(p.id) + '">Add</button>';
     }
     function card(p) {
-      return '<div class="pc" data-id="' + p.id + '"><span class="im" style="background:' + p.bg + '"><img loading="lazy" src="' + esc(p.img) + '" alt="' + esc(p.name) + '" onerror="' + IMGFALL + '"></span>' +
+      if (p.off) return '<div class="pc off"><span class="im" style="background:' + p.bg + '"><img loading="lazy" src="' + esc(p.img) + '" alt="' + esc(p.name) + '" onerror="' + IMGFALL + '"></span><span class="pn">' + esc(p.name) + '</span><span class="sz">' + esc(p.size) + '</span><span class="pr"><b>' + W.aed(p.price).replace('AED ', 'AED&nbsp;') + '</b><span class="soldout">Out of stock</span></span></div>';
+      return '<div class="pc" data-id="' + esc(p.id) + '"><span class="im" style="background:' + p.bg + '"><img loading="lazy" src="' + esc(p.img) + '" alt="' + esc(p.name) + '" onerror="' + IMGFALL + '"></span>' +
         '<span class="pn">' + esc(p.name) + '</span><span class="sz">' + esc(p.size) + '</span><span class="pr"><b>' + W.aed(p.price).replace('AED ', 'AED&nbsp;') + '</b><span class="slot">' + stepper(p) + '</span></span></div>';
     }
-    function paintCards() { pg.querySelectorAll('.pc').forEach(el => { el.querySelector('.slot').innerHTML = stepper({ id: el.dataset.id }) }) }
+    function paintCards() { pg.querySelectorAll('.pc[data-id]').forEach(el => { el.querySelector('.slot').innerHTML = stepper({ id: el.dataset.id }) }) }
     function flyCard(k) {
       const it = extra[k];
       return '<div class="pc fy" data-id="' + esc(k) + '"><span class="im" style="background:#FFF1BF"><img src="' + esc(it.img || '/img/logo.jpg') + '" alt="' + esc(it.name) + '" onerror="' + IMGFALL + '"></span>' +
@@ -44,7 +46,7 @@
       const bar = pg.querySelector('.cbar'); if (!bar) return;
       const n = count();
       bar.hidden = !n;
-      bar.innerHTML = '<span><b>' + n + ' item' + (n === 1 ? '' : 's') + '</b><small>' + W.aed(sub()) + (fee() ? ' · AED 5 delivery' : ' · free delivery') + '</small></span><span>View cart</span>';
+      bar.innerHTML = '<span><b>' + n + ' item' + (n === 1 ? '' : 's') + '</b><small>' + W.aed(sub()) + (fee() ? ' · ' + W.aed(fee()) + ' delivery' : ' · free delivery') + '</small></span><span>View cart</span>';
     }
 
     function drawList(keepScroll) {
@@ -52,8 +54,8 @@
       pg.innerHTML =
         '<div class="hd"><div class="srch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' +
         '<input type="search" placeholder="Search 2,000+ products" value="' + esc(q) + '" aria-label="Search products"></div>' +
-        '<div class="cats">' + ['All'].concat(C.cats).map(c => '<button type="button" class="' + (c === cat ? 'on' : '') + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>').join('') + '</div></div>' +
-        '<div class="note">Cash on delivery · Free delivery over AED 50</div>' +
+        '<div class="cats">' + ['All'].concat([...new Set(W.products().map(p => p.cat))]).map(c => '<button type="button" class="' + (c === cat ? 'on' : '') + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>').join('') + '</div></div>' +
+        '<div class="note">Cash on delivery · Free delivery over ' + W.aed(ST().freeOver) + (ST().minOrder ? ' · Minimum order ' + W.aed(ST().minOrder) : '') + '</div>' +
         (Object.keys(extra).length && cat === 'All' && !q ? '<h3 class="fyh">From the weekly flyer</h3><div class="grid">' + Object.keys(extra).map(flyCard).join('') + '</div><h3 class="fyh">All products</h3>' : '') +
         (items.length ? '<div class="grid">' + items.slice(0, shown).map(card).join('') + '</div>' : '<p class="none">Nothing matches "' + esc(q) + '". Try another word.</p>') +
         (items.length > shown ? '<div class="more" aria-hidden="true">Loading more…</div>' : '') +
@@ -72,11 +74,11 @@
       pg.innerHTML =
         '<div class="sec"><button type="button" class="back" data-view="list">← Add more items</button><h2>Your cart</h2>' +
         ls.map(l => '<div class="cl"><span><b>' + esc(l.name) + '</b><small>' + (l.price == null ? 'Price in store' : W.aed(l.price)) + '</small></span><span class="stp"><button type="button" data-dec="' + esc(l.id) + '" aria-label="Remove one">−</button><b>' + l.qty + '</b><button type="button" data-inc="' + esc(l.id) + '" aria-label="Add one">+</button></span></div>').join('') +
-        '<div class="sum"><span>Items</span><span>' + W.aed(sub()) + '</span><span>Delivery</span><span>' + (fee() ? 'AED 5.00' : 'Free') + '</span><b>Total</b><b>' + W.aed(sub() + fee()) + '</b></div></div>' +
+        '<div class="sum"><span>Items</span><span>' + W.aed(sub()) + '</span><span>Delivery</span><span>' + (fee() ? W.aed(fee()) : 'Free') + '</span><b>Total</b><b>' + W.aed(sub() + fee()) + '</b></div></div>' +
         '<div class="sec"><h2>Deliver to</h2>' +
         '<div class="who"><b>' + esc(W.CUSTOMER.name) + '</b><small>' + esc(W.CUSTOMER.phone) + ' · from your chat, no sign up needed</small></div>' +
         '<label>Area<select name="area"><option value="">Choose your area</option>' + areas.map(a => '<option' + (a === form.area ? ' selected' : '') + '>' + esc(a) + '</option>').join('') + '</select></label>' +
-        (st ? '<p class="from">Delivered from <b>' + esc(st.full) + '</b>, about 35 min</p>' : '') +
+        (st ? '<p class="from">Delivered from <b>' + esc(st.full) + '</b>, about ' + ST().eta + ' min</p>' : '') +
         '<label>Building or villa<input name="bld" value="' + esc(form.bld) + '" placeholder="e.g. Al Safa Tower" maxlength="60"></label>' +
         '<label>Flat or floor<input name="flat" value="' + esc(form.flat) + '" placeholder="e.g. 1203" maxlength="20"></label>' +
         '<label>Note for the rider<input name="note" value="' + esc(form.note) + '" placeholder="Optional, e.g. call on arrival" maxlength="80"></label>' +
@@ -104,7 +106,8 @@
       else if (t.dataset.view) { view = t.dataset.view; draw() }
       else if (t.hasAttribute('data-pin')) { form.pin = !form.pin; const s = pg.scrollTop; drawCart(); pg.scrollTop = s }
       else if (t.hasAttribute('data-place')) {
-        if (!form.area) err = 'Choose your area so we can send it from the nearest store.';
+        if (sub() < ST().minOrder) err = 'The minimum order is ' + W.aed(ST().minOrder) + '. Add ' + W.aed(ST().minOrder - sub()) + ' more.';
+        else if (!form.area) err = 'Choose your area so we can send it from the nearest store.';
         else if (!form.bld.trim()) err = 'Add your building or villa so the rider can find you.';
         else err = '';
         if (err) { drawCart(); pg.scrollTop = pg.scrollHeight; return }

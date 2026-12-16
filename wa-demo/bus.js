@@ -3,7 +3,7 @@
    Riders are not in the system: the store prints each order, packs it and sends it with its own staff,
    then marks it in the admin, and each step tells the customer on WhatsApp. */
 (function () {
-  const KEY = 'quick.wa.v2';
+  const KEY = 'quick.wa.v3';
   const STORES = [
     { id: 's1', name: 'Al Safa', full: 'Quick Al Safa, Branch 3', tel: '052 962 5566', printer: 'Epson TM-T20III · USB' },
     { id: 's2', name: 'Al Khan', full: 'Quick Al Khan', tel: '06 555 0142', printer: 'Xprinter XP-80 · LAN' },
@@ -18,21 +18,82 @@
   };
   const CUSTOMER = { name: 'Mariam', phone: '+971 50 123 4567' };
 
+  const MSGS = {
+    welcome: 'Welcome to Quick Supermarket, {name}. Tap below to shop 2,000+ products. Cash on delivery, at your door in about 35 minutes.',
+    confirm: 'Thank you {name}. We will message you when it is on the way.',
+    packing: 'Your order #{order} is being packed at {store}.',
+    out: 'Order #{order} is on the way. Please keep {total} cash ready.',
+    delivered: 'Order #{order} delivered. Thank you for shopping with Quick.',
+    cancelled: 'Sorry, order #{order} was cancelled by the store. Reply here if you need help.'
+  };
+  const SETTINGS = { fee: 5, freeOver: 50, minOrder: 20, hours: '7:00 am to 2:00 am', eta: 35, msgs: MSGS };
   const fresh = () => ({
-    v: 2, seq: 1041,
+    v: 3, seq: 1041,
+    settings: JSON.parse(JSON.stringify(SETTINGS)),
+    prod: {}, added: [],
     areas: Object.assign({}, AREAS),
     printers: Object.fromEntries(STORES.map(s => [s.id, { auto: true, on: true }])),
     orders: [], prints: [], chats: { cust: [] }
   });
   let S;
-  try { S = JSON.parse(localStorage.getItem(KEY)); if (!S || S.v !== 2 || !Array.isArray(S.orders) || !S.chats || !S.printers) S = fresh() } catch (e) { S = fresh() }
+  try { S = JSON.parse(localStorage.getItem(KEY)); if (!S || S.v !== 3 || !S.settings || !Array.isArray(S.orders) || !S.chats || !S.printers) S = fresh() } catch (e) { S = fresh() }
 
   const subs = new Set(), printSubs = new Set();
   let queued = false;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) { } };
   const emit = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; save(); subs.forEach(f => f(S)) }) };
 
+  /* another tab on this device (the admin, or the phone page) changed something: pick it up */
+  addEventListener('storage', e => { if (e.key !== KEY || !e.newValue) return; try { const n = JSON.parse(e.newValue); if (n && n.v === 3) { S = n; subs.forEach(f => f(S)) } } catch (x) { } });
   const now = () => Date.now();
+  const fill = (t, v) => String(t || '').replace(/\{(\w+)\}/g, (m, k) => v[k] != null ? v[k] : m);
+  const vars = o => ({ name: CUSTOMER.name, order: o ? o.id : '', total: o ? aed(o.total) : '', store: o ? store(o.store).full : '', hours: S.settings.hours });
+
+  /* products: the catalog file plus the admin's changes (price, out of stock) and products added in the admin */
+  function products() {
+    const base = (window.WACAT ? window.WACAT.products : []).map(p => Object.assign({}, p, S.prod[p.id] || {}));
+    return base.concat(S.added.map(p => Object.assign({}, p, S.prod[p.id] || {})));
+  }
+  const product = id => products().find(p => String(p.id) === String(id));
+  const cleanT = (t, n) => String(t == null ? '' : t).replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n || 60);
+  function setProduct(id, patch) {
+    const p = product(id); if (!p) return;
+    const o = S.prod[id] = S.prod[id] || {};
+    if (patch.price != null) { const v = Math.round(parseFloat(patch.price) * 100) / 100; if (v >= 0 && v < 100000) o.price = v }
+    if (patch.off != null) o.off = !!patch.off;
+    emit();
+  }
+  function addProduct(d) {
+    const name = cleanT(d.name), price = Math.round(parseFloat(d.price) * 100) / 100;
+    if (!name || !(price >= 0)) return null;
+    const cat = cleanT(d.cat, 30) || 'Other';
+    const p = { id: 'a' + (S.added.length + 1) + Date.now().toString(36).slice(-3), name, size: cleanT(d.size, 20), cat, price, img: '', bg: '#E9F4EC', added: true };
+    S.added.push(p); emit(); return p;
+  }
+  /* spreadsheet import: name, size, category, price per line; a name that already exists gets its price updated */
+  function importRows(rows) {
+    let add = 0, upd = 0, bad = 0; const all = products();
+    rows.forEach(r => {
+      const [name, size, cat, price] = r.map(x => cleanT(x));
+      if (!name || !(parseFloat(price) >= 0)) { bad++; return }
+      const hit = all.find(p => p.name.toLowerCase() === name.toLowerCase() && (!size || (p.size || '').toLowerCase() === size.toLowerCase()));
+      if (hit) { (S.prod[hit.id] = S.prod[hit.id] || {}).price = Math.round(parseFloat(price) * 100) / 100; upd++ }
+      else if (addProduct({ name, size, cat, price })) add++;
+    });
+    emit(); return { add, upd, bad };
+  }
+  function setSetting(k, v) {
+    const st = S.settings;
+    if (k in MSGS) { st.msgs[k] = cleanT(v, 400) || MSGS[k] }
+    else if (k === 'hours') st.hours = cleanT(v, 60);
+    else if (['fee', 'freeOver', 'minOrder', 'eta'].includes(k)) { const n = parseFloat(v); if (n >= 0 && n < 10000) st[k] = n }
+    emit();
+  }
+  function customers() {
+    const m = {};
+    S.orders.forEach(o => { const c = m[o.phone] = m[o.phone] || { name: o.cust, phone: o.phone, orders: 0, spent: 0, last: 0, area: o.area }; c.orders++; if (o.status !== 'cancelled') c.spent += o.total; if (o.at > c.last) { c.last = o.at; c.area = o.area } });
+    return Object.values(m).sort((a, b) => b.last - a.last);
+  }
   const store = id => STORES.find(s => s.id === id);
   const order = id => S.orders.find(o => o.id === id);
   const aed = n => 'AED ' + (Math.round(n * 100) / 100).toFixed(2);
@@ -52,8 +113,7 @@
   /* flyer: a product from the weekly flyer the customer tapped, carried on the link so it lands in the cart */
   function customerSends(text, flyer) {
     say({ from: 'me', text });
-    const greet = flyer ? 'Got it. ' + flyer.n + ' is already in your cart. Add anything else you need.'
-      : 'Welcome to Quick Supermarket, ' + CUSTOMER.name + '. Tap below to shop 2,000+ products. Cash on delivery, at your door in about 35 minutes.';
+    const greet = flyer ? 'Got it. ' + flyer.n + ' is already in your cart. Add anything else you need.' : fill(S.settings.msgs.welcome, vars());
     botSay({ text: greet, link: { title: 'Quick Supermarket · Order', sub: 'quick-site-one.vercel.app/order', flyer: flyer || null } });
   }
 
@@ -61,7 +121,9 @@
     const sid = S.areas[d.area];
     if (!sid || !d.items.length) return null;
     const sub = d.items.reduce((a, i) => a + (i.price || 0) * i.qty, 0);
-    const fee = sub >= 50 ? 0 : 5;
+    const st0 = S.settings;
+    if (sub < st0.minOrder) return null;
+    const fee = sub >= st0.freeOver ? 0 : st0.fee;
     const o = {
       id: 'Q' + (++S.seq), at: now(), cust: CUSTOMER.name, phone: CUSTOMER.phone,
       area: d.area, bld: d.bld, flat: d.flat, note: d.note, pin: !!d.pin, store: sid,
@@ -72,7 +134,7 @@
     log(o, 'Placed from the WhatsApp link');
     say({
       from: 'bot', confirm: true,
-      text: '✅ Order #' + o.id + ' confirmed\n' + o.items.map(i => i.qty + ' × ' + i.name).join('\n') + '\n\nTotal ' + aed(o.total) + (o.ask ? ' + items priced in store' : '') + ', cash on delivery\nFrom ' + store(sid).full + ', about 35 min\nDeliver to ' + addr(o)
+      text: '✅ Order #' + o.id + ' confirmed\n' + o.items.map(i => i.qty + ' × ' + i.name).join('\n') + '\n\nTotal ' + aed(o.total) + (o.ask ? ' + items priced in store' : '') + ', cash on delivery\nFrom ' + store(sid).full + ', about ' + S.settings.eta + ' min\nDeliver to ' + addr(o) + '\n\n' + fill(S.settings.msgs.confirm, vars(o))
     });
     if (S.printers[sid].auto && S.printers[sid].on) setTimeout(() => print(o.id, true), 900);
     else log(o, 'Waiting to be printed (auto print is off at ' + store(sid).name + ')');
@@ -121,15 +183,16 @@
   function advance(oid) {
     const o = order(oid); if (!o || !NEXT[o.status]) return;
     o.status = NEXT[o.status]; const st = store(o.store);
-    if (o.status === 'packing') { log(o, 'Packing started'); say({ from: 'bot', text: 'Your order #' + oid + ' is being packed at ' + st.full + '.' }) }
-    if (o.status === 'out') { log(o, 'Out for delivery'); say({ from: 'bot', text: 'Order #' + oid + ' is on the way. Please keep ' + aed(o.total) + ' cash ready.' }) }
-    if (o.status === 'delivered') { o.doneAt = now(); log(o, 'Delivered, ' + aed(o.total) + ' cash collected'); say({ from: 'bot', text: 'Order #' + oid + ' delivered. Thank you for shopping with Quick.' }) }
+    const m = S.settings.msgs, v = vars(o);
+    if (o.status === 'packing') { log(o, 'Packing started'); say({ from: 'bot', text: fill(m.packing, v) }) }
+    if (o.status === 'out') { log(o, 'Out for delivery'); say({ from: 'bot', text: fill(m.out, v) }) }
+    if (o.status === 'delivered') { o.doneAt = now(); log(o, 'Delivered, ' + aed(o.total) + ' cash collected'); say({ from: 'bot', text: fill(m.delivered, v) }) }
     emit();
   }
   function cancel(oid) {
     const o = order(oid); if (!o || o.status === 'delivered' || o.status === 'cancelled') return;
     o.status = 'cancelled'; log(o, 'Cancelled by the store');
-    say({ from: 'bot', text: 'Sorry, order #' + oid + ' was cancelled by the store. Reply here if you need help.' });
+    say({ from: 'bot', text: fill(S.settings.msgs.cancelled, vars(o)) });
     emit();
   }
 
@@ -138,7 +201,8 @@
   function reset() { S = fresh(); emit() }
 
   window.WA = {
-    get S() { return S }, STORES, CUSTOMER, store, order, aed, addr, qty, esc, receipt,
+    get S() { return S }, STORES, CUSTOMER, MSGS, store, order, aed, addr, qty, esc, receipt, fill, vars,
+    products, product, setProduct, addProduct, importRows, setSetting, customers,
     on: f => { subs.add(f); return () => subs.delete(f) },
     onPrint: f => { printSubs.add(f); return () => printSubs.delete(f) },
     customerSends, placeOrder, print, advance, cancel, setArea, setPrinter, reset

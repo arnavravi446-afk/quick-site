@@ -20,7 +20,7 @@
 
   function mount(el, opts) {
     el.innerHTML =
-      '<header class="ch"><span class="av"><img src="/img/logo.jpg" alt=""></span><span class="nm"><b>' + esc(opts.title) + '</b><small>' + esc(opts.sub) + '</small></span></header>' +
+      '<header class="ch"><span class="av"><img src="/img/logo.jpg" alt=""></span><span class="nm"><b>' + esc(opts.title) + '</b><small>' + esc(opts.sub) + '</small></span>' + (opts.admin ? '<a class="adm" href="/wa-demo/admin/" target="_blank" rel="noopener">Admin</a>' : '') + '</header>' +
       '<button type="button" class="pinbar" hidden>' + BAG + '<span><b>Order groceries</b><small>2,000+ products · cash on delivery</small></span><i>Order now</i></button>' +
       '<div class="log" role="log" aria-live="polite"></div>' +
       '<div class="chips"></div>' +

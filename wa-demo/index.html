@@ -131,6 +131,8 @@ button:disabled{cursor:default}
 .fyh{font:700 14px var(--display);padding:12px 12px 0;color:#7A5A00}
 .fyh+.grid{padding-top:8px}
 .pc .ph{font:800 28px var(--display);color:rgba(17,27,20,.35)}
+.pc.off .im,.pc.off .pn,.pc.off .pr b{opacity:.45}
+.soldout{height:30px;border-radius:8px;background:#F1F2EF;color:#7A847C;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
 .pn{font-size:13px;font-weight:600;line-height:1.25;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .sz{font-size:11.5px;color:var(--mute)}
 .pr{display:flex;flex-direction:column;gap:5px;margin-top:4px}
@@ -205,92 +207,6 @@ button:disabled{cursor:default}
 .pfoot .hist button.on{border-color:var(--g);color:var(--g-d);background:var(--g-l)}
 .pfoot label{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;line-height:1.4;color:#36423A;cursor:pointer}
 .pfoot input{margin-top:2px;accent-color:var(--g);width:16px;height:16px;flex:none}
-/* receipt (screen and real 80 mm printer) */
-.rc{font-family:'Courier New',ui-monospace,monospace;font-size:12.5px;line-height:1.4;color:#111}
-.rh{text-align:center;display:flex;flex-direction:column}
-.rh b{font-size:16px;letter-spacing:.04em}
-.rcopy{text-align:center;font-weight:700;margin-top:4px}
-.rno{text-align:center;font-size:21px;font-weight:700;margin:8px 0 2px}
-.rc2{text-align:center;font-size:11.5px}
-.rpay{text-align:center;background:#111;color:#fff;font-weight:700;margin:6px 0 0;padding:3px 0;letter-spacing:.06em}
-.rdash{border-top:1.5px dashed #111;margin:8px 0}
-.rcust{display:flex;flex-direction:column}
-.rcust b{font-size:14px}
-.rr{display:flex;justify-content:space-between;gap:10px}
-.rr span:first-child{overflow-wrap:anywhere}
-.rr span:last-child{flex:none}
-.rtot{font-size:15px;margin-top:3px}
-.rbox{margin-top:8px;font-size:12px}
-.rbar{height:34px;margin:12px 20px 6px;background:repeating-linear-gradient(90deg,#111 0 2px,#fff 2px 3px,#111 3px 4px,#fff 4px 7px,#111 7px 10px,#fff 10px 11px)}
-
-/* ---------- admin ---------- */
-.ops .nav{width:188px;flex:none;background:#fff;border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:4px}
-.ops .lg{display:flex;gap:9px;align-items:center;margin:0 4px 16px}
-.ops .lg img{height:34px;border-radius:8px}
-.ops .lg b{display:block;font:800 16px var(--display)}.ops .lg small{font-size:11.5px;color:var(--mute)}
-.ops .nav>button{display:flex;align-items:center;justify-content:space-between;height:38px;padding:0 12px;border-radius:10px;font-size:14px;font-weight:600;color:#36423A;text-align:left}
-.ops .nav>button:hover{background:#F3F4F1}
-.ops .nav>button.on{background:var(--g-l);color:var(--g-d)}
-.ops .ct{font-style:normal;min-width:20px;height:20px;border-radius:10px;background:var(--red);color:#fff;font-size:11.5px;font-weight:800;display:grid;place-items:center;padding:0 6px}
-.ops .ct[hidden]{display:none}
-.ops .nf{margin-top:auto;font-size:12px;line-height:1.5;color:var(--mute);padding:0 6px}
-.ops .main{flex:1;min-width:0;padding:20px 22px;overflow-y:auto}
-.ops .top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
-.ops h1{font:800 24px var(--display)}
-.ops .live{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--g-d);background:var(--g-l);padding:4px 9px;border-radius:20px}
-.ops .live i{width:7px;height:7px;border-radius:50%;background:var(--g);animation:dot 1.6s infinite}
-.ops .lead{font-size:14px;color:var(--mute);margin:-6px 0 14px;max-width:640px;line-height:1.5}
-.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:12px}
-.kpis div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.kpis small{font-size:12px;color:var(--mute);font-weight:600}
-.kpis b{display:block;font:800 22px var(--display);margin-top:2px}
-.kpis .hot{border-color:#F2B8B3;background:#FFF5F4}.kpis .hot b{color:var(--red)}
-.alerts{display:grid;gap:6px;margin-bottom:12px}
-.alerts p{display:flex;gap:10px;align-items:baseline;background:#FFF6D6;border:1px solid #F0D98A;border-radius:10px;padding:8px 12px;font-size:13px}
-.alerts b{color:#7A5A00;flex:none}.alerts small{margin-left:auto;color:var(--mute);flex:none}
-.fl{display:flex;gap:6px;margin-bottom:10px}
-.fl button{height:32px;padding:0 12px;border-radius:16px;border:1px solid #CFD6CF;font-size:13px;font-weight:600;color:#36423A;background:#fff}
-.fl button.on{background:var(--ink);border-color:var(--ink);color:#fff}
-.tbl{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.tr{display:grid;grid-template-columns:1fr 1.2fr 1.2fr .45fr .9fr 1.1fr 1.2fr;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);width:100%;text-align:left;font-size:13.5px}
-.tr:first-child{border-top:0}
-button.tr:hover{background:#FAFBF9}
-.tr.open{background:#F6FAF6}
-.tr small{display:block;font-size:11.5px;color:var(--mute)}
-.tr em{color:#B0B8B1;font-style:normal}
-.th{font-size:11.5px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;background:#FAFBF9}
-.pill{font-style:normal;display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:12px}
-.pill.wait{background:#FFE9E6;color:#A8231A}.pill.acc{background:#E6F0FB;color:#1C5D99}.pill.way{background:#FFF3CC;color:#7A5A00}.pill.ok{background:var(--g-l);color:var(--g-d)}.pill.off{background:#EEE;color:#666}
-.warn{color:#A8231A !important;font-weight:700}
-.det{display:grid;grid-template-columns:1.1fr 1.3fr .9fr;gap:18px;padding:12px 14px 16px;background:#F6FAF6;border-top:1px dashed #CFE3D3;font-size:13px}
-.det h3{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin:0 0 6px}
-.det h3:not(:first-child){margin-top:12px}
-.det p{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
-.det .tt{border-top:1px solid #DCE7DE;margin-top:4px;padding-top:6px}
-.det .mu{color:var(--mute)}
-.det ol{list-style:none;display:grid;gap:4px}
-.det li small{display:inline-block;width:42px;color:var(--mute)}
-.det label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:12px;margin-bottom:10px}
-.det select,.ar select{height:36px;border-radius:8px;border:1px solid #CFD6CF;padding:0 8px;background:#fff;font-size:13px}
-.cx{height:34px;padding:0 12px;border-radius:8px;border:1px solid #E7B4AF;color:#A8231A;font-weight:700;font-size:13px;background:#fff}
-.emp{background:#fff;border:1px dashed #CFD6CF;border-radius:12px;padding:30px;text-align:center}
-.emp b{font:700 17px var(--display)}.emp p{color:var(--mute);font-size:14px;margin-top:4px}
-.stores{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
-.sc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
-.sc b{display:block;font-size:14px}.sc small{display:block;font-size:12px;color:var(--mute);margin:2px 0 8px}.sc p{font-size:13px;line-height:1.45}
-.ar .tr{grid-template-columns:1fr 1.4fr}
-.pr2 .tr{grid-template-columns:1.3fr 1.3fr 1fr .8fr .8fr}
-div.tr.row{cursor:pointer}
-div.tr.row:hover{background:#FAFBF9}
-.nx{height:32px;padding:0 12px;border-radius:8px;background:var(--g);color:#fff;font-weight:700;font-size:12.5px;white-space:nowrap}
-.nx:hover{background:var(--g-d)}
-.sec2{height:34px;padding:0 12px;border-radius:8px;border:1px solid #CFD6CF;font-weight:700;font-size:13px;background:#fff;margin:0 6px 8px 0}
-.how{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.5}
-.how p{color:var(--mute);margin-top:2px}
-.sw{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--mute)}
-.sw i{width:34px;height:20px;border-radius:10px;background:#CFD6CF;position:relative;transition:background .2s}
-.sw i::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s var(--out)}
-.sw.on{color:var(--g-d)}.sw.on i{background:var(--g)}.sw.on i::after{transform:translateX(14px)}
 
 /* ---------- start card ---------- */
 .start{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(233,235,229,.72);backdrop-filter:blur(14px);transition:opacity .5s,visibility .5s}
@@ -303,8 +219,31 @@ div.tr.row:hover{background:#FAFBF9}
 .start-card li{display:flex;gap:10px;font-size:14px;line-height:1.4;counter-increment:s}
 .start-card li::before{content:counter(s);flex:none;width:22px;height:22px;border-radius:50%;background:var(--g-l);color:var(--g-d);font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center}
 .start-card .go{box-shadow:0 12px 24px -12px rgba(12,106,44,.8)}
+/* ---------- try on a phone ---------- */
+.tip{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(17,27,20,.35);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.tip.on{opacity:1;visibility:visible}
+.tip-card{width:min(560px,calc(100% - 40px));background:#fff;border-radius:22px;padding:24px 26px}
+.tip-card h2{font:800 22px var(--display);margin-bottom:6px}
+.tip-card p{color:var(--mute);font-size:14px;line-height:1.5}
+.tip-card ol{margin:14px 0;padding-left:20px;display:grid;gap:10px;font-size:14px;line-height:1.45}
+.tip-card code{display:block;margin-top:4px;padding:7px 10px;border-radius:8px;background:#F3F4F1;font-size:13px;color:var(--g-dd);user-select:all;word-break:break-all}
+.tip-card .note2{background:#FFF6D6;border:1px solid #F0D98A;border-radius:10px;padding:9px 12px;font-size:13px;color:#5C4400}
+.tip-card button{margin-top:14px;height:42px;padding:0 18px;border-radius:12px;background:var(--g);color:#fff;font-weight:700}
+/* ---------- phone mode (?view=phone): only the customer side, full screen on a real phone ---------- */
+body.phone-mode .bar,body.phone-mode #adminPane,body.phone-mode #riderPane,body.phone-mode .lbl,body.phone-mode .start,body.phone-mode .hi,body.phone-mode .sb{display:none}
+body.phone-mode .stage{position:fixed;inset:0;padding:0;display:block}
+body.phone-mode #custPane{width:100% !important;height:100% !important}
+body.phone-mode .phone{width:100%;height:100%;padding:0;border-radius:0;box-shadow:none;transform:none !important;background:#fff}
+body.phone-mode .phone::before,body.phone-mode .phone::after{display:none}
+body.phone-mode .screen{width:100%;height:100%;border-radius:0}
+body.phone-mode .sheet,body.phone-mode .fly{top:10px}
+body.phone-mode .ch{padding-top:max(10px,env(safe-area-inset-top))}
+body.phone-mode .comp{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+.ch .adm{display:none;margin-left:auto;height:30px;padding:0 10px;border-radius:15px;background:rgba(255,255,255,.14);color:#fff;font-size:12.5px;font-weight:700;text-decoration:none;align-items:center}
+body.phone-mode .ch .adm{display:inline-flex}
 @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
 </style>
+<link rel="stylesheet" href="/wa-demo/ops.css">
 </head>
 <body>
 <header class="bar">
@@ -318,6 +257,8 @@ div.tr.row:hover{background:#FAFBF9}
   </ol>
   <div class="tools">
     <button id="flyer" type="button" title="Open the weekly flyer on the customer phone">Weekly flyer</button>
+    <button id="adminWin" type="button" title="Open the admin on its own, the way the store uses it">Admin window</button>
+    <button id="phoneLink" type="button" title="Try the customer side on your own phone">Try on a phone</button>
     <button id="full" type="button">Full screen</button>
     <button id="reset" type="button">Reset demo</button>
   </div>
@@ -350,6 +291,19 @@ div.tr.row:hover{background:#FAFBF9}
   </section>
 </main>
 
+<div class="tip" id="phoneTip" role="dialog" aria-modal="true" aria-labelledby="tipH">
+  <div class="tip-card">
+    <h2 id="tipH">Try it on your own phone</h2>
+    <p>The customer side runs full screen on a real phone, and the admin opens on the same phone.</p>
+    <ol>
+      <li>On your phone, open the customer chat:<code>quick-site-one.vercel.app/wa-demo/?view=phone</code></li>
+      <li>Send Hi, tap Order now, add products and place the order.</li>
+      <li>Tap <b>Admin</b> at the top of the chat, or open <code>quick-site-one.vercel.app/wa-demo/admin/</code> on the same phone. Your order is there, and the next steps you tap there show up in the chat.</li>
+    </ol>
+    <p class="note2">Orders stay on the device they were placed on. Getting an order from your phone into the admin on this laptop needs the shared database, which is the next step.</p>
+    <button type="button" data-close>Got it</button>
+  </div>
+</div>
 <div class="start" id="start">
   <div class="start-card">
     <img src="/img/logo.jpg" alt="">
@@ -367,18 +321,24 @@ div.tr.row:hover{background:#FAFBF9}
 </div>
 
 <script src="/home/home-data.js"></script>
-<script src="bus.js"></script>
-<script src="catalog.js"></script>
-<script src="chat.js"></script>
-<script src="order.js"></script>
-<script src="ops.js"></script>
+<script src="/wa-demo/bus.js"></script>
+<script src="/wa-demo/catalog.js"></script>
+<script src="/wa-demo/chat.js"></script>
+<script src="/wa-demo/order.js"></script>
+<script src="/flyer/flyer-data.js"></script>
+<script src="/flyer/live.js"></script>
+<script src="/wa-demo/print.js"></script>
+<script src="/wa-demo/ops.js"></script>
 <script>
 (function () {
   const W = window.WA, $ = id => document.getElementById(id);
 
+  const PHONE = new URLSearchParams(location.search).get('view') === 'phone';
+  if (PHONE) document.body.classList.add('phone-mode');
   /* ---------- fit: phone and printer at one scale, the admin takes the rest ---------- */
   const OPS_W = 920;
   function fit() {
+    if (PHONE) return;
     const Wd = innerWidth - 36, H = innerHeight - 58 - 24 - 26;
     let ps = Math.min(1, H / 868), adminW = Wd - 2 * 414 * ps - 40;
     if (adminW < 560) { ps = Math.max(.55, (Wd - 40 - 560) / 828); adminW = Wd - 828 * ps - 40 }
@@ -394,6 +354,7 @@ div.tr.row:hover{background:#FAFBF9}
   /* ---------- customer ---------- */
   const shop = window.WAShop.mount($('sheet'));
   const cust = window.WAChat.mount($('custChat'), {
+    admin: PHONE,
     title: 'Quick Supermarket', sub: 'Business account · usually replies instantly',
     empty: 'Send Hi to start an order. The store replies with a link to shop.',
     onSend: (t, f) => W.customerSends(t, f),
@@ -419,14 +380,15 @@ div.tr.row:hover{background:#FAFBF9}
   /* ---------- store printer: one per store; a new order prints by itself at its store ---------- */
   let ps = 's1', shown = null, busy = 0;
   const real = $('real');
-  try { real.checked = localStorage.getItem('quick.wa.realprint') === '1' } catch (e) { }
-  real.onchange = () => { try { localStorage.setItem('quick.wa.realprint', real.checked ? '1' : '0') } catch (e) { } };
+  real.checked = !!(window.WAPrint.cfg.on && window.WAPrint.cfg.store === 'all');
+  real.onchange = () => window.WAPrint.set({ on: real.checked, store: 'all' });
   function drawPrinter(feed) {
     const S = W.S, st = W.store(ps), p = S.printers[ps], jobs = S.prints.filter(j => j.store === ps);
     $('ptabs').innerHTML = W.STORES.map(s => '<button type="button" data-ps="' + s.id + '" class="' + (s.id === ps ? 'on' : '') + '">' + W.esc(s.name) + (S.orders.some(o => o.store === s.id && o.status === 'new') ? '<i></i>' : '') + '</button>').join('');
     $('pnm').innerHTML = W.esc(st.full) + '<small>' + W.esc(st.printer) + ' · auto print ' + (p.auto ? 'on' : 'off') + '</small>';
     $('pled').className = 'led' + (p.on ? '' : ' off') + (busy ? ' busy' : '');
     $('pled').querySelector('b').textContent = !p.on ? 'Offline' : busy ? 'Printing' : 'Ready';
+    if (shown === 'test') return;
     if (!jobs.length) { shown = null; $('roll').innerHTML = '<p class="emp2">Waiting for orders.<br>New orders for ' + W.esc(st.name) + ' print here by themselves.</p>'; $('hist').innerHTML = ''; return }
     const job = jobs.find(j => j.id === shown) || jobs[0];
     if (feed || job.id !== shown) {
@@ -438,26 +400,13 @@ div.tr.row:hover{background:#FAFBF9}
   $('ptabs').addEventListener('click', e => { const b = e.target.closest('[data-ps]'); if (b) { ps = b.dataset.ps; shown = null; drawPrinter() } });
   $('hist').addEventListener('click', e => { const b = e.target.closest('[data-job]'); if (b) { shown = b.dataset.job; const j = W.S.prints.find(x => x.id === shown), o = j && W.order(j.order); $('roll').innerHTML = '<div class="paper">' + (o ? W.receipt(o, j.copy) : '') + '</div>'; drawPrinter() } });
   W.on(() => drawPrinter());
-  W.onPrint(o => {
-    ps = o.store; busy++; drawPrinter(true); setTimeout(() => { busy--; drawPrinter() }, 2200);
-    if (real.checked) realPrint(W.receipt(o, o.prints > 1));
-  });
+  /* any new print job, from this tab or another one on this device, feeds out of the printer */
+  window.WAPrint.watch(j => { ps = j.store; shown = null; busy++; drawPrinter(true); setTimeout(() => { busy--; drawPrinter() }, 2200) });
   addEventListener('wa-test-print', e => {
-    const st = W.store(e.detail); if (!st) return;
-    const t = { id: 'TEST', at: Date.now(), cust: 'Test print', phone: '', area: st.name, bld: '', flat: '', note: 'Printer works', store: st.id, items: [{ name: 'Test line', price: 0, qty: 1 }], sub: 0, fee: 0, total: 0, prints: 1, pin: false };
-    ps = st.id; busy++; $('roll').innerHTML = '<div class="paper feed">' + W.receipt(t) + '</div>'; shown = 'test'; drawPrinter(); setTimeout(() => { busy--; drawPrinter() }, 2200);
-    if (real.checked) realPrint(W.receipt(t));
+    ps = e.detail; busy++; shown = 'test';
+    $('roll').innerHTML = '<div class="paper feed">' + W.receipt(window.WAPrint.testOrder(e.detail)) + '</div>';
+    drawPrinter(); setTimeout(() => { busy--; shown = null; drawPrinter() }, 2600);
   });
-  /* real printer: an 80 mm page in a hidden frame. Chrome started with --kiosk-printing prints it with no dialog. */
-  function realPrint(html) {
-    const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0';
-    document.body.appendChild(f);
-    const css = [...document.styleSheets[0].cssRules].map(r => r.cssText).filter(t => /^\.(rc|rh|rcopy|rno|rc2|rpay|rdash|rcust|rr|rtot|rbox|rbar)\b/.test(t)).join('\n');
-    const d = f.contentDocument; d.open();
-    d.write('<!DOCTYPE html><html><head><meta charset="utf-8"><style>@page{size:80mm auto;margin:0}body{margin:0;width:72mm;padding:3mm 4mm}' + css + '.rbar,.rpay{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body>' + html + '</body></html>');
-    d.close();
-    setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print() } catch (e) { } setTimeout(() => f.remove(), 60000) }, 250);
-  }
   drawPrinter();
 
   /* ---------- admin ---------- */
@@ -478,6 +427,9 @@ div.tr.row:hover{background:#FAFBF9}
   $('reset').onclick = () => { if (confirm('Clear all orders and chats and start again?')) { shop.close(); flyOpen(false); W.reset() } };
   $('full').onclick = () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => { }) };
   $('go').onclick = () => $('start').classList.add('gone');
+  $('adminWin').onclick = () => window.open('/wa-demo/admin/', 'quick-wa-admin');
+  $('phoneLink').onclick = () => $('phoneTip').classList.add('on');
+  $('phoneTip').addEventListener('click', e => { if (e.target === $('phoneTip') || e.target.closest('[data-close]')) $('phoneTip').classList.remove('on') });
   if (W.S.orders.length || (W.S.chats.cust || []).length) $('start').classList.add('gone');
 })();
 </script>
