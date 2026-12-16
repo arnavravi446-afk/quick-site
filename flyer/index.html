@@ -360,10 +360,19 @@ $('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)
 /* taps: the library swallows clicks on touch, so a short, still press counts as a tap */
 function act(el){
   if(!el)return;
+  if(el.dataset.go&&WAMODE){el.classList.add('tap');setTimeout(()=>el.classList.remove('tap'),600);orderOnWhatsApp(el.dataset.go);return}
   if(el.dataset.go){el.classList.add('tap');setTimeout(()=>el.classList.remove('tap'),600);openApp('/?p='+encodeURIComponent(el.dataset.go)+'&from=flyer');return}
   if(el.dataset.page){pf.flip(+el.dataset.page-1);return}
   const h=el.dataset.href;if(!h)return;
   if(h.startsWith('https://'))window.open(h,'_blank','noopener');else if(h.startsWith('/'))openApp(h);else location.href=h;
+}
+/* WhatsApp ordering (?wa=1): a product tap opens the store's WhatsApp chat with the order typed and waiting.
+   Inside the WhatsApp demo's phone the tap goes to the demo page instead, which plays the chat. */
+const WAMODE=new URLSearchParams(location.search).has('wa');
+function orderOnWhatsApp(id){
+  const it=(F.items||[]).find(x=>String(x.id)===String(id))||{},n=it.n||'this item';
+  if(self!==top){parent.postMessage({type:'quick-flyer-order',id:String(id),n:n,p:typeof it.p==='number'?it.p:null,img:typeof it.img==='string'?it.img:''},location.origin);return}
+  location.href='https://wa.me/'+(F.whatsapp||'971529625566')+'?text='+encodeURIComponent('Hi, I want to order '+n+' (#F'+id+')');
 }
 /* one shared app tab: the flyer stays where the shopper left it, and the next product reuses that tab */
 if(self!==top)document.querySelectorAll('a[target="quick-app"]').forEach(a=>a.removeAttribute('target'));   /* demo phone frame: Shop stays in the phone */
