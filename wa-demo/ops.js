@@ -7,7 +7,17 @@
   const NEXT = { new: 'Start packing', packing: 'Out for delivery', out: 'Mark delivered' };
   const hm = t => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
   const dt = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ', ' + hm(t);
-  const PAGES = [['orders', 'Orders'], ['products', 'Products'], ['flyer', 'Weekly flyer'], ['customers', 'Customers'], ['areas', 'Stores and areas'], ['printers', 'Printers'], ['settings', 'Settings']];
+  const PAGES = [['orders', 'Orders'], ['chats', 'Chats · free option'], ['sales', 'Daily sales'], ['products', 'Products'], ['flyer', 'Weekly flyer'], ['customers', 'Customers'], ['areas', 'Stores and areas'], ['printers', 'Printers'], ['settings', 'Settings']];
+  /* free option: what the store still has to send by hand for this order, as a one-click button */
+  function waNext(o) {
+    if (o.mode !== 'free' || o.status === 'cancelled') return null;
+    const s = o.sent || {};
+    if (!s.confirm) return ['confirm', 'Confirm on WhatsApp'];
+    if (o.status === 'out' && !s.ontheway) return ['ontheway', 'Send "On the way"'];
+    if (o.status === 'delivered' && !s.delivered) return ['delivered', 'Send thank you'];
+    return null;
+  }
+  const modeTag = o => '<i class="mtag ' + (o.mode === 'free' ? 'fr' : 'pd') + '">' + (o.mode === 'free' ? 'Free' : 'Paid') + '</i>';
   const MSG_LABEL = { welcome: 'Reply to Hi (with the Order now link)', confirm: 'Added under the order confirmation', packing: 'Packing started', out: 'Out for delivery', delivered: 'Delivered', cancelled: 'Order cancelled' };
   const PP = 40;
 
@@ -37,7 +47,7 @@
       h += '<div class="tbl ord"><div class="tr th"><span>Order</span><span>Customer</span><span>Area → store</span><span>Items</span><span>Total</span><span>Status</span><span>Next step</span></div>';
       list.forEach(o => {
         const st = ST[o.status], sto = W.store(o.store);
-        h += '<div class="tr row' + (openId === o.id ? ' open' : '') + '" data-o="' + o.id + '"><span><b>#' + o.id + '</b><small>' + hm(o.at) + (o.prints ? ' · printed' : ' · <em class="warn">not printed</em>') + '</small></span><span>' + esc(o.cust) + '<small>' + esc(o.phone) + '</small></span><span>' + esc(o.area) + '<small>' + esc(sto.name) + '</small></span><span>' + W.qty(o) + '</span><span>' + W.aed(o.total) + '<small>Cash</small></span><span><i class="pill ' + st[1] + '">' + st[0] + '</i></span><span>' + (NEXT[o.status] ? '<button type="button" class="nx" data-next="' + o.id + '">' + NEXT[o.status] + '</button>' : '<em>—</em>') + '</span></div>';
+        h += '<div class="tr row' + (openId === o.id ? ' open' : '') + '" data-o="' + o.id + '"><span><b>#' + o.id + '</b><small>' + hm(o.at) + (o.prints ? ' · printed' : ' · <em class="warn">not printed</em>') + '</small></span><span>' + esc(o.cust) + modeTag(o) + '<small>' + esc(o.phone) + '</small></span><span>' + esc(o.area) + '<small>' + esc(sto.name) + '</small></span><span>' + W.qty(o) + '</span><span>' + W.aed(o.total) + '<small>Cash</small></span><span><i class="pill ' + st[1] + '">' + st[0] + '</i></span><span class="nxs">' + (NEXT[o.status] ? '<button type="button" class="nx" data-next="' + o.id + '">' + NEXT[o.status] + '</button>' : '') + (waNext(o) ? '<button type="button" class="wa1" data-wa="' + waNext(o)[0] + '" data-wo="' + o.id + '">' + waNext(o)[1] + '</button>' : '') + (!NEXT[o.status] && !waNext(o) ? '<em>—</em>' : '') + '</span></div>';
         if (openId === o.id) h += detail(o);
       });
       return h + '</div>';
@@ -49,7 +59,40 @@
         '<h3>Timeline</h3><ol>' + o.log.map(l => '<li><small>' + hm(l.at) + '</small>' + esc(l.text) + '</li>').join('') + '</ol></div>' +
         '<div><h3>Actions</h3><button type="button" class="sec2" data-reprint="' + o.id + '">Print again</button>' +
         (o.status !== 'delivered' && o.status !== 'cancelled' ? '<button type="button" class="cx" data-cancel="' + o.id + '">Cancel order</button>' : '') +
-        '<p class="mu">Each step sends the customer a WhatsApp message.</p></div></div>';
+        (o.mode === 'free' ? '<p class="mu">Free option: nothing is sent by itself. The green WhatsApp buttons open this customer\'s chat with the message typed, and staff press Send. The customer can also follow every step on the tracking link.</p>' : '<p class="mu">Each step sends the customer a WhatsApp message.</p>') + '</div></div>';
+    }
+
+    /* ---------- chats (free option): the WhatsApp Business app on a linked computer ---------- */
+    function chats() {
+      const S = W.S, th = S.chats.free || [], lab = W.freeLabel(), o = S.orders.find(x => x.mode === 'free');
+      const last = th.filter(m => !m.sys && !m.typing).slice(-6);
+      return '<div class="top"><h1>Chats</h1><span class="cnt">Free option</span></div>' +
+        '<p class="lead">With the free option there is no bot. Staff answer in the WhatsApp Business app, on the store phone or on up to 4 linked computers or tablets, using saved quick replies. Shown here so the demo runs on one screen.</p>' +
+        '<div class="chw"><div class="chl"><div class="chh"><span class="av2">' + esc((o ? o.cust : 'C').slice(0, 1)) + '</span><span><b>' + esc(o ? o.cust : 'Customer') + '</b><small>' + esc(o ? o.phone : 'Free option phone') + '</small></span>' + (lab ? '<i class="wl">' + esc(lab) + '</i>' : '') + '</div>' +
+        (last.length ? last.map(m => '<p class="cm ' + (m.from === 'me' ? 'in' : 'out') + '">' + esc(m.text).replace(/\n/g, '<br>') + '</p>').join('') : '<p class="mu">No messages yet. Send Hi from the free option phone.</p>') + '</div>' +
+        '<div class="chq"><h3>Quick replies</h3>' + Object.entries(W.QUICK).map(([k, q]) => '<button type="button" class="qr" data-qr="' + k + '"' + (k !== 'order' && !o ? ' disabled' : '') + '><b>' + q.key + '</b><small>' + esc(W.fill(q.text, W.vars(o))) + '</small></button>').join('') +
+        '<h3>Labels</h3><p class="mu">Every chat gets a label as the order moves: New order, Confirmed, On the way, Delivered. With 500 chats a day, staff filter by label to see what still needs a reply.</p>' +
+        '<h3>Broadcast list</h3><button type="button" class="sec2" data-bc>Send weekly flyer to broadcast list</button><p class="mu">Reaches customers who saved the store\'s number, up to 256 per list. Works only in the free option.</p>' +
+        '<h3>Order link everywhere</h3><div class="qrw"><img src="/wa-demo/order-qr.svg" alt="QR code for the order link"><p class="mu">Print this QR at the till, on bags, delivery slips and the flyer. Also put the link in the business profile and post it on Status.</p></div>' +
+        '<h3>Demo</h3><button type="button" class="sec2" data-skip>Jump 14 days ahead</button><p class="mu">The greeting with the link only goes to customers who have not messaged for 14 days. Use this to show it again.</p></div></div>';
+    }
+
+    /* ---------- daily sales ---------- */
+    function sales() {
+      const rows = W.sales(), T = rows.reduce((a, r) => ({ orders: a.orders + r.orders, paid: a.paid + r.paid, free: a.free + r.free, value: a.value + r.value, cash: a.cash + r.cash, cancelled: a.cancelled + r.cancelled }), { orders: 0, paid: 0, free: 0, value: 0, cash: 0, cancelled: 0 });
+      return '<div class="top"><h1>Daily sales</h1><span class="cnt">' + new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' }) + '</span><span class="sp"></span><button type="button" class="nx" data-csv2>Download Excel</button></div>' +
+        '<div class="kpis"><div><small>Orders</small><b>' + T.orders + '</b></div><div><small>Order value</small><b>' + W.aed(T.value) + '</b></div><div><small>Cash collected</small><b>' + W.aed(T.cash) + '</b></div><div><small>Paid option</small><b>' + T.paid + '</b></div><div><small>Free option</small><b>' + T.free + '</b></div></div>' +
+        '<div class="tbl sal"><div class="tr th"><span>Store</span><span>Orders</span><span>Paid</span><span>Free</span><span>Cancelled</span><span>Order value</span><span>Cash collected</span></div>' +
+        rows.map(r => '<div class="tr"><span><b>' + esc(r.store.full) + '</b></span><span>' + r.orders + '</span><span>' + r.paid + '</span><span>' + r.free + '</span><span>' + r.cancelled + '</span><span>' + W.aed(r.value) + '</span><span>' + W.aed(r.cash) + '</span></div>').join('') +
+        '<div class="tr tot"><span><b>All stores</b></span><span>' + T.orders + '</span><span>' + T.paid + '</span><span>' + T.free + '</span><span>' + T.cancelled + '</span><span><b>' + W.aed(T.value) + '</b></span><span><b>' + W.aed(T.cash) + '</b></span></div></div>' +
+        '<p class="mu">Cash collected counts delivered orders. The Excel file has every order with its store, area, items and total.</p>';
+    }
+    function salesCsv() {
+      const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+      const rows = [['Order', 'Time', 'Option', 'Store', 'Area', 'Customer', 'Phone', 'Items', 'Delivery', 'Total AED', 'Status']].concat(W.S.orders.map(o => [o.id, new Date(o.at).toLocaleString('en-GB'), o.mode === 'free' ? 'Free' : 'Paid', W.store(o.store).full, o.area, o.cust, o.phone, o.items.map(i => i.qty + ' x ' + i.name).join('; '), o.fee.toFixed(2), o.total.toFixed(2), o.status]));
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv' }));
+      a.download = 'quick-sales-' + new Date().toISOString().slice(0, 10) + '.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove() }, 500);
     }
 
     /* ---------- products ---------- */
@@ -88,7 +131,7 @@
     /* ---------- customers ---------- */
     function customers() {
       const list = W.customers();
-      return '<div class="top"><h1>Customers</h1><span class="cnt">' + list.length + '</span></div><p class="lead">Everyone who ordered on WhatsApp. No sign up: their number comes from the chat.</p>' +
+      return '<div class="top"><h1>Customers</h1><span class="cnt">' + list.length + '</span></div><p class="lead">Everyone who ordered on WhatsApp. Paid option: the number comes from the chat. Free option: the customer types it once and the page remembers it.</p>' +
         (list.length ? '<div class="tbl cus"><div class="tr th"><span>Customer</span><span>Area</span><span>Orders</span><span>Spent</span><span>Last order</span></div>' +
           list.map(c => '<div class="tr"><span><b>' + esc(c.name) + '</b><small>' + esc(c.phone) + '</small></span><span>' + esc(c.area) + '</span><span>' + c.orders + '</span><span>' + W.aed(c.spent) + '</span><span>' + dt(c.last) + '</span></div>').join('') + '</div>'
           : '<div class="emp"><b>No customers yet</b><p>They appear here after their first order.</p></div>');
@@ -125,7 +168,7 @@
 
     let sig = '';
     function draw(force) {
-      const S = W.S, s = tab + filt + sfilt + openId + pq + pcat + pshow + note + JSON.stringify([S.orders.map(o => [o.status, o.prints, o.log.length]), S.areas, S.printers, S.prod, S.added.length, tab === 'settings' ? 0 : S.settings]);
+      const S = W.S, s = tab + filt + sfilt + openId + pq + pcat + pshow + note + JSON.stringify([S.orders.map(o => [o.status, o.prints, o.log.length]), (S.chats.free || []).length, S.areas, S.printers, S.prod, S.added.length, tab === 'settings' ? 0 : S.settings]);
       el.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
       const w = S.orders.filter(o => o.status === 'new').length, ct = el.querySelector('.ct'); ct.textContent = w || ''; ct.hidden = !w;
       if (s === sig && !force) return; sig = s;
@@ -133,7 +176,7 @@
       const a = document.activeElement;
       if (!force && a && main.contains(a) && /INPUT|TEXTAREA/.test(a.tagName)) return;
       const top = main.scrollTop;
-      main.innerHTML = { orders, products, flyer, customers, areas, printers, settings }[tab]();
+      main.innerHTML = { orders, chats, sales, products, flyer, customers, areas, printers, settings }[tab]();
       main.scrollTop = top;
     }
     function go(t) { tab = t; note = ''; main.scrollTop = 0; if (opt.hash) history.replaceState(null, '', '#' + t); draw(true) }
@@ -143,6 +186,11 @@
       else if (t.dataset.f) { filt = t.dataset.f; draw(true) }
       else if (t.dataset.sf) { sfilt = t.dataset.sf; draw(true) }
       else if (t.dataset.next) W.advance(t.dataset.next);
+      else if (t.dataset.wa) W.staffSends(t.dataset.wa, t.dataset.wo);
+      else if (t.dataset.qr) W.staffSends(t.dataset.qr);
+      else if (t.hasAttribute('data-bc')) W.broadcastFlyer();
+      else if (t.hasAttribute('data-skip')) W.skipDays();
+      else if (t.hasAttribute('data-csv2')) salesCsv();
       else if (t.dataset.reprint) W.print(t.dataset.reprint, false);
       else if (t.dataset.cancel) { if (confirm('Cancel order #' + t.dataset.cancel + '? The customer gets a WhatsApp message.')) W.cancel(t.dataset.cancel) }
       else if (t.dataset.pon) W.setPrinter(t.dataset.pon, 'on', !W.S.printers[t.dataset.pon].on);

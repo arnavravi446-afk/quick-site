@@ -3,7 +3,7 @@
    Riders are not in the system: the store prints each order, packs it and sends it with its own staff,
    then marks it in the admin, and each step tells the customer on WhatsApp. */
 (function () {
-  const KEY = 'quick.wa.v3';
+  const KEY = 'quick.wa.v4';
   const STORES = [
     { id: 's1', name: 'Al Safa', full: 'Quick Al Safa, Branch 3', tel: '052 962 5566', printer: 'Epson TM-T20III · USB' },
     { id: 's2', name: 'Al Khan', full: 'Quick Al Khan', tel: '06 555 0142', printer: 'Xprinter XP-80 · LAN' },
@@ -17,6 +17,16 @@
     'Muwaileh': 's4', 'Al Butina': 's4', 'University City': 's4'
   };
   const CUSTOMER = { name: 'Mariam', phone: '+971 50 123 4567' };
+  /* free option: no WhatsApp API. The app's own greeting goes only to someone who has not written in 14 days;
+     everything else the store sends is a staff member tapping a saved quick reply. */
+  const DAY = 864e5, GREET_GAP = 14 * DAY;
+  const LINK_FREE = 'quick-site-one.vercel.app/order';
+  const QUICK = {
+    order: { key: '/order', label: 'Order link', text: 'Order here, 2,000+ products, cash on delivery: ' + LINK_FREE },
+    confirm: { key: '/confirm', label: 'Confirmed', text: 'Your order #{order} is confirmed. Delivery from {store} in about {eta} minutes. Please keep {total} cash ready.' },
+    ontheway: { key: '/ontheway', label: 'On the way', text: 'Your order #{order} is on the way.' },
+    delivered: { key: '/delivered', label: 'Thank you', text: 'Thank you for shopping with Quick. Order again any time: ' + LINK_FREE }
+  };
 
   const MSGS = {
     welcome: 'Welcome to Quick Supermarket, {name}. Tap below to shop 2,000+ products. Cash on delivery, at your door in about 35 minutes.',
@@ -28,15 +38,16 @@
   };
   const SETTINGS = { fee: 5, freeOver: 50, minOrder: 20, hours: '7:00 am to 2:00 am', eta: 35, msgs: MSGS };
   const fresh = () => ({
-    v: 3, seq: 1041,
+    v: 4, seq: 1041,
     settings: JSON.parse(JSON.stringify(SETTINGS)),
     prod: {}, added: [],
     areas: Object.assign({}, AREAS),
     printers: Object.fromEntries(STORES.map(s => [s.id, { auto: true, on: true }])),
-    orders: [], prints: [], chats: { cust: [] }
+    orders: [], prints: [], chats: { cust: [], free: [] },
+    free: { lastIn: 0, profile: null, last: null }
   });
   let S;
-  try { S = JSON.parse(localStorage.getItem(KEY)); if (!S || S.v !== 3 || !S.settings || !Array.isArray(S.orders) || !S.chats || !S.printers) S = fresh() } catch (e) { S = fresh() }
+  try { S = JSON.parse(localStorage.getItem(KEY)); if (!S || S.v !== 4 || !S.free || !S.chats.free || !S.settings || !Array.isArray(S.orders) || !S.chats || !S.printers) S = fresh() } catch (e) { S = fresh() }
 
   const subs = new Set(), printSubs = new Set();
   let queued = false;
@@ -44,10 +55,10 @@
   const emit = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; save(); subs.forEach(f => f(S)) }) };
 
   /* another tab on this device (the admin, or the phone page) changed something: pick it up */
-  addEventListener('storage', e => { if (e.key !== KEY || !e.newValue) return; try { const n = JSON.parse(e.newValue); if (n && n.v === 3) { S = n; subs.forEach(f => f(S)) } } catch (x) { } });
+  addEventListener('storage', e => { if (e.key !== KEY || !e.newValue) return; try { const n = JSON.parse(e.newValue); if (n && n.v === 4) { S = n; subs.forEach(f => f(S)) } } catch (x) { } });
   const now = () => Date.now();
   const fill = (t, v) => String(t || '').replace(/\{(\w+)\}/g, (m, k) => v[k] != null ? v[k] : m);
-  const vars = o => ({ name: CUSTOMER.name, order: o ? o.id : '', total: o ? aed(o.total) : '', store: o ? store(o.store).full : '', hours: S.settings.hours });
+  const vars = o => ({ name: o && o.cust || CUSTOMER.name, eta: S.settings.eta, order: o ? o.id : '', total: o ? aed(o.total) : '', store: o ? store(o.store).full : '', hours: S.settings.hours });
 
   /* products: the catalog file plus the admin's changes (price, out of stock) and products added in the admin */
   function products() {
@@ -188,17 +199,25 @@
     if (sub < st0.minOrder) return null;
     const fee = sub >= st0.freeOver ? 0 : st0.fee;
     const o = {
-      id: 'Q' + (++S.seq), at: now(), cust: CUSTOMER.name, phone: CUSTOMER.phone,
+      id: 'Q' + (++S.seq), at: now(), mode: d.mode === 'free' ? 'free' : 'paid',
+      cust: d.mode === 'free' ? cleanT(d.name, 40) || 'Customer' : CUSTOMER.name, phone: d.mode === 'free' ? cleanT(d.phone, 20) : CUSTOMER.phone,
       area: d.area, bld: d.bld, flat: d.flat, note: d.note, pin: !!d.pin, store: sid,
       items: d.items, sub, fee, total: sub + fee, ask: d.items.some(i => i.price == null), pay: 'Cash on delivery',
       status: 'new', prints: 0, log: []
     };
     S.orders.unshift(o);
+    if (o.mode === 'free') {
+      log(o, 'Placed from the order link (free option, no automatic WhatsApp reply)');
+      /* the page remembers the customer on their phone for next time, and keeps the basket for Order again */
+      S.free.profile = { name: o.cust, phone: o.phone, area: o.area, bld: o.bld, flat: o.flat };
+      S.free.last = { id: o.id, items: o.items.map(i => ({ id: i.id, qty: i.qty })) };
+    } else {
     log(o, 'Placed from the WhatsApp link');
     say({
       from: 'bot', confirm: true,
       text: '✅ Order #' + o.id + ' confirmed\n' + o.items.map(i => i.qty + ' × ' + i.name).join('\n') + '\n\nTotal ' + aed(o.total) + (o.ask ? ' + items priced in store' : '') + ', cash on delivery\nFrom ' + store(sid).full + ', about ' + S.settings.eta + ' min\nDeliver to ' + addr(o) + '\n\n' + fill(S.settings.msgs.confirm, vars(o))
     });
+    }
     if (S.printers[sid].auto && S.printers[sid].on) setTimeout(() => print(o.id, true), 900);
     else log(o, 'Waiting to be printed (auto print is off at ' + store(sid).name + ')');
     emit();
@@ -246,17 +265,66 @@
   function advance(oid) {
     const o = order(oid); if (!o || !NEXT[o.status]) return;
     o.status = NEXT[o.status]; const st = store(o.store);
-    const m = S.settings.msgs, v = vars(o);
-    if (o.status === 'packing') { log(o, 'Packing started'); say({ from: 'bot', text: fill(m.packing, v) }) }
-    if (o.status === 'out') { log(o, 'Out for delivery'); say({ from: 'bot', text: fill(m.out, v) }) }
-    if (o.status === 'delivered') { o.doneAt = now(); log(o, 'Delivered, ' + aed(o.total) + ' cash collected'); say({ from: 'bot', text: fill(m.delivered, v) }) }
+    const m = S.settings.msgs, v = vars(o), tell = t => { if (o.mode !== 'free') say({ from: 'bot', text: fill(t, v) }) };
+    if (o.status === 'packing') { log(o, 'Packing started'); tell(m.packing) }
+    if (o.status === 'out') { log(o, 'Out for delivery'); tell(m.out) }
+    if (o.status === 'delivered') { o.doneAt = now(); log(o, 'Delivered, ' + aed(o.total) + ' cash collected'); tell(m.delivered) }
     emit();
   }
   function cancel(oid) {
     const o = order(oid); if (!o || o.status === 'delivered' || o.status === 'cancelled') return;
     o.status = 'cancelled'; log(o, 'Cancelled by the store');
-    say({ from: 'bot', text: fill(S.settings.msgs.cancelled, vars(o)) });
+    if (o.mode !== 'free') say({ from: 'bot', text: fill(S.settings.msgs.cancelled, vars(o)) });
     emit();
+  }
+
+  /* ---------- free option ---------- */
+  function fsay(m) { S.chats.free.push(Object.assign({ id: Math.random().toString(36).slice(2, 9), at: now() }, m)); emit() }
+  function freeSends(text) {
+    const t = String(text == null ? '' : text).replace(/[<>]/g, '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, 600); if (!t) return;
+    const gap = now() - (S.free.lastIn || 0);
+    S.free.lastIn = now();
+    fsay({ from: 'me', text: t });
+    if (gap > GREET_GAP) {
+      /* the WhatsApp Business app's free greeting message */
+      S.chats.free = S.chats.free.concat({ id: 'typing', typing: true, from: 'bot', at: now() }); emit();
+      setTimeout(() => {
+        S.chats.free = S.chats.free.filter(x => !x.typing);
+        fsay({ from: 'bot', auto: 'Greeting message', text: 'Welcome to Quick Supermarket. Order 2,000+ products here, cash on delivery, at your door in about ' + S.settings.eta + ' minutes.', link: { title: 'Quick Supermarket · Order', sub: LINK_FREE, free: true } });
+      }, 800);
+    } else if (/^order #q\d+/i.test(t)) fsay({ sys: true, text: 'No automatic reply. The store already has this order in the admin and on the printer. Staff confirm it with one tap.' });
+    else fsay({ sys: true, text: 'No automatic reply: the greeting only goes to customers who have not messaged in 14 days. Staff reply from the WhatsApp Business app.' });
+  }
+  /* the text the order page puts in WhatsApp for the customer to send */
+  function orderText(o) {
+    return 'Order #' + o.id + '\n' + o.items.map(i => i.qty + ' x ' + i.name).join('\n') + '\nTotal ' + aed(o.total) + ', cash on delivery\nDeliver to ' + o.cust + ', ' + addr(o) + '\nTrack: ' + LINK_FREE.replace('/order', '/t/') + o.id;
+  }
+  /* staff tap a quick reply (in the app, or the one-click button in the admin) */
+  function staffSends(k, oid) {
+    const q = QUICK[k]; if (!q) return;
+    const o = oid ? order(oid) : S.orders.find(x => x.mode === 'free' && x.status !== 'cancelled');
+    if (k !== 'order' && !o) return;
+    fsay({ from: 'bot', staff: q.key, text: fill(q.text, vars(o)), link: k === 'order' ? { title: 'Quick Supermarket · Order', sub: LINK_FREE, free: true } : null, track: k === 'confirm' || k === 'ontheway' ? o.id : null });
+    if (o) { (o.sent = o.sent || {})[k] = now(); log(o, 'WhatsApp "' + q.label + '" sent by staff'); emit() }
+  }
+  function broadcastFlyer() {
+    fsay({ from: 'bot', staff: 'Broadcast list', text: 'This week\'s offers are out. Tap any product in the flyer to order it.', link: { title: 'Quick weekly flyer', sub: 'quick-site-one.vercel.app/flyer', flyerLink: true } });
+  }
+  function skipDays() { S.free.lastIn = 0; fsay({ sys: true, text: '14 days later…' }) }
+  /* the WhatsApp Business app label on this customer's chat */
+  function freeLabel() {
+    const o = S.orders.find(x => x.mode === 'free'); if (!o) return null;
+    if (o.status === 'cancelled') return 'Cancelled';
+    if (o.status === 'delivered') return 'Delivered';
+    if (o.status === 'out') return 'On the way';
+    return o.sent && o.sent.confirm ? 'Confirmed' : 'New order';
+  }
+  /* daily sales per store, both options */
+  function sales() {
+    return STORES.map(st => {
+      const os = S.orders.filter(o => o.store === st.id), live = os.filter(o => o.status !== 'cancelled');
+      return { store: st, orders: os.length, paid: live.filter(o => o.mode !== 'free').length, free: live.filter(o => o.mode === 'free').length, value: live.reduce((a, o) => a + o.total, 0), cash: os.filter(o => o.status === 'delivered').reduce((a, o) => a + o.total, 0), cancelled: os.length - live.length };
+    });
   }
 
   function setArea(area, sid) { if (S.areas[area] && store(sid)) { S.areas[area] = sid; emit() } }
@@ -268,6 +336,7 @@
     products, product, setProduct, addProduct, importRows, setSetting, customers,
     on: f => { subs.add(f); return () => subs.delete(f) },
     onPrint: f => { printSubs.add(f); return () => printSubs.delete(f) },
+    QUICK, LINK_FREE, freeSends, orderText, staffSends, broadcastFlyer, skipDays, freeLabel, sales,
     customerSends, chatAction, chatPick, takeCart, placeOrder, print, advance, cancel, setArea, setPrinter, reset
   };
 })();

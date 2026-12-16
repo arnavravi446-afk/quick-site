@@ -250,9 +250,9 @@ button:disabled{cursor:default}
 .tip-card .note2{background:#FFF6D6;border:1px solid #F0D98A;border-radius:10px;padding:9px 12px;font-size:13px;color:#5C4400}
 .tip-card button{margin-top:14px;height:42px;padding:0 18px;border-radius:12px;background:var(--g);color:#fff;font-weight:700}
 /* ---------- phone mode (?view=phone): only the customer side, full screen on a real phone ---------- */
-body.phone-mode .bar,body.phone-mode #adminPane,body.phone-mode #riderPane,body.phone-mode .lbl,body.phone-mode .start,body.phone-mode .hi,body.phone-mode .sb{display:none}
+body.phone-mode .bar,body.phone-mode #adminPane,body.phone-mode #riderPane,body.phone-mode.opt-free #custPane,body.phone-mode:not(.opt-free) #freePane,body.phone-mode .lbl,body.phone-mode .start,body.phone-mode .hi,body.phone-mode .sb{display:none}
 body.phone-mode .stage{position:fixed;inset:0;padding:0;display:block}
-body.phone-mode #custPane{width:100% !important;height:100% !important}
+body.phone-mode #custPane,body.phone-mode #freePane{width:100% !important;height:100% !important}
 body.phone-mode .phone{width:100%;height:100%;padding:0;border-radius:0;box-shadow:none;transform:none !important;background:#fff}
 body.phone-mode .phone::before,body.phone-mode .phone::after{display:none}
 body.phone-mode .screen{width:100%;height:100%;border-radius:0}
@@ -261,6 +261,40 @@ body.phone-mode .ch{padding-top:max(10px,env(safe-area-inset-top))}
 body.phone-mode .comp{padding-bottom:max(12px,env(safe-area-inset-bottom))}
 .ch .adm{display:none;margin-left:auto;height:30px;padding:0 10px;border-radius:15px;background:rgba(255,255,255,.14);color:#fff;font-size:12.5px;font-weight:700;text-decoration:none;align-items:center}
 body.phone-mode .ch .adm{display:inline-flex}
+/* ---------- free option ---------- */
+.lbl .dot.fr{background:#E0B000}
+.lbl .opt{font-weight:800;color:var(--ink)}
+.sysn{align-self:center;max-width:86%;text-align:center;font-size:11.5px;line-height:1.4;color:#6B5200;background:#FFF5CC;padding:5px 10px;border-radius:8px;margin:2px 0}
+.msg .tag2{display:block;font-size:10.5px;font-weight:700;color:#7A847C;margin:-1px 0 3px;text-transform:uppercase;letter-spacing:.03em}
+.cta.me2{align-self:flex-end;color:var(--g-d)}
+.wlab{margin-left:auto;font-size:11px;font-weight:800;padding:3px 8px;border-radius:10px;background:#FFE58A;color:#4A3800;white-space:nowrap}
+.wlab[hidden]{display:none}
+.ch .wlab+.adm{margin-left:8px}
+.again{display:flex;flex-direction:column;gap:8px;margin:10px 12px 4px;padding:12px;border-radius:14px;background:#F3F8F4;border:1px solid #D5E8DA}
+.again b{display:block;font-size:14px}
+.again small{font-size:12.5px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.go2{width:100%;height:44px;border-radius:12px;border:1.5px solid var(--g);color:var(--g-d);font-weight:700;font-size:14.5px;background:#fff}
+.done.free{padding:46px 22px 20px;gap:0}
+.done.free .go{margin-top:16px}
+.done.free .go2{margin-top:10px}
+.dbox{margin-top:18px;width:100%;padding:12px;border-radius:12px;background:#F3F8F4;text-align:left}
+.dbox b{display:block;font-size:14px}.dbox small{font-size:12.5px;color:var(--mute)}
+.hs{margin-top:16px;width:100%;padding:12px;border-radius:12px;border:1px dashed #CFD6CF;text-align:left}
+.hs b{display:block;font-size:13.5px}.hs small{font-size:12.5px;color:var(--mute)}
+.trk h2{margin-bottom:4px}
+.tl{list-style:none;margin:16px 0 8px;position:relative}
+.tl li{display:flex;gap:12px;padding-bottom:18px;position:relative}
+.tl li::before{content:'';position:absolute;left:9px;top:20px;bottom:-2px;width:2px;background:#E1E5DF}
+.tl li:last-child::before{display:none}
+.tl li i{width:20px;height:20px;border-radius:50%;border:2px solid #CFD6CF;background:#fff;flex:none;z-index:1}
+.tl li.ok i{background:var(--g);border-color:var(--g)}
+.tl li.ok::before{background:var(--g)}
+.tl li.now i{border-color:var(--g);box-shadow:0 0 0 4px var(--g-l)}
+.tl li b{display:block;font-size:14.5px}
+.tl li:not(.ok):not(.now) b{color:#9AA39C}
+.tl li small{font-size:12.5px;color:var(--mute)}
+.mu2{font-size:12.5px;color:var(--mute);margin-bottom:10px}
+.itl{border-top:1px solid var(--line);padding:10px 0 6px;font-size:13.5px;color:#36423A;line-height:1.6}
 @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
 </style>
 <link rel="stylesheet" href="/wa-demo/ops.css">
@@ -290,12 +324,22 @@ body.phone-mode .ch .adm{display:inline-flex}
     <div class="admin-box" id="adminBox"><div class="ops" id="ops"></div></div>
   </section>
   <section class="pane" id="custPane">
-    <div class="lbl"><i class="dot"></i>Customer <span>· Mariam's phone</span></div>
+    <div class="lbl"><i class="dot"></i><b class="opt">Paid option</b><span>· automatic replies and chatbot</span></div>
     <div class="phone" id="p1"><div class="screen">
       <div class="sb"><span class="clk">9:41</span><i class="isl"></i><svg viewBox="0 0 64 12"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="1" width="3" height="11" rx="1"/><rect x="36" y="1" width="24" height="11" rx="3" fill="none" stroke="currentColor"/><rect x="38" y="3" width="17" height="7" rx="1.5"/></svg></div>
       <div class="chat" id="custChat"></div>
       <div class="sheet" id="sheet" aria-hidden="true"></div>
       <div class="fly" id="fly" aria-hidden="true"><div class="br"><button type="button" class="x" id="flyX" aria-label="Close flyer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><span><b>Quick weekly flyer</b><small>quick-site-one.vercel.app/flyer</small></span></div></div>
+      <i class="hi"></i>
+    </div></div>
+  </section>
+  <section class="pane" id="freePane">
+    <div class="lbl"><i class="dot fr"></i><b class="opt">Free option</b><span>· no bot, staff reply</span></div>
+    <div class="phone" id="p3"><div class="screen">
+      <div class="sb"><span class="clk">9:41</span><i class="isl"></i><svg viewBox="0 0 64 12"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="1" width="3" height="11" rx="1"/><rect x="36" y="1" width="24" height="11" rx="3" fill="none" stroke="currentColor"/><rect x="38" y="3" width="17" height="7" rx="1.5"/></svg></div>
+      <div class="chat" id="freeChat"></div>
+      <div class="sheet" id="sheet2" aria-hidden="true"></div>
+      <div class="fly" id="fly2" aria-hidden="true"><div class="br"><button type="button" class="x" id="fly2X" aria-label="Close flyer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><span><b>Quick weekly flyer</b><small>quick-site-one.vercel.app/flyer</small></span></div></div>
       <i class="hi"></i>
     </div></div>
   </section>
@@ -318,6 +362,7 @@ body.phone-mode .ch .adm{display:inline-flex}
     <ol>
       <li>On your phone, open the customer chat:<code>quick-site-one.vercel.app/wa-demo/?view=phone</code></li>
       <li>Send Hi, tap Order now, add products and place the order.</li>
+      <li>For the free option, open <code>quick-site-one.vercel.app/wa-demo/?view=phone&amp;opt=free</code> instead.</li>
       <li>Tap <b>Admin</b> at the top of the chat, or open <code>quick-site-one.vercel.app/wa-demo/admin/</code> on the same phone. Your order is there, and the next steps you tap there show up in the chat.</li>
     </ol>
     <p class="note2">Orders stay on the device they were placed on. Getting an order from your phone into the admin on this laptop needs the shared database, which is the next step.</p>
@@ -328,13 +373,14 @@ body.phone-mode .ch .adm{display:inline-flex}
   <div class="start-card">
     <img src="/img/logo.jpg" alt="">
     <h1>Order on WhatsApp, printed at the store</h1>
-    <p>The customer chat, the store admin and the store's receipt printer are linked live on this laptop. The chat screen stands in for WhatsApp.</p>
+    <p>Two ways to run it, side by side: the <b>paid option</b> with automatic replies and a chatbot, and the <b>free option</b> where staff reply from the WhatsApp Business app. Both share the admin and the store printer. The chat screens stand in for WhatsApp.</p>
     <ol>
       <li>On the customer phone, send <b>Hi</b>. The store replies with an Order now link, and an Order button stays pinned at the top of the chat.</li>
       <li>Add products, pick the area and building, and place the order. Cash on delivery only.</li>
       <li>The confirmation lands in the chat, and the order prints by itself on the printer of the store that covers that area.</li>
       <li>In the admin, tap Start packing, Out for delivery, then Mark delivered. Each step sends the customer a message.</li>
       <li>Weekly flyer: tap any product and the chat opens with that product ready to send.</li>
+      <li>Free option phone: send Hi, order on the link, then tap Send order on WhatsApp. Confirm it from the admin with the green WhatsApp button, and follow it on the tracking page.</li>
     </ol>
     <button class="go" id="go" type="button">Start the demo</button>
   </div>
@@ -356,14 +402,16 @@ body.phone-mode .ch .adm{display:inline-flex}
 
   const PHONE = new URLSearchParams(location.search).get('view') === 'phone';
   if (PHONE) document.body.classList.add('phone-mode');
+  const OPT_FREE = new URLSearchParams(location.search).get('opt') === 'free';
+  if (PHONE && OPT_FREE) document.body.classList.add('opt-free');
   /* ---------- fit: phone and printer at one scale, the admin takes the rest ---------- */
   const OPS_W = 920;
   function fit() {
     if (PHONE) return;
     const Wd = innerWidth - 36, H = innerHeight - 58 - 24 - 26;
-    let ps = Math.min(1, H / 868), adminW = Wd - 2 * 414 * ps - 40;
-    if (adminW < 560) { ps = Math.max(.55, (Wd - 40 - 560) / 828); adminW = Wd - 828 * ps - 40 }
-    [['p1', 'custPane'], ['p2', 'riderPane']].forEach(([p, pane]) => { $(p).style.transform = 'scale(' + ps + ')'; $(pane).style.width = 414 * ps + 'px'; $(pane).style.height = 868 * ps + 26 + 'px' });
+    let ps = Math.min(1, H / 868), adminW = Wd - 3 * 414 * ps - 60;
+    if (adminW < 520) { ps = Math.max(.45, (Wd - 60 - 520) / 1242); adminW = Wd - 1242 * ps - 60 }
+    [['p1', 'custPane'], ['p3', 'freePane'], ['p2', 'riderPane']].forEach(([p, pane]) => { $(p).style.transform = 'scale(' + ps + ')'; $(pane).style.width = 414 * ps + 'px'; $(pane).style.height = 868 * ps + 26 + 'px' });
     const as = Math.min(1, adminW / OPS_W);
     $('ops').style.transform = 'scale(' + as + ')'; $('ops').style.height = H / as + 'px';
     $('adminBox').style.width = adminW + 'px'; $('adminBox').style.height = H + 'px'; $('adminPane').style.width = adminW + 'px';
@@ -382,6 +430,24 @@ body.phone-mode .ch .adm{display:inline-flex}
     onLink: m => { flyOpen(false); shop.open(m && m.link) }
   });
 
+  /* ---------- free option phone: no bot; the order page remembers the customer and hands the order to WhatsApp ---------- */
+  const shop2 = window.WAShop.mount($('sheet2'), null, { mode: 'free', onSendOrder: t => free.setDraft(t) });
+  const free = window.WAChat.mount($('freeChat'), {
+    thread: 'free', admin: PHONE, label: () => W.freeLabel(),
+    title: 'Quick Supermarket', sub: 'Business account',
+    chips: ['Hi', 'I want fish'],
+    empty: 'Send Hi. A new customer gets the order link from the app\'s free greeting message.',
+    onSend: t => W.freeSends(t),
+    onLink: m => { if (m && m.link && m.link.flyerLink) { shop2.close(); fly2Open(true) } else { fly2Open(false); shop2.open({}) } },
+    onTrack: id => { fly2Open(false); shop2.open({ track: id }) }
+  });
+  const fly2 = $('fly2');
+  const fly2Open = v => {
+    if (v && !fly2.querySelector('iframe')) { const f = document.createElement('iframe'); f.title = 'Quick weekly flyer'; f.src = '/flyer/?wa=1'; fly2.appendChild(f) }
+    fly2.classList.toggle('on', v); fly2.setAttribute('aria-hidden', String(!v));
+  };
+  $('fly2X').onclick = () => fly2Open(false);
+
   /* ---------- weekly flyer: the real flipbook in WhatsApp mode; a product tap opens the chat with the order typed ---------- */
   const fly = $('fly');
   const flyOpen = v => {
@@ -391,9 +457,12 @@ body.phone-mode .ch .adm{display:inline-flex}
   $('flyer').onclick = () => { shop.close(); flyOpen(true) };
   $('flyX').onclick = () => flyOpen(false);
   addEventListener('message', e => {
-    const d = e.data, f = fly.querySelector('iframe');
-    if (e.origin !== location.origin || !f || e.source !== f.contentWindow || !d || d.type !== 'quick-flyer-order') return;
+    const d = e.data, f = fly.querySelector('iframe'), f2 = fly2.querySelector('iframe');
+    if (e.origin !== location.origin || !d || d.type !== 'quick-flyer-order') return;
     const it = { id: String(d.id).slice(0, 40), n: String(d.n || 'this item').slice(0, 60), p: typeof d.p === 'number' ? d.p : null, img: typeof d.img === 'string' ? d.img : '' };
+    /* free option: the flyer is a web page, so a tap goes straight to the order page with the item in the cart */
+    if (f2 && e.source === f2.contentWindow) { fly2Open(false); setTimeout(() => shop2.open({ flyer: it }), 250); return }
+    if (!f || e.source !== f.contentWindow) return;
     flyOpen(false);
     setTimeout(() => cust.setDraft('Hi, I want to order ' + it.n + ' (#F' + it.id + ')', it), 300);
   });
@@ -440,18 +509,18 @@ body.phone-mode .ch .adm{display:inline-flex}
     if (o && o.status === 'out') return 4;
     if (o && o.status === 'packing') return 3;
     if (o && o.status === 'new') return o.prints ? 3 : 2;
-    return (S.chats.cust || []).some(m => m.from === 'me') ? 1 : 0;
+    return (S.chats.cust || []).concat(S.chats.free || []).some(m => m.from === 'me') ? 1 : 0;
   }
   function guide() { const s = stepNow(); document.querySelectorAll('#steps li').forEach(li => { const i = +li.dataset.s; li.className = i < s ? 'ok' : i === s ? 'now' : '' }) }
   W.on(guide); guide();
 
-  $('reset').onclick = () => { if (confirm('Clear all orders and chats and start again?')) { shop.close(); flyOpen(false); W.reset() } };
+  $('reset').onclick = () => { if (confirm('Clear all orders and chats and start again?')) { shop.close(); shop2.close(); flyOpen(false); fly2Open(false); W.reset() } };
   $('full').onclick = () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => { }) };
   $('go').onclick = () => $('start').classList.add('gone');
   $('adminWin').onclick = () => window.open('/wa-demo/admin/', 'quick-wa-admin');
   $('phoneLink').onclick = () => $('phoneTip').classList.add('on');
   $('phoneTip').addEventListener('click', e => { if (e.target === $('phoneTip') || e.target.closest('[data-close]')) $('phoneTip').classList.remove('on') });
-  if (W.S.orders.length || (W.S.chats.cust || []).length) $('start').classList.add('gone');
+  if (W.S.orders.length || (W.S.chats.cust || []).length || (W.S.chats.free || []).length) $('start').classList.add('gone');
 })();
 </script>
 </body>
