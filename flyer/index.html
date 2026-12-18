@@ -158,7 +158,7 @@ a{color:inherit;text-decoration:none}
 .go{background:var(--lemon);color:#1B1400;justify-content:center;font-size:3.6cqw;padding:3cqw;margin-top:3cqw;font-family:var(--display)}
 
 /* bottom controls */
-.ctl{padding:2px 12px max(10px,env(safe-area-inset-bottom))}
+.ctl{padding:2px 12px max(10px,env(safe-area-inset-bottom));position:relative;z-index:5}
 .nav{display:flex;align-items:center;justify-content:center;gap:12px}
 .nav button{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center;transition:background .2s,opacity .2s}
 .nav button:disabled{opacity:.3;cursor:default}
@@ -208,6 +208,8 @@ if(F.pages&&!IMG)F=window.FLYER_BASE;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const end=new Date(F.validTo).getTime();
 const range=`${F.month} ${F.days[0]}–${F.days[F.days.length-1]}`;
+/* the ended banner takes height: show it before measuring, or the book overflows onto the arrows */
+if(end-Date.now()<=0)document.body.classList.add('is-ended');
 /* size pages to the space we have: one tall page on phones, a spread on wide screens */
 const st=document.querySelector('.stage'),W=st.clientWidth-24,H=st.clientHeight-18,land=W>=720;
 const AR=IMG?Math.min(.9,Math.max(.5,F.pages[0].w/F.pages[0].h)):0;   /* printed pages keep their own shape */
