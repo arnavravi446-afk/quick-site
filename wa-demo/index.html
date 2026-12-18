@@ -78,11 +78,36 @@ button:disabled{cursor:default}
 .msg .lk img{width:40px;height:40px;border-radius:8px}
 .msg .lk b{display:block;font-size:13.5px}
 .msg .lk small{font-size:12px;color:var(--mute)}
-.cta{align-self:flex-start;width:min(82%,300px);margin-top:-3px;height:40px;border-radius:10px;background:#fff;color:#0E6FA8;font-weight:700;font-size:14.5px;box-shadow:0 1px 0 rgba(0,0,0,.06)}
+/* modern business messages: image header, bold title, body, grey footer, then buttons stacked under the bubble */
+.msg.wb{width:min(82%,300px)}
+.msg .tx{overflow-wrap:anywhere}
+.msg .tx .gp{height:7px}
+.msg .tx .bl{display:flex;gap:6px}.msg .tx .bl i{font-style:normal;flex:none;min-width:8px;color:#4A564E}
+.msg .tx .qt{border-left:3px solid #C9D1CB;padding-left:8px;color:#4A564E}
+.msg .tx code{font-family:ui-monospace,Consolas,monospace;font-size:13px;background:#F1F3EF;padding:0 3px;border-radius:4px}
+.msg .ul{color:#0E6FA8;text-decoration:underline;cursor:pointer;overflow-wrap:anywhere}
+.msg .mh{display:block;font-size:15px;margin-bottom:3px;background:none;color:inherit;padding:0;height:auto}
+.msg .ft2{display:block;font-size:12px;color:#7A847C;margin-top:5px}
+.hb{display:flex;align-items:center;gap:5px;height:96px;margin:-4px -7px 8px;padding:10px 12px;border-radius:9px;background:#0C6A2C;color:#fff;overflow:hidden}
+.hb span{flex:1;min-width:0}.hb b{display:block;font:800 16px/1.1 var(--display)}.hb small{font-size:11.5px;opacity:.85}
+.hb img{width:40px;height:40px;border-radius:10px;background:#fff;object-fit:contain;padding:3px;flex:none}
+.hb.flyer{background:#F5D90A;color:#111B14}.hb.flyer b{color:#D7261E;text-transform:uppercase;font-size:19px}
+.md{display:block;width:calc(100% + 14px);margin:-4px -7px 0;text-align:left}.md .hb{margin:0 0 8px;height:120px}
+.pv{display:block;width:calc(100% + 14px);margin:-4px -7px 8px;text-align:left;background:#F1F3EF;border-radius:9px;overflow:hidden}
+.pv .hb{margin:0;border-radius:0;height:84px}
+.pvt{display:block;padding:7px 10px 8px}.pvt b{display:block;font-size:13.5px}.pvt small{display:block;font-size:12px;color:var(--mute);line-height:1.35}.pvt i{display:block;font-style:normal;font-size:11.5px;color:#8A958D;margin-top:2px}
+.pvi.trk{display:flex;flex-direction:column;justify-content:center;height:64px;padding:0 12px;background:#E5F4E8;color:var(--g-d)}.pvi.trk b{font:800 18px var(--display)}.pvi.trk small{font-size:11.5px;font-weight:700}
+.oc{display:flex;align-items:center;gap:10px;background:#F1F3EF;border-radius:9px;padding:7px;margin:0 -3px 8px}
+.oc .th3{display:grid;grid-template-columns:repeat(2,24px);gap:2px;flex:none}
+.oc .th3 img{width:24px;height:24px;border-radius:5px;background:#fff;object-fit:cover}
+.oc b{display:block;font-size:13.5px}.oc small{font-size:12px;color:var(--mute)}
+.btns{align-self:flex-start;width:min(82%,300px);display:grid;gap:2px;margin-top:-4px}
+.cta{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;height:40px;border-radius:10px;background:#fff;color:#0E6FA8;font-weight:600;font-size:14.5px;box-shadow:0 1px 0 rgba(0,0,0,.06)}
+.btns .cta:not(:last-child){border-bottom-left-radius:4px;border-bottom-right-radius:4px}
+.btns .cta:not(:first-child){border-top-left-radius:4px;border-top-right-radius:4px}
 .cta:hover{background:#F4F8FB}
-.cta+.cta{margin-top:-3px}
-.cta:disabled{color:var(--g-d);cursor:default}
-.cta .li{width:16px;height:16px;vertical-align:-3px;margin-right:6px}
+.cta:disabled{color:#8A958D;cursor:default}
+.cta svg{width:16px;height:16px;flex:none}
 /* list message sheet, like WhatsApp's "choose an option" panel */
 .chat{position:relative}
 .lsheet{position:absolute;inset:0;z-index:4;background:rgba(0,0,0,0);transition:background .25s;display:flex;align-items:flex-end}
@@ -428,7 +453,9 @@ body.phone-mode .ch .adm{display:inline-flex}
     title: 'Quick Supermarket', sub: 'Business account · usually replies instantly',
     empty: 'Send Hi to start an order. The store replies with a link to shop.',
     onSend: (t, f) => W.customerSends(t, f),
-    onLink: m => { flyOpen(false); shop.open(m && m.link) }
+    onLink: m => { flyOpen(false); shop.open(m && m.link) },
+    onFlyer: () => { shop.close(); flyOpen(true) },
+    onTrack: id => { flyOpen(false); shop.open({ track: id }) }
   });
 
   /* ---------- free option phone: no bot; the order page remembers the customer and hands the order to WhatsApp ---------- */

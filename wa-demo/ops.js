@@ -73,7 +73,7 @@
       return '<div class="top"><h1>Chats</h1><span class="cnt">Free option</span></div>' +
         '<p class="lead">No bot here. Staff reply in the WhatsApp Business app on the store phone or a linked computer.</p>' +
         '<div class="chw"><div class="chl"><div class="chh"><span class="av2">' + esc((o ? o.cust : 'C').slice(0, 1)) + '</span><span><b>' + esc(o ? o.cust : 'Customer') + '</b><small>' + esc(o ? o.phone : 'Free option phone') + '</small></span>' + (lab ? '<i class="wl">' + esc(lab) + '</i>' : '') + '</div>' +
-        (last.length ? last.map(m => '<p class="cm ' + (m.from === 'me' ? 'in' : 'out') + '">' + esc(m.text).replace(/\n/g, '<br>') + '</p>').join('') : '<p class="mu">No messages yet. Send Hi from the free option phone.</p>') + '</div>' +
+        (last.length ? last.map(m => '<p class="cm ' + (m.from === 'me' ? 'in' : 'out') + '">' + esc(String(m.text).replace(/[*_~]/g, '')).replace(/\n/g, '<br>') + '</p>').join('') : '<p class="mu">No messages yet. Send Hi from the free option phone.</p>') + '</div>' +
         '<div class="chq"><h3>Quick replies</h3><p class="mu">Staff type / and pick one.</p>' + Object.entries(W.QUICK).map(([k, q]) => '<button type="button" class="qr" data-qr="' + k + '"' + (k !== 'order' && !o ? ' disabled' : '') + '><b>' + q.key + '</b><small>' + esc(W.fill(q.text, W.vars(o))) + '</small></button>').join('') + '</div></div>' +
         '<div class="tools2">' +
         '<div class="tc"><h3>Labels</h3><p class="mu">Each chat is tagged New order, Confirmed, On the way or Delivered, so staff can filter what still needs a reply.</p></div>' +

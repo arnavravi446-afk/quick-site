@@ -8,21 +8,57 @@
   const SEND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-2-7z" fill="currentColor"/></svg>';
   const BAG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
 
-  function bubble(m) {
+  /* WhatsApp text formatting: *bold* _italic_ ~strike~ `code`, "- " bullets, "1. " numbers, "> " quotes; links are tappable */
+  function inline(x) {
+    return x.replace(/(^|[\s(])\*([^*\n]+?)\*(?=[\s.,!?:;)]|$)/g, '$1<b>$2</b>')
+      .replace(/(^|[\s(])_([^_\n]+?)_(?=[\s.,!?:;)]|$)/g, '$1<i>$2</i>')
+      .replace(/(^|\s)~([^~\n]+?)~(?=[\s.,!?]|$)/g, '$1<s>$2</s>')
+      .replace(/`([^`\n]+)`/g, '<code>$1</code>')
+      .replace(/\b(quick-site-one\.vercel\.app\/[\w\/-]*)/g, '<a class="ul" data-url="$1">$1</a>');
+  }
+  function fmt(t) {
+    return '<div class="tx">' + esc(t).split('\n').map(l => {
+      if (!l.trim()) return '<div class="gp"></div>';
+      let k;
+      if ((k = l.match(/^[-•] (.*)/))) return '<div class="bl"><i>•</i><span>' + inline(k[1]) + '</span></div>';
+      if ((k = l.match(/^(\d+)\. (.*)/))) return '<div class="bl"><i>' + k[1] + '.</i><span>' + inline(k[2]) + '</span></div>';
+      if ((k = l.match(/^&gt; (.*)/))) return '<div class="qt">' + inline(k[1]) + '</div>';
+      return '<div>' + inline(l) + '</div>';
+    }).join('') + '</div>';
+  }
+  const IC = {
+    url: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M17 14v5H5V7h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    reply: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 8L5 12l5 4M5 12h9a5 5 0 0 1 5 5v1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  };
+  const FIMG = ['/flyer/img/kasturi-rice.webp', '/flyer/img/king-cooking-oil.webp', '/flyer/img/frooto-mango.webp'];
+  /* the picture a link preview or image header shows */
+  function banner(kind) {
+    const imgs = (kind === 'flyer' ? FIMG : W.products().filter(p => p.img).slice(0, 2).map(p => p.img));
+    return '<div class="hb ' + kind + '"><span><b>' + (kind === 'flyer' ? esc((window.FLYER || {}).title || 'Weekly offers') : 'Groceries in ' + W.S.settings.eta + ' min') + '</b><small>' + (kind === 'flyer' ? 'Quick weekly flyer' : 'Quick Supermarket · Sharjah') + '</small></span>' + imgs.map(i => '<img src="' + esc(i) + '" alt="">').join('') + '</div>';
+  }
+  function bubble(m, free) {
     if (m.sys) return '<div class="sysn">' + esc(m.text) + '</div>';
     if (m.typing) return '<div class="msg bot typing" aria-label="typing"><i></i><i></i><i></i></div>';
-    let h = '<div class="msg ' + (m.from === 'me' ? 'me' : 'bot') + (m.confirm ? ' confirm' : '') + '">';
-    if (m.link) h += '<div class="lk"><img src="/img/logo.jpg" alt=""><span><b>' + esc(m.link.title) + '</b><small>' + esc(m.link.sub) + '</small></span></div>';
+    const me = m.from === 'me', L = m.link || null;
+    /* buttons: a link becomes a call-to-action button (paid); reply buttons and the list button follow */
+    const btns = [];
+    if (!free && L) btns.push('<button class="cta" type="button" data-link="' + esc(m.id) + '">' + IC.url + (L.again ? 'Order again' : 'Order now') + '</button>');
+    if (!free && m.track) btns.push('<button class="cta" type="button" data-track="' + esc(m.track) + '">' + IC.url + 'Track order</button>');
+    if (m.list) btns.push('<button class="cta" type="button" data-list="' + esc(m.id) + '">' + LIST + esc(m.list.button) + '</button>');
+    if (m.acts) m.acts.forEach((a, i) => { const dn = m.done && (a.a === 'addall' || a.a === 'rate'); btns.push('<button class="cta" type="button" data-act="' + esc(m.id) + '" data-i="' + i + '"' + (dn ? ' disabled' : '') + '>' + (a.a === 'shop' ? IC.url : IC.reply) + esc(a.a === 'addall' && m.done ? 'Added ✓' : a.label) + '</button>') });
+    let h = '<div class="msg ' + (me ? 'me' : 'bot') + (btns.length || m.head && m.head.img || m.media || m.card || (free && L) ? ' wb' : '') + '">';
+    if (m.head && m.head.img) h += banner('shop');
+    if (m.media) h += '<button type="button" class="md" data-link="' + esc(m.id) + '" aria-label="Open the flyer">' + banner('flyer') + '</button>';
+    else if (free && L) h += L.trackCard
+      ? '<button type="button" class="pv" data-track="' + esc(L.trackCard) + '"><span class="pvi trk"><b>#' + esc(L.trackCard) + '</b><small>Live tracking</small></span><span class="pvt"><b>Order #' + esc(L.trackCard) + ' · Quick</b><small>See where your order is, live.</small><i>quick-site-one.vercel.app</i></span></button>'
+      : '<button type="button" class="pv" data-link="' + esc(m.id) + '">' + banner('shop') + '<span class="pvt"><b>Quick Supermarket · Order online</b><small>2,000+ products. Cash on delivery across Sharjah.</small><i>quick-site-one.vercel.app</i></span></button>';
     if (m.auto || m.staff) h += '<span class="tag2">' + esc(m.auto ? 'Automatic · ' + m.auto : 'Sent by staff · ' + m.staff) + '</span>';
-    h += '<p>' + esc(m.text).replace(/\n/g, '<br>') + '</p>';
-    h += '<span class="t">' + hm(m.at) + (m.from === 'me' ? TICK : '') + '</span></div>';
-    if (m.link) h += '<button class="cta" type="button" data-link="' + esc(m.id) + '">' + (m.link.flyerLink ? 'Open the flyer' : 'Order now') + '</button>';
-    if (m.track) h += '<button class="cta" type="button" data-track="' + esc(m.track) + '">Track order</button>';
-    if (m.from === 'me' && /^Order #Q\d+/.test(m.text || '')) h += '<button class="cta me2" type="button" data-track="' + esc(m.text.slice(7).split('\n')[0]) + '">Track order</button>';
-    /* a product list (WhatsApp list message: up to 10 rows) and reply buttons (up to 3) */
-    if (m.list) h += '<button class="cta" type="button" data-list="' + esc(m.id) + '">' + LIST + esc(m.list.button) + '</button>';
-    if (m.acts && m.acts.length) h += m.acts.map((a, i) => '<button class="cta" type="button" data-act="' + esc(m.id) + '" data-i="' + i + '"' + (a.a === 'addall' && m.done ? ' disabled' : '') + '>' + esc(a.a === 'addall' && m.done ? 'Added ✓' : a.label) + '</button>').join('');
-    return h;
+    if (m.head && m.head.t) h += '<b class="mh">' + esc(m.head.t) + '</b>';
+    if (m.card) h += '<div class="oc"><span class="th3">' + m.card.imgs.map(i => '<img src="' + esc(i) + '" alt="">').join('') + '</span><span><b>Order #' + esc(m.card.id) + '</b><small>' + m.card.n + ' item' + (m.card.n === 1 ? '' : 's') + ' · ' + esc(m.card.total) + '</small></span></div>';
+    h += fmt(m.text || '');
+    if (m.foot) h += '<small class="ft2">' + esc(m.foot) + '</small>';
+    h += '<span class="t">' + hm(m.at) + (me ? TICK : '') + '</span></div>';
+    return h + (btns.length ? '<div class="btns">' + btns.join('') + '</div>' : '');
   }
 
   const LIST = '<svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
@@ -48,7 +84,7 @@
       if (opts.label) { const lb = el.querySelector('.wlab'), v = opts.label(); lb.hidden = !v; lb.textContent = v || '' }
       const s2 = s + list.map(m => m.done ? 1 : 0).join('');
       if (s2 === sig) return; sig = s2;
-      log.innerHTML = list.length ? '<div class="day">Today</div>' + list.map(bubble).join('') : '<div class="empty">' + esc(opts.empty) + '</div>';
+      log.innerHTML = list.length ? '<div class="day">Today</div>' + list.map(m => bubble(m, !!opts.thread)).join('') : '<div class="empty">' + esc(opts.empty) + '</div>';
       log.scrollTop = log.scrollHeight;
     }
     const send = t => { const f = flyer; flyer = null; opts.onSend(t, f) };
@@ -60,6 +96,13 @@
     const openLast = () => opts.onLink(lastLink() || { link: {} });
     pin.addEventListener('click', openLast); shop.addEventListener('click', openLast);
     log.addEventListener('click', e => {
+      const u = e.target.closest('[data-url]');
+      if (u) {
+        const v = u.dataset.url, t = v.match(/\/t\/(Q\d+)/i);
+        if (t) return opts.onTrack && opts.onTrack(t[1].toUpperCase());
+        if (/\/flyer/.test(v)) return opts.onLink({ link: { flyerLink: true } });
+        return openLast();
+      }
       const l = e.target.closest('[data-link]');
       if (l) return opts.onLink(thread().find(x => x.id === l.dataset.link));
       const tr = e.target.closest('[data-track]');
@@ -74,7 +117,7 @@
         return;
       }
       const a = e.target.closest('[data-act]');
-      if (a && !a.disabled && !opts.thread) { const r = W.chatAction(a.dataset.act, +a.dataset.i); if (r && r.a === 'shop') opts.onLink({ link: { q: r.q || '', cart: true } }) }
+      if (a && !a.disabled && !opts.thread) { const r = W.chatAction(a.dataset.act, +a.dataset.i); if (r && r.a === 'shop') opts.onLink({ link: { q: r.q || '', cart: true } }); if (r && r.a === 'flyer' && opts.onFlyer) opts.onFlyer() }
     });
     const closeSheet = () => { sheet.classList.remove('on'); setTimeout(() => { sheet.hidden = true }, 250) };
     sheet.addEventListener('click', e => {
@@ -86,5 +129,5 @@
     /* the flyer opens the chat with a message typed and waiting, like a wa.me link does */
     return { draw, setDraft: (t, f) => { full = /\n/.test(t) ? t : null; shownT = t.replace(/\n+/g, ' · ').trim(); input.value = shownT; flyer = f || null; input.focus({ preventScroll: true }) } };
   }
-  window.WAChat = { mount, esc };
+  window.WAChat = { mount, esc, fmt };
 })();
