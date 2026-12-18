@@ -168,7 +168,7 @@
       return '<div class="top"><h1>Settings</h1><span class="cnt" data-saved></span></div>' +
         '<div class="sets"><div class="sbox"><h2>Delivery</h2>' + num('fee', 'Delivery fee') + num('freeOver', 'Free delivery over') + num('minOrder', 'Minimum order', 'Set 0 for no minimum') + num('eta', 'Delivery time shown to customers') +
         '<label>Opening hours<input data-set="hours" value="' + esc(st.hours) + '" maxlength="60"></label><p class="mu">Payment: cash on delivery only.</p></div>' +
-        '<div class="sbox"><h2>WhatsApp messages</h2><p class="mu">What customers receive. You can use {name}, {order}, {total} and {store}.</p>' +
+        '<div class="sbox"><h2>WhatsApp messages</h2><p class="mu">What customers receive. Write *bold* and _italic_ like in WhatsApp, and use {name}, {order}, {total}, {store} and {eta}.</p>' +
         Object.keys(MSG_LABEL).map(k => '<label>' + MSG_LABEL[k] + '<textarea data-set="' + k + '" rows="2" maxlength="400">' + esc(st.msgs[k]) + '</textarea></label>').join('') + '</div></div>';
     }
 

@@ -25,18 +25,25 @@ button:disabled{cursor:default}
 .brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:17px;white-space:nowrap}
 .brand img{height:32px;border-radius:8px}
 .brand small{font-family:var(--text);font-weight:600;font-size:12px;color:var(--mute)}
-.steps{display:flex;gap:6px;margin:0 auto;list-style:none;min-width:0}
-.steps li{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--mute);padding:6px 11px 6px 6px;border-radius:20px;white-space:nowrap;transition:background .4s,color .4s}
-.steps li i{width:20px;height:20px;border-radius:50%;font-style:normal;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;background:rgba(17,27,20,.08)}
-.steps li.now{background:#fff;color:var(--ink);box-shadow:0 6px 16px -10px rgba(6,59,24,.5)}
+.steps{display:flex;align-items:center;margin:0 auto;list-style:none;min-width:0;background:#fff;border-radius:22px;padding:4px;box-shadow:0 0 0 1px rgba(17,27,20,.06)}
+.steps li{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--mute);padding:5px 10px 5px 5px;border-radius:18px;white-space:nowrap;transition:background .4s,color .4s}
+.steps li+li::before{content:"";width:14px;height:2px;border-radius:1px;background:#DCE1DA;margin:0 2px 0 -6px}
+.steps li i{width:20px;height:20px;border-radius:50%;font-style:normal;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;background:#EEF0EC}
+.steps li.now{background:var(--g-l);color:var(--g-dd)}
 .steps li.now i{background:var(--lemon);color:var(--g-dd)}
 .steps li.ok{color:var(--g-d)}
 .steps li.ok i{background:var(--g);color:#fff}
-.tools{display:flex;gap:6px}
-.tools button{height:34px;padding:0 12px;border-radius:10px;font-size:13px;font-weight:600;color:#36423A;background:rgba(17,27,20,.06);white-space:nowrap}
-.tools button:hover{background:rgba(17,27,20,.11)}
-.tools button[aria-pressed=true]{background:var(--g);color:#fff}
-@media (max-width:1400px){.steps li span{display:none}.steps li{padding:6px}.steps li.now span{display:inline}.steps li.now{padding:6px 12px 6px 6px}}
+.steps li.ok+li::before,.steps li.ok+li.now::before{background:var(--g)}
+.tools{display:flex;align-items:center;gap:8px}
+.tools button{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:10px;font-size:13px;font-weight:600;color:#36423A;white-space:nowrap}
+.tools svg{width:16px;height:16px;flex:none}
+.seg{display:flex;background:#fff;border-radius:12px;padding:3px;box-shadow:0 0 0 1px rgba(17,27,20,.06)}
+.seg button{height:30px;border-radius:9px;padding:0 10px}
+.seg button:hover,.tools .ic:hover{background:#F1F3EF}
+.tools .ic{width:36px;padding:0;justify-content:center;background:#fff;box-shadow:0 0 0 1px rgba(17,27,20,.06)}
+.tools .rs{background:#fff;box-shadow:0 0 0 1px #E7B4AF;color:#A8231A}
+.tools .rs:hover{background:#FFF5F4}
+@media (max-width:1400px){.steps li span{display:none}.steps li{padding:5px}.steps li.now span{display:inline}.steps li.now{padding:5px 10px 5px 5px}}
 
 .stage{position:absolute;top:58px;left:0;right:0;bottom:0;padding:6px 18px 18px;display:flex;gap:20px;align-items:flex-start}
 .pane{flex:none;display:flex;flex-direction:column;gap:8px}
@@ -47,7 +54,7 @@ button:disabled{cursor:default}
 .lbl .who button{font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:6px;color:var(--mute)}
 .lbl .who button.on{background:#fff;color:var(--ink)}
 .admin-box{border-radius:20px;overflow:hidden;box-shadow:0 0 0 1px rgba(17,27,20,.08),0 30px 60px -36px rgba(6,59,24,.6);background:#fff;position:relative}
-.ops{width:640px;transform-origin:0 0;display:flex;background:#F6F7F4}
+.ops{width:700px;transform-origin:0 0;display:flex;background:#F6F7F4}
 
 .phone{width:414px;height:868px;padding:12px;border-radius:62px;background:#121614;box-shadow:inset 0 0 0 2px #2A302C,inset 0 0 0 5px #0A0C0B,0 40px 60px -30px rgba(6,20,10,.55);transform-origin:0 0;position:relative}
 .screen{width:390px;height:844px;border-radius:50px;overflow:hidden;background:#fff;display:flex;flex-direction:column;position:relative}
@@ -335,19 +342,21 @@ body.phone-mode .ch .adm{display:inline-flex}
 <body>
 <header class="bar">
   <div class="brand"><img src="/img/logo.jpg" alt="Quick Supermarket"><small>WhatsApp ordering demo</small></div>
-  <ol class="steps" id="steps">
-    <li data-s="0"><i>1</i><span>Customer sends Hi</span></li>
-    <li data-s="1"><i>2</i><span>Orders on the link</span></li>
-    <li data-s="2"><i>3</i><span>Store printer prints it</span></li>
-    <li data-s="3"><i>4</i><span>Packed and sent</span></li>
+  <ol class="steps" id="steps" aria-label="Order progress">
+    <li data-s="0"><i>1</i><span>Sends Hi</span></li>
+    <li data-s="1"><i>2</i><span>Orders</span></li>
+    <li data-s="2"><i>3</i><span>Prints</span></li>
+    <li data-s="3"><i>4</i><span>Packed</span></li>
     <li data-s="4"><i>5</i><span>Delivered</span></li>
   </ol>
   <div class="tools">
-    <button id="flyer" type="button" title="Open the weekly flyer on both customer phones">Weekly flyer</button>
-    <button id="adminWin" type="button" title="Open the admin on its own, the way the store uses it">Admin window</button>
-    <button id="phoneLink" type="button" title="Try the customer side on your own phone">Try on a phone</button>
-    <button id="full" type="button">Full screen</button>
-    <button id="reset" type="button">Reset demo</button>
+    <div class="seg" role="group" aria-label="Open">
+      <button id="flyer" type="button" title="Open the weekly flyer on both customer phones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 10h16M10 10v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Weekly flyer</button>
+      <button id="adminWin" type="button" title="Open the admin on its own, the way the store uses it"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H4zM9 20h6M12 16v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Admin</button>
+      <button id="phoneLink" type="button" title="Try the customer side on your own phone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v18H8zM11 18h2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>On a phone</button>
+    </div>
+    <button id="full" class="ic" type="button" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button id="reset" class="rs" type="button" title="Clear all orders and chats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Reset</button>
   </div>
 </header>
 
@@ -438,7 +447,7 @@ body.phone-mode .ch .adm{display:inline-flex}
   const OPT_FREE = new URLSearchParams(location.search).get('opt') === 'free';
   if (PHONE && OPT_FREE) document.body.classList.add('opt-free');
   /* ---------- fit: phone and printer at one scale, the admin takes the rest ---------- */
-  const OPS_W = 640; /* the stage shows the admin in its compact layout, so it stays readable at this size */
+  const OPS_W = 700; /* the stage shows the admin in its compact layout, so it stays readable at this size */
   function fit() {
     if (PHONE) return;
     const Wd = innerWidth - 36, H = innerHeight - 58 - 24 - 26;

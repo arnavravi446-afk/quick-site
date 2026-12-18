@@ -180,35 +180,33 @@ div.tr.row:hover{background:#FAFBF9}
 .chq>.mu{margin:-2px 0 8px}
 
 /* ---------- compact: the admin as it sits on the demo stage, next to two phones ---------- */
-.ops.cmp{flex-direction:column}
-.ops.cmp .nav{width:auto;flex-direction:row;align-items:center;gap:2px;border-right:0;border-bottom:1px solid var(--line);padding:8px 10px;overflow-x:auto;scrollbar-width:none}
-.ops.cmp .nav::-webkit-scrollbar{display:none}
-.ops.cmp .lg{margin:0 6px 0 0;flex:none}.ops.cmp .lg img{height:24px}.ops.cmp .lg span,.ops.cmp .ng{display:none}
-.ops.cmp .nav>button{flex:none;height:30px;padding:0 8px;font-size:12.5px;gap:4px}
-.ops.cmp .nav>button .ln,.ops.cmp .ft{display:none}
-.ops.cmp .nav>button .sh{display:inline}
+/* menu stays on the left, slimmer */
+.ops.cmp .nav{width:148px;padding:12px 8px}
+.ops.cmp .lg{margin:0 4px 12px}.ops.cmp .lg img{height:28px}.ops.cmp .lg b{font-size:14px}
+.ops.cmp .nav>button{height:32px;padding:0 9px;font-size:13px}
+.ops.cmp .ng{margin:10px 9px 3px}
 .ops.cmp .main{padding:14px 14px 20px}
 .ops.cmp .lead{display:none}
 .ops.cmp h1{font-size:21px}
 .ops.cmp .top{margin-bottom:10px}
 .ops.cmp .kpis{gap:6px;margin-bottom:10px}
-.ops.cmp .kpis div{padding:8px 10px}.ops.cmp .kpis small{font-size:11px}.ops.cmp .kpis b{font-size:18px}
+.ops.cmp .kpis div{padding:8px 9px;min-width:0}.ops.cmp .kpis small{font-size:11px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ops.cmp .kpis b{font-size:16px;white-space:nowrap}
 /* orders become cards: number + status, customer + total, area + items, then the buttons */
-.ops.cmp .ord .th{display:none}
-.ops.cmp .ord .tr.row{grid-template-columns:1fr auto;grid-template-areas:"id st" "cu to" "ar it" "nx nx";row-gap:6px;padding:12px 14px}
-.ops.cmp .ord .row>span:nth-child(1){grid-area:id}
-.ops.cmp .ord .row>span:nth-child(2){grid-area:cu}
-.ops.cmp .ord .row>span:nth-child(3){grid-area:ar}
-.ops.cmp .ord .row>span:nth-child(4){grid-area:it;text-align:right;color:var(--mute)}
-.ops.cmp .ord .row>span:nth-child(4)::after{content:" items"}
-.ops.cmp .ord .row>span:nth-child(5){grid-area:to;text-align:right;font-weight:700}
-.ops.cmp .ord .row>span:nth-child(6){grid-area:st;text-align:right}
-.ops.cmp .ord .row>span:nth-child(7){grid-area:nx}
-.ops.cmp .nxs{flex-direction:row;flex-wrap:wrap}
-.ops.cmp .nxs em{display:none}
+:is(.ops.cmp,.ops.oc2) .ord .th{display:none}
+:is(.ops.cmp,.ops.oc2) .ord .tr.row{grid-template-columns:1fr auto;grid-template-areas:"id st" "cu to" "ar it" "nx nx";row-gap:6px;padding:12px 14px}
+:is(.ops.cmp,.ops.oc2) .ord .row>span:nth-child(1){grid-area:id}
+:is(.ops.cmp,.ops.oc2) .ord .row>span:nth-child(2){grid-area:cu}
+:is(.ops.cmp,.ops.oc2) .ord .row>span:nth-child(3){grid-area:ar}
+:is(.ops.cmp,.ops.oc2) .ord .row>span:nth-child(4){grid-area:it;text-align:right;color:var(--mute)}
+:is(.ops.cmp,.ops.oc2) .ord .row>span:nth-child(4)::after{content:" items"}
+:is(.ops.cmp,.ops.oc2) .ord .row>span:nth-child(5){grid-area:to;text-align:right;font-weight:700}
+:is(.ops.cmp,.ops.oc2) .ord .row>span:nth-child(6){grid-area:st;text-align:right}
+:is(.ops.cmp,.ops.oc2) .ord .row>span:nth-child(7){grid-area:nx}
+:is(.ops.cmp,.ops.oc2) .nxs{flex-direction:row;flex-wrap:wrap}
+:is(.ops.cmp,.ops.oc2) .nxs em{display:none}
 .ops.cmp .det,.ops.cmp .chw,.ops.cmp .sets,.ops.cmp .fcard{grid-template-columns:1fr}
 .ops.cmp .tools2,.ops.cmp .stores{grid-template-columns:1fr 1fr}
-.ops.cmp .fprev{height:300px}.ops.cmp .fprev iframe{transform:scale(.55)}
+.ops.cmp .fprev{width:215px;height:385px}.ops.cmp .fprev iframe{transform:scale(.55)}
 .ops.cmp .sal .tr{grid-template-columns:1.6fr repeat(4,.6fr) 1fr 1fr;font-size:12.5px;gap:6px}
 .ops.cmp .fl{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.ops.cmp .fl button{flex:none}
 .ops.cmp .srch2 input{width:150px}

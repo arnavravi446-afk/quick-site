@@ -34,7 +34,7 @@ button{border:0;background:none;cursor:pointer}
   body .tools2{grid-template-columns:1fr 1fr}
   body .ops .main{height:auto;overflow:visible;padding:14px 12px 40px}
   body .kpis{grid-template-columns:repeat(2,1fr)}
-  body .tbl{overflow-x:auto}body .tbl .tr{min-width:720px}
+  body .tbl{overflow-x:auto}body .tbl:not(.ord) .tr{min-width:720px}
   body .det{grid-template-columns:1fr}
   body .stores{grid-template-columns:1fr 1fr}
   body .fcard,body .sets,body .chw{grid-template-columns:1fr}
@@ -53,6 +53,8 @@ button{border:0;background:none;cursor:pointer}
 <script src="/wa-demo/ops.js"></script>
 <script>
   window.WAOps.mount(document.getElementById('ops'), { hash: true });
+  /* on a phone, orders show as cards so the action buttons stay on screen */
+  (function () { const mq = matchMedia('(max-width:820px)'), set = () => document.getElementById('ops').classList.toggle('oc2', mq.matches); set(); mq.addEventListener('change', set) })();
   /* new order chime, so the counter hears it even with the tab in the background */
   (function () {
     let ac = null;
