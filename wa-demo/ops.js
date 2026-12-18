@@ -7,7 +7,10 @@
   const NEXT = { new: 'Start packing', packing: 'Out for delivery', out: 'Mark delivered' };
   const hm = t => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
   const dt = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ', ' + hm(t);
-  const PAGES = [['orders', 'Orders'], ['chats', 'Chats · free option'], ['sales', 'Daily sales'], ['products', 'Products'], ['flyer', 'Weekly flyer'], ['customers', 'Customers'], ['areas', 'Stores and areas'], ['printers', 'Printers'], ['settings', 'Settings']];
+  /* [id, name, short name for the compact top bar, group] */
+  const PAGES = [['orders', 'Orders', 'Orders', 'Today'], ['chats', 'Chats', 'Chats', 'Today'], ['sales', 'Daily sales', 'Sales', 'Today'],
+    ['products', 'Products', 'Products', 'Shop'], ['flyer', 'Weekly flyer', 'Flyer', 'Shop'], ['customers', 'Customers', 'Customers', 'Shop'],
+    ['areas', 'Stores and areas', 'Areas', 'Setup'], ['printers', 'Printers', 'Printers', 'Setup'], ['settings', 'Settings', 'Settings', 'Setup']];
   /* free option: what the store still has to send by hand for this order, as a one-click button */
   function waNext(o) {
     if (o.mode !== 'free' || o.status === 'cancelled') return null;
@@ -27,8 +30,9 @@
     let filt = 'all', sfilt = 'open', openId = null, pq = '', pcat = 'All', pshow = PP, note = '';
     el.innerHTML =
       '<aside class="nav"><div class="lg"><img src="/img/logo.jpg" alt=""><span><b>Quick</b><small>WhatsApp orders</small></span></div>' +
-      PAGES.map(([k, n]) => '<button type="button" data-tab="' + k + '">' + n + (k === 'orders' ? '<i class="ct"></i>' : '') + '</button>').join('') +
-      '<p class="nf">Orders from the WhatsApp link land here, go to the store that covers the area, and print there by themselves.</p></aside>' +
+      PAGES.map(([k, n, sh, g], i) => (i === 0 || PAGES[i - 1][3] !== g ? '<h4 class="ng">' + g + '</h4>' : '') +
+        '<button type="button" data-tab="' + k + '"><span class="ln">' + n + '</span><span class="sh">' + sh + '</span>' + (k === 'chats' ? '<i class="ft">Free</i>' : '') + (k === 'orders' ? '<i class="ct"></i>' : '') + '</button>').join('') +
+      '</aside>' +
       '<section class="main"></section>';
     const main = el.querySelector('.main');
 
@@ -42,7 +46,7 @@
       let h = '<div class="top"><h1>Orders</h1><span class="live"><i></i>Live</span></div>' +
         '<div class="kpis"><div><small>Today</small><b>' + all.length + '</b></div><div class="' + (k('new') ? 'hot' : '') + '"><small>New, not packed</small><b>' + k('new') + '</b></div><div><small>Packing</small><b>' + k('packing') + '</b></div><div><small>Out for delivery</small><b>' + k('out') + '</b></div><div><small>Cash collected</small><b>' + W.aed(cash) + '</b></div></div>';
       h += '<div class="fl">' + [['open', 'To do'], ['done', 'Done'], ['all', 'All']].map(([id, n]) => '<button type="button" data-sf="' + id + '" class="' + (sfilt === id ? 'on' : '') + '">' + n + '</button>').join('') + '<span class="sp"></span>' +
-        [['all', 'All stores']].concat(W.STORES.map(s => [s.id, s.name])).map(([id, n]) => '<button type="button" data-f="' + id + '" class="' + (filt === id ? 'on' : '') + '">' + esc(n) + '</button>').join('') + '</div>';
+        '<select class="sel2" data-fs aria-label="Store">' + [['all', 'All stores']].concat(W.STORES.map(s => [s.id, s.name])).map(([id, n]) => '<option value="' + id + '"' + (filt === id ? ' selected' : '') + '>' + esc(n) + '</option>').join('') + '</select></div>';
       if (!list.length) return h + '<div class="emp"><b>' + (all.length ? 'Nothing here' : 'No orders yet') + '</b><p>' + (all.length ? 'Try another filter.' : 'When a customer places an order from the WhatsApp link it shows up here and prints at the store straight away.') + '</p></div>';
       h += '<div class="tbl ord"><div class="tr th"><span>Order</span><span>Customer</span><span>Area → store</span><span>Items</span><span>Total</span><span>Status</span><span>Next step</span></div>';
       list.forEach(o => {
@@ -67,14 +71,16 @@
       const S = W.S, th = S.chats.free || [], lab = W.freeLabel(), o = S.orders.find(x => x.mode === 'free');
       const last = th.filter(m => !m.sys && !m.typing).slice(-6);
       return '<div class="top"><h1>Chats</h1><span class="cnt">Free option</span></div>' +
-        '<p class="lead">With the free option there is no bot. Staff answer in the WhatsApp Business app, on the store phone or on up to 4 linked computers or tablets, using saved quick replies. Shown here so the demo runs on one screen.</p>' +
+        '<p class="lead">No bot here. Staff reply in the WhatsApp Business app on the store phone or a linked computer.</p>' +
         '<div class="chw"><div class="chl"><div class="chh"><span class="av2">' + esc((o ? o.cust : 'C').slice(0, 1)) + '</span><span><b>' + esc(o ? o.cust : 'Customer') + '</b><small>' + esc(o ? o.phone : 'Free option phone') + '</small></span>' + (lab ? '<i class="wl">' + esc(lab) + '</i>' : '') + '</div>' +
         (last.length ? last.map(m => '<p class="cm ' + (m.from === 'me' ? 'in' : 'out') + '">' + esc(m.text).replace(/\n/g, '<br>') + '</p>').join('') : '<p class="mu">No messages yet. Send Hi from the free option phone.</p>') + '</div>' +
-        '<div class="chq"><h3>Quick replies</h3>' + Object.entries(W.QUICK).map(([k, q]) => '<button type="button" class="qr" data-qr="' + k + '"' + (k !== 'order' && !o ? ' disabled' : '') + '><b>' + q.key + '</b><small>' + esc(W.fill(q.text, W.vars(o))) + '</small></button>').join('') +
-        '<h3>Labels</h3><p class="mu">Every chat gets a label as the order moves: New order, Confirmed, On the way, Delivered. With 500 chats a day, staff filter by label to see what still needs a reply.</p>' +
-        '<h3>Broadcast list</h3><button type="button" class="sec2" data-bc>Send weekly flyer to broadcast list</button><p class="mu">Reaches customers who saved the store\'s number, up to 256 per list. Works only in the free option.</p>' +
-        '<h3>Order link everywhere</h3><div class="qrw"><img src="/wa-demo/order-qr.svg" alt="QR code for the order link"><p class="mu">Print this QR at the till, on bags, delivery slips and the flyer. Also put the link in the business profile and post it on Status.</p></div>' +
-        '<h3>Demo</h3><button type="button" class="sec2" data-skip>Jump 14 days ahead</button><p class="mu">The greeting with the link only goes to customers who have not messaged for 14 days. Use this to show it again.</p></div></div>';
+        '<div class="chq"><h3>Quick replies</h3><p class="mu">Staff type / and pick one.</p>' + Object.entries(W.QUICK).map(([k, q]) => '<button type="button" class="qr" data-qr="' + k + '"' + (k !== 'order' && !o ? ' disabled' : '') + '><b>' + q.key + '</b><small>' + esc(W.fill(q.text, W.vars(o))) + '</small></button>').join('') + '</div></div>' +
+        '<div class="tools2">' +
+        '<div class="tc"><h3>Labels</h3><p class="mu">Each chat is tagged New order, Confirmed, On the way or Delivered, so staff can filter what still needs a reply.</p></div>' +
+        '<div class="tc"><h3>Broadcast list</h3><p class="mu">Send the flyer to customers who saved the number, 256 per list.</p><button type="button" class="sec2" data-bc>Send weekly flyer</button></div>' +
+        '<div class="tc"><h3>Order link QR</h3><div class="qrw"><img src="/wa-demo/order-qr.svg" alt="QR code for the order link"><p class="mu">For the till, bags, delivery slips and the flyer.</p></div></div>' +
+        '<div class="tc"><h3>Demo</h3><p class="mu">The greeting only goes to customers quiet for 14 days.</p><button type="button" class="sec2" data-skip>Jump 14 days ahead</button></div>' +
+        '</div>';
     }
 
     /* ---------- daily sales ---------- */
@@ -211,7 +217,8 @@
     });
     el.addEventListener('change', e => {
       const t = e.target;
-      if (t.dataset.area) W.setArea(t.dataset.area, t.value);
+      if (t.hasAttribute('data-fs')) { filt = t.value; draw(true) }
+      else if (t.dataset.area) W.setArea(t.dataset.area, t.value);
       else if (t.hasAttribute('data-pcstore')) { window.WAPrint.set({ store: t.value }); draw(true) }
       else if (t.dataset.price) { W.setProduct(t.dataset.price, { price: t.value }); t.blur(); draw(true) }
       else if (t.dataset.set) { W.setSetting(t.dataset.set, t.value); const s = main.querySelector('[data-saved]'); if (s) s.textContent = 'Saved' }

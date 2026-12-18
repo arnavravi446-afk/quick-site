@@ -165,3 +165,50 @@ div.tr.row:hover{background:#FAFBF9}
 .sal .tr{grid-template-columns:1.8fr .7fr .6fr .6fr .8fr 1fr 1fr}
 .sal .tot{background:#F6FAF6}
 .main .mu{color:var(--mute);font-size:12.5px;line-height:1.45}
+/* ---------- tidy: grouped menu, store picker, chat tools ---------- */
+.ops .ng{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#8A958D;margin:14px 12px 4px}
+.ops .lg+.ng{margin-top:0}
+.ops .nav>button .sh{display:none}
+.ops .nav>button .ln{flex:1}
+.ops .ft{font-style:normal;font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:5px;background:#FFF1BF;color:#6B5200;margin-left:6px}
+.sel2{height:32px;border-radius:16px;border:1px solid #CFD6CF;padding:0 12px;background:#fff;font-size:13px;font-weight:600;color:#36423A}
+.tools2{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.tc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.tc h3{font-size:13px}
+.tc .sec2{margin:auto 0 0;align-self:flex-start}
+.tc .qrw img{width:64px;height:64px}
+.chq>.mu{margin:-2px 0 8px}
+
+/* ---------- compact: the admin as it sits on the demo stage, next to two phones ---------- */
+.ops.cmp{flex-direction:column}
+.ops.cmp .nav{width:auto;flex-direction:row;align-items:center;gap:2px;border-right:0;border-bottom:1px solid var(--line);padding:8px 10px;overflow-x:auto;scrollbar-width:none}
+.ops.cmp .nav::-webkit-scrollbar{display:none}
+.ops.cmp .lg{margin:0 6px 0 0;flex:none}.ops.cmp .lg img{height:24px}.ops.cmp .lg span,.ops.cmp .ng{display:none}
+.ops.cmp .nav>button{flex:none;height:30px;padding:0 8px;font-size:12.5px;gap:4px}
+.ops.cmp .nav>button .ln,.ops.cmp .ft{display:none}
+.ops.cmp .nav>button .sh{display:inline}
+.ops.cmp .main{padding:14px 14px 20px}
+.ops.cmp .lead{display:none}
+.ops.cmp h1{font-size:21px}
+.ops.cmp .top{margin-bottom:10px}
+.ops.cmp .kpis{gap:6px;margin-bottom:10px}
+.ops.cmp .kpis div{padding:8px 10px}.ops.cmp .kpis small{font-size:11px}.ops.cmp .kpis b{font-size:18px}
+/* orders become cards: number + status, customer + total, area + items, then the buttons */
+.ops.cmp .ord .th{display:none}
+.ops.cmp .ord .tr.row{grid-template-columns:1fr auto;grid-template-areas:"id st" "cu to" "ar it" "nx nx";row-gap:6px;padding:12px 14px}
+.ops.cmp .ord .row>span:nth-child(1){grid-area:id}
+.ops.cmp .ord .row>span:nth-child(2){grid-area:cu}
+.ops.cmp .ord .row>span:nth-child(3){grid-area:ar}
+.ops.cmp .ord .row>span:nth-child(4){grid-area:it;text-align:right;color:var(--mute)}
+.ops.cmp .ord .row>span:nth-child(4)::after{content:" items"}
+.ops.cmp .ord .row>span:nth-child(5){grid-area:to;text-align:right;font-weight:700}
+.ops.cmp .ord .row>span:nth-child(6){grid-area:st;text-align:right}
+.ops.cmp .ord .row>span:nth-child(7){grid-area:nx}
+.ops.cmp .nxs{flex-direction:row;flex-wrap:wrap}
+.ops.cmp .nxs em{display:none}
+.ops.cmp .det,.ops.cmp .chw,.ops.cmp .sets,.ops.cmp .fcard{grid-template-columns:1fr}
+.ops.cmp .tools2,.ops.cmp .stores{grid-template-columns:1fr 1fr}
+.ops.cmp .fprev{height:300px}.ops.cmp .fprev iframe{transform:scale(.55)}
+.ops.cmp .sal .tr{grid-template-columns:1.6fr repeat(4,.6fr) 1fr 1fr;font-size:12.5px;gap:6px}
+.ops.cmp .fl{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.ops.cmp .fl button{flex:none}
+.ops.cmp .srch2 input{width:150px}

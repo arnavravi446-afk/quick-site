@@ -47,7 +47,7 @@ button:disabled{cursor:default}
 .lbl .who button{font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:6px;color:var(--mute)}
 .lbl .who button.on{background:#fff;color:var(--ink)}
 .admin-box{border-radius:20px;overflow:hidden;box-shadow:0 0 0 1px rgba(17,27,20,.08),0 30px 60px -36px rgba(6,59,24,.6);background:#fff;position:relative}
-.ops{width:920px;transform-origin:0 0;display:flex;background:#F6F7F4}
+.ops{width:640px;transform-origin:0 0;display:flex;background:#F6F7F4}
 
 .phone{width:414px;height:868px;padding:12px;border-radius:62px;background:#121614;box-shadow:inset 0 0 0 2px #2A302C,inset 0 0 0 5px #0A0C0B,0 40px 60px -30px rgba(6,20,10,.55);transform-origin:0 0;position:relative}
 .screen{width:390px;height:844px;border-radius:50px;overflow:hidden;background:#fff;display:flex;flex-direction:column;position:relative}
@@ -310,7 +310,7 @@ body.phone-mode .ch .adm{display:inline-flex}
     <li data-s="4"><i>5</i><span>Delivered</span></li>
   </ol>
   <div class="tools">
-    <button id="flyer" type="button" title="Open the weekly flyer on the customer phone">Weekly flyer</button>
+    <button id="flyer" type="button" title="Open the weekly flyer on both customer phones">Weekly flyer</button>
     <button id="adminWin" type="button" title="Open the admin on its own, the way the store uses it">Admin window</button>
     <button id="phoneLink" type="button" title="Try the customer side on your own phone">Try on a phone</button>
     <button id="full" type="button">Full screen</button>
@@ -375,12 +375,12 @@ body.phone-mode .ch .adm{display:inline-flex}
     <h1>Order on WhatsApp, printed at the store</h1>
     <p>Two ways to run it, side by side: the <b>paid option</b> with automatic replies and a chatbot, and the <b>free option</b> where staff reply from the WhatsApp Business app. Both share the admin and the store printer. The chat screens stand in for WhatsApp.</p>
     <ol>
-      <li>On the customer phone, send <b>Hi</b>. The store replies with an Order now link, and an Order button stays pinned at the top of the chat.</li>
-      <li>Add products, pick the area and building, and place the order. Cash on delivery only.</li>
-      <li>The confirmation lands in the chat, and the order prints by itself on the printer of the store that covers that area.</li>
-      <li>In the admin, tap Start packing, Out for delivery, then Mark delivered. Each step sends the customer a message.</li>
-      <li>Weekly flyer: tap any product and the chat opens with that product ready to send.</li>
-      <li>Free option phone: send Hi, order on the link, then tap Send order on WhatsApp. Confirm it from the admin with the green WhatsApp button, and follow it on the tracking page.</li>
+      <li><span>On the customer phone, send <b>Hi</b>. The store replies with an Order now link, and an Order button stays pinned at the top of the chat.</span></li>
+      <li><span>Add products, pick the area and building, and place the order. Cash on delivery only.</span></li>
+      <li><span>The confirmation lands in the chat, and the order prints by itself on the printer of the store that covers that area.</span></li>
+      <li><span>In the admin, tap Start packing, Out for delivery, then Mark delivered. Each step sends the customer a message.</span></li>
+      <li><span>Weekly flyer opens on both phones. Paid: a product tap opens the chat with it ready to send. Free: a tap opens the order page with it in the cart.</span></li>
+      <li><span>Free option phone: send Hi, order on the link, then tap Send order on WhatsApp. Confirm it from the admin with the green WhatsApp button, and follow it on the tracking page.</span></li>
     </ol>
     <button class="go" id="go" type="button">Start the demo</button>
   </div>
@@ -405,7 +405,7 @@ body.phone-mode .ch .adm{display:inline-flex}
   const OPT_FREE = new URLSearchParams(location.search).get('opt') === 'free';
   if (PHONE && OPT_FREE) document.body.classList.add('opt-free');
   /* ---------- fit: phone and printer at one scale, the admin takes the rest ---------- */
-  const OPS_W = 920;
+  const OPS_W = 640; /* the stage shows the admin in its compact layout, so it stays readable at this size */
   function fit() {
     if (PHONE) return;
     const Wd = innerWidth - 36, H = innerHeight - 58 - 24 - 26;
@@ -416,6 +416,7 @@ body.phone-mode .ch .adm{display:inline-flex}
     $('ops').style.transform = 'scale(' + as + ')'; $('ops').style.height = H / as + 'px';
     $('adminBox').style.width = adminW + 'px'; $('adminBox').style.height = H + 'px'; $('adminPane').style.width = adminW + 'px';
   }
+  if (!PHONE) $('ops').classList.add('cmp');
   addEventListener('resize', fit); fit();
   const tick = () => { const t = new Date().toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit' }); document.querySelectorAll('.clk').forEach(c => c.textContent = t) };
   tick(); setInterval(tick, 10000);
@@ -454,7 +455,8 @@ body.phone-mode .ch .adm{display:inline-flex}
     if (v && !fly.querySelector('iframe')) { const f = document.createElement('iframe'); f.title = 'Quick weekly flyer'; f.src = '/flyer/?wa=1'; fly.appendChild(f) }
     fly.classList.toggle('on', v); fly.setAttribute('aria-hidden', String(!v));
   };
-  $('flyer').onclick = () => { shop.close(); flyOpen(true) };
+  /* the top bar button opens the flyer on both phones: paid (tap → chat) and free (tap → order page) */
+  $('flyer').onclick = () => { shop.close(); shop2.close(); flyOpen(true); fly2Open(true) };
   $('flyX').onclick = () => flyOpen(false);
   addEventListener('message', e => {
     const d = e.data, f = fly.querySelector('iframe'), f2 = fly2.querySelector('iframe');
