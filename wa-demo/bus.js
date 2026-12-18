@@ -158,7 +158,7 @@
       return botSay({
         head: { t: r.total + ' ' + (r.total === 1 ? 'match' : 'matches') + ' for ' + label },
         text: 'Best first:\n' + r.list.slice(0, 3).map(p => '- ' + pname(p) + ' · *' + aed(p.price) + '*' + (p.off ? ' _(out of stock)_' : '')).join('\n') + (r.miss.length ? '\n\nI couldn\'t find: ' + r.miss.join(', ') : '') + '\n\nTap *Choose ' + label + '* to see them all.',
-        list: { button: 'Choose ' + label, title: 'Tap to add to your cart', rows: r.list.map(p => ({ id: p.id, title: pname(p), desc: p.off ? 'Out of stock' : aed(p.price), off: !!p.off })) },
+        list: { button: 'Choose ' + label, title: 'Pick as many as you like', rows: r.list.map(p => ({ id: p.id, title: pname(p), desc: p.off ? 'Out of stock' : aed(p.price), off: !!p.off })) },
         acts: [{ label: r.total > 10 ? 'See all ' + r.total + ' in the shop' : 'Open in the shop', a: 'shop', q: r.q }]
       });
     }
@@ -188,6 +188,12 @@
       return null;
     }
     return a;   /* 'shop': the page opens the order page */
+  }
+  /* several products picked at once on the list screen */
+  function chatPickMany(msgId, picks) {
+    const got = picks.map(([id, q]) => { const p = chatAdd(id, q); return p ? { p, q } : null }).filter(Boolean); if (!got.length) return;
+    say({ from: 'me', text: got.map(g => g.q + ' × ' + pname(g.p)).join('\n') });
+    botSay({ head: { t: 'Added to your cart' }, text: got.map(g => '- ' + line(g.p, g.q)).join('\n') + '\n\n*' + cartLine() + '*\nPick more, or check out.', acts: [{ label: 'Check out', a: 'shop', cart: true }] }, 600);
   }
   function chatPick(msgId, id) {
     const p = chatAdd(id, 1); if (!p) return;
@@ -346,6 +352,6 @@
     on: f => { subs.add(f); return () => subs.delete(f) },
     onPrint: f => { printSubs.add(f); return () => printSubs.delete(f) },
     QUICK, LINK_FREE, freeSends, orderText, staffSends, broadcastFlyer, skipDays, freeLabel, sales,
-    customerSends, chatAction, chatPick, takeCart, placeOrder, print, advance, cancel, setArea, setPrinter, reset
+    customerSends, chatAction, chatPick, chatPickMany, takeCart, placeOrder, print, advance, cancel, setArea, setPrinter, reset
   };
 })();

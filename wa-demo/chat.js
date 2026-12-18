@@ -70,7 +70,7 @@
       '<button type="button" class="pinbar" hidden>' + BAG + '<span><b>Order groceries</b><small>2,000+ products · cash on delivery</small></span><i>Order now</i></button>' +
       '<div class="log" role="log" aria-live="polite"></div>' +
       '<div class="chips"></div>' +
-      '<div class="lsheet" hidden><div class="lpan" role="dialog" aria-modal="true" aria-label="Choose a product"><header><button type="button" class="x" data-lclose aria-label="Close">×</button><b></b></header><div class="lrows"></div></div></div>' +
+      '<div class="lsheet" hidden><div class="lpan" role="dialog" aria-modal="true" aria-label="Choose a product"><header><button type="button" class="x" data-lclose aria-label="Close">×</button><b></b></header><div class="lrows"></div><footer class="lfoot"><button type="button" class="ladd" data-ladd disabled>Pick products</button></footer></div></div>' +
       '<form class="comp"><button type="button" class="shopbtn" aria-label="Open the order page" hidden>' + BAG + '</button><input type="text" autocomplete="off" placeholder="Message" aria-label="Message"><button type="submit" aria-label="Send">' + SEND + '</button></form>';
     const sheet = el.querySelector('.lsheet'), rows = el.querySelector('.lrows');
     const log = el.querySelector('.log'), input = el.querySelector('input'), chips = el.querySelector('.chips'), pin = el.querySelector('.pinbar'), shop = el.querySelector('.shopbtn');
@@ -112,18 +112,29 @@
         const m = thread().find(x => x.id === ls.dataset.list); if (!m) return;
         sheet.dataset.msg = m.id;
         sheet.querySelector('header b').textContent = m.list.title;
-        rows.innerHTML = m.list.rows.map(r => '<button type="button" class="lrow" data-row="' + esc(r.id) + '"' + (r.off ? ' disabled' : '') + '><span><b>' + esc(r.title) + '</b><small>' + esc(r.desc) + '</small></span><i aria-hidden="true">+</i></button>').join('');
+        picks = {}; drawRows(m);
         sheet.hidden = false; requestAnimationFrame(() => sheet.classList.add('on'));
         return;
       }
       const a = e.target.closest('[data-act]');
       if (a && !a.disabled && !opts.thread) { const r = W.chatAction(a.dataset.act, +a.dataset.i); if (r && r.a === 'shop') opts.onLink({ link: { q: r.q || '', cart: true } }); if (r && r.a === 'flyer' && opts.onFlyer) opts.onFlyer() }
     });
+    /* a WhatsApp Flow screen: pick as many products as you like, set each quantity, add them all at once */
+    let picks = {};
+    function drawRows(m) {
+      m = m || thread().find(x => x.id === sheet.dataset.msg); if (!m) return;
+      rows.innerHTML = m.list.rows.map(r => { const q = picks[r.id] || 0; return '<div class="lrow' + (r.off ? ' off' : '') + (q ? ' sel' : '') + '"><span><b>' + esc(r.title) + '</b><small>' + esc(r.desc) + '</small></span>' +
+        (r.off ? '' : q ? '<span class="lstp"><button type="button" data-dec="' + esc(r.id) + '" aria-label="One less">−</button><b>' + q + '</b><button type="button" data-inc="' + esc(r.id) + '" aria-label="One more">+</button></span>' : '<button type="button" class="pl" data-inc="' + esc(r.id) + '" aria-label="Add ' + esc(r.title) + '">+</button>') + '</div>' }).join('');
+      const ps = W.products(), n = Object.values(picks).reduce((a, q) => a + q, 0), t = Object.entries(picks).reduce((a, [id, q]) => a + ((ps.find(p => String(p.id) === id) || {}).price || 0) * q, 0);
+      const b = sheet.querySelector('[data-ladd]'); b.disabled = !n; b.textContent = n ? 'Add ' + n + ' item' + (n === 1 ? '' : 's') + ' · ' + W.aed(t) : 'Pick products';
+    }
     const closeSheet = () => { sheet.classList.remove('on'); setTimeout(() => { sheet.hidden = true }, 250) };
     sheet.addEventListener('click', e => {
       if (e.target === sheet || e.target.closest('[data-lclose]')) return closeSheet();
-      const r = e.target.closest('[data-row]');
-      if (r && !r.disabled) { closeSheet(); W.chatPick(sheet.dataset.msg, r.dataset.row) }
+      const inc = e.target.closest('[data-inc]'), dec = e.target.closest('[data-dec]');
+      if (inc) { picks[inc.dataset.inc] = (picks[inc.dataset.inc] || 0) + 1; return drawRows() }
+      if (dec) { const k = dec.dataset.dec; picks[k] = (picks[k] || 0) - 1; if (picks[k] <= 0) delete picks[k]; return drawRows() }
+      if (e.target.closest('[data-ladd]') && Object.keys(picks).length) { const p = Object.entries(picks); picks = {}; closeSheet(); W.chatPickMany(sheet.dataset.msg, p) }
     });
     W.on(draw); draw();
     /* the flyer opens the chat with a message typed and waiting, like a wa.me link does */
